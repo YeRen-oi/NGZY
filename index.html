@@ -1199,12 +1199,19 @@ function signTexture(text, bg, fg, sub) {
     g.fillStyle = bg; g.fillRect(0, 0, W, H);
     g.strokeStyle = "rgba(246,196,83,.85)"; g.lineWidth = 5; g.strokeRect(10, 10, W - 20, H - 20);
     g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
-    var size = Math.min(sub ? 98 : 114, (W - 150) / (Math.max(1, text.length) * 1.14));
-    g.font = "900 " + size + "px 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif";
+    /* 字号按实测宽度收：校名再长也完整落在牌子里面，两头不被边框和石柱吃掉 */
+    function fitFont(str, size, weight, maxW) {
+      function set() { g.font = weight + " " + size + "px 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif"; }
+      set();
+      while (size > 16 && g.measureText(str).width > maxW) { size -= 3; set(); }
+      return size;
+    }
     try { g.letterSpacing = "6px"; } catch (e) {}
+    fitFont(text, Math.min(sub ? 104 : 118, (W - 130) / (Math.max(1, text.length) * 1.08)), "900", W - 110);
     g.fillText(text, W/2, sub ? H * .40 : H * .53);
     if (sub) {
-      g.font = "700 34px 'PingFang SC','Microsoft YaHei',sans-serif";
+      try { g.letterSpacing = "2px"; } catch (e) {}
+      fitFont(sub, 34, "700", W - 120);
       g.fillStyle = "rgba(246,196,83,.95)";
       g.fillText(sub, W/2, H * .80);
     }
@@ -3329,6 +3336,94 @@ var npcWangxin = addNPC({ mascot:true, hair:0xdfba74, shirt:0xf5f3ec, pants:0x3a
 npcWangxin.y = 6.0; npcWangxin.king = true;   /* 脚底正好贴高台顶面，站在台阶口后俯视 */
 npcWangxin.c.grp.scale.setScalar(1.18);
 
+/* ---- 皇宫侍卫 + 御犬：三个校区皇宫门口和大殿里都是这两位 ----
+   李文华牵李文星（金毛色），蔡安旭牵马瑞阳（黑白边牧色）；
+   狗跟同学同名纯属同名梗，台词里也专门撇清了。狗和牵引绳都挂在
+   侍卫身上，跟着校区/房间一起显隐；尾巴一直摇，动画见 updateNPCs。 */
+var PALACE_GUARDS = [
+  { key:"li", name:"李文华", hair:0x241e1a, dog:"李文星", coat:0xd9a86a, cream:0xf3e3c2,
+    dark:0xb9834e, collar:0xc23b2e,
+    line:"「站住！皇宫重地——哦，是同学啊，那没事了。我是御前侍卫李文华，白天在古茗门口发传单，晚上来这儿站岗，一人打两份工，忠诚度直接拉满。」",
+    topics:[["站岗累不累","侍卫的日常","李文华把长枪往地上一顿：「累啥，王鑫管饭。就是李文星老想往小吃街跑，我牵着它，它牵着我的心。」"],
+            ["这狗为啥叫李文星","同名梗警告","李文华赶紧摆手：「纯属同名梗！同学李文星在库迪发 8.8 的券，这位李文星是御犬，只会摇尾巴。一个发券一个卖萌，分工明确，互不冒充。」"],
+            ["王鑫给多少工资","忠诚的价格","「谈钱伤感情。管蜜雪、管华莱士，期末还帮我占图书馆座位。士为知己者站岗，懂不懂？」"]] },
+  { key:"cai", name:"蔡安旭", hair:0x2e2620, dog:"马瑞阳", coat:0x3a4149, cream:0xf0eee8,
+    dark:0x22282e, collar:0x2f6d9e,
+    line:"「来者何人？……自己人啊，请进请进。我是蔡安旭，皇宫侍卫兼马瑞阳的专职铲屎官。别看我站得直，脚其实已经冻麻了。」",
+    topics:[["侍卫有编制吗","关心一下待遇","蔡安旭压低声音：「皇宫事业编，王鑫亲口封的。就是五险一金换成了蜜雪冰城月卡，我觉得更实在。」"],
+            ["马瑞阳不是同学吗","同名梗警告","「同学马瑞阳在霸王茶姬门口发双杯券呢，这位是御犬马瑞阳，纯属同名梗。喊一声两个都回头，那场面老壮观了。」"],
+            ["有人闯宫怎么办","安保预案","蔡安旭拍拍胸脯：「先让马瑞阳摇尾巴感化他，不行我喊李文华，再不行就请他喝杯蜜雪。化干戈为玉帛，这叫智取。」"]] }
+];
+var PALACE_DOGS = [];
+function palaceGuardByKey(k) {
+  return PALACE_GUARDS.filter(function (c) { return c.key === k; })[0];
+}
+function palaceGuardOpts(cfg) {
+  return { hair:cfg.hair, shirt:0x8e1f1f, pants:0x22282e, capHat:0x22282e, stripe:0xf0c030 };
+}
+/* 给侍卫配长枪 + 牵狗：side 是狗站在侍卫本地坐标的哪一侧（±1），
+   牵引绳从那只手（x=side*.60, y=.89）垂到狗脖子的项圈上 */
+function dressPalaceGuard(npc, cfg, side) {
+  npc.fixed = true; npc.guard = true;         /* 站岗不转身，狗也不会被甩着转圈 */
+  box(npc.c.rig, .34, .34, .05, 0xf0c030, 0, 1.58, .35, { metal:.5, rough:.35 });   /* 胸前金徽 */
+  var free = -side;                            /* 另一只手拄长枪 */
+  cyl(npc.c.grp, .035, .035, 3.3, 0x5a2e26, free * .66, 1.65, .08, { rough:.7, seg:8 });
+  var tip = new THREE.Mesh(new THREE.ConeGeometry(.09, .44, 10),
+    new THREE.MeshStandardMaterial({ color:0xc8d2da, roughness:.25, metalness:.7 }));
+  tip.position.set(free * .66, 3.52, .08); tip.castShadow = true; npc.c.grp.add(tip);
+  sph(npc.c.grp, .11, 0xc23b2e, free * .66, 3.18, .08, { sy:1.7, rough:.9 });        /* 红缨 */
+  /* 御犬 */
+  var dog = new THREE.Group();
+  dog.position.set(side * 1.8, 0, .35);
+  npc.c.grp.add(dog);
+  sph(dog, .42, cfg.coat, 0, .62, 0, { sx:.82, sy:.8, sz:1.45, rough:.95 });
+  sph(dog, .30, cfg.cream, 0, .56, .36, { sx:.78, sy:.92, sz:.8, rough:.95 });       /* 白胸脯 */
+  [[-.22,.38],[.22,.38],[-.22,-.38],[.22,-.38]].forEach(function (pt) {
+    cyl(dog, .075, .065, .5, cfg.coat, pt[0], .25, pt[1], { rough:.95, seg:8 });
+    sph(dog, .09, cfg.cream, pt[0], .06, pt[1] + .05, { sz:1.3, rough:.95 });
+  });
+  var head = new THREE.Group(); head.position.set(0, .92, .68); dog.add(head);
+  sph(head, .33, cfg.coat, 0, 0, 0, { sx:.95, sy:.92, rough:.95 });
+  sph(head, .18, cfg.cream, 0, -.06, .30, { sx:.85, sy:.7, sz:1.15, rough:.95 });    /* 嘴筒子 */
+  sph(head, .07, 0x22282e, 0, -.02, .49, { rough:.35 });
+  [-1, 1].forEach(function (s) {
+    sph(head, .05, 0x1c1713, s * .13, .08, .28, { rough:.25, cast:false });
+    sph(head, .13, cfg.dark, s * .27, .16, -.02, { sx:.55, sy:1.5, sz:.85, rz:s * .35, rough:.95 });  /* 耷拉耳 */
+  });
+  box(head, .10, .03, .17, 0xe88a9a, 0, -.19, .38, { rx:.35, rough:.7 });            /* 小舌头 */
+  var collar = new THREE.Mesh(new THREE.TorusGeometry(.24, .05, 8, 20), mat(cfg.collar, .6));
+  collar.position.set(0, .88, .50); collar.rotation.x = -.25; collar.castShadow = true; dog.add(collar);
+  sph(dog, .07, 0xf0c030, 0, .65, .60, { sz:.4, metal:.6, rough:.3 });              /* 御犬金牌 */
+  var tail = new THREE.Group(); tail.position.set(0, .80, -.56); dog.add(tail);
+  cyl(tail, .045, .075, .66, cfg.coat, 0, .18, -.16, { rx:-.85, rough:.95, seg:8 });
+  sph(tail, .09, cfg.cream, 0, .40, -.41, { rough:.95 });
+  var sp = nameSprite(cfg.dog, "御犬");
+  sp.scale.set(2.3, .8, 1); sp.position.y = 1.95; dog.add(sp);
+  /* 牵引绳：手 → 垂一下 → 项圈顶 */
+  var leash = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side * .60, .89, .02),
+      new THREE.Vector3(side * 1.02, .70, .34),
+      new THREE.Vector3(side * 1.46, .74, .66),
+      new THREE.Vector3(side * 1.8, 1.04, .85)
+    ]), 20, .028, 6), mat(cfg.collar, .65));
+  leash.castShadow = true; npc.c.grp.add(leash);
+  var handle = new THREE.Mesh(new THREE.TorusGeometry(.11, .025, 6, 14), mat(cfg.collar, .65));
+  handle.position.set(side * .60, .89, .02); npc.c.grp.add(handle);
+  PALACE_DOGS.push({ tail:tail, head:head, grp:dog, phase:PALACE_DOGS.length * 1.7 });
+  return dog;
+}
+/* 主校区皇宫门口：两人分站红毯两侧，狗朝外 */
+var MAIN_GUARD_SPOTS = [];
+[[-6, 0, 1], [6, 1, -1]].forEach(function (sp) {
+  var cfg = PALACE_GUARDS[sp[1]];
+  var n = addNPC(palaceGuardOpts(cfg), PALACE.x + sp[0], PALACE.z - 30, Math.PI, null, 0,
+                 cfg.name, "皇宫侍卫");
+  dressPalaceGuard(n, cfg, sp[2]);
+  MAIN_GUARD_SPOTS.push({ cfg:cfg, x:PALACE.x + sp[0], z:PALACE.z - 30,
+    dogX:PALACE.x + sp[0] + (sp[0] < 0 ? -1.8 : 1.8), dogZ:PALACE.z - 30.35 });
+});
+
 /* ============================== 冬季雪人 ==============================
    十个小雪人散在校园各处（草坪/楼前空地，避开道路和原有交互光圈），
    大小、围巾颜色、帽子和表情各不相同；其中六个可以走近互动。 */
@@ -4396,11 +4491,89 @@ var WANDA_STALLS = [
     shoes:0xf0eee8, shoeTrim:0x3e7db0 }, 4.9, -11.6, .35, "王鑫", "皇宫主人");
   palaceKing.y = 2.0;                    /* 脚底贴上层高台顶面（y=2），站在龙椅旁，整个人露在台阶之上 */
   palaceKing.king = true;
-  roomNPC(r, { hair:0x241e1a, shirt:0x8e1f1f, pants:0x22282e, capHat:0x22282e, stripe:0xf0c030 }, -6, 12, Math.PI, "侍卫", "机电二班");
-  roomNPC(r, { hair:0x2e2620, shirt:0x8e1f1f, pants:0x22282e, capHat:0x22282e, stripe:0xf0c030 }, 6, 12, Math.PI);
+  /* 大殿两侧的侍卫：李文华牵李文星、蔡安旭牵马瑞阳，面朝殿门迎客（三校区共用大殿） */
+  [[-6, 0, -1], [6, 1, 1]].forEach(function (sp) {
+    var cfg = PALACE_GUARDS[sp[1]];
+    var n = roomNPC(r, palaceGuardOpts(cfg), sp[0], 12, 0, cfg.name, "皇宫侍卫");
+    dressPalaceGuard(n, cfg, sp[2]);
+    roomInteract(r, "guard", cfg.name, "和侍卫" + cfg.name + "聊聊", sp[0], 12, "卫",
+                 { palaceRole:"guard", guardKey:cfg.key });
+    roomInteract(r, "dog", cfg.dog, "摸摸御犬" + cfg.dog, sp[0] + sp[2] * 1.8, 12.35, "犬",
+                 { palaceRole:"dog", guardKey:cfg.key });
+  });
   roomInteract(r, "throne", "龙椅", "登基坐一坐", 0, -6.4, "鑫");
   roomInteract(r, "wangxin", "王鑫", "和王鑫聊聊江山", 5.2, -7.2, "鑫");
   roomInteract(r, "palaceHome", "御膳房", "回家休息煮泡面", -19, 9.5, "宫");
+})();
+
+/* ---- 体育馆：篮球场、看台、记分牌（永宁校区蓝顶体育馆里面） ---- */
+(function () {
+  var r = defineRoom("gym", "体育馆", 52, 34, 10.5);
+  roomShell(r, { floor:"wood", wall:0xdfe4e2, low:0x2c4f68, ceil:0xc9d2d8, doorColor:0x2c4f68 });
+  roomWindow(r, -15, -16.9, 0, 14, 3.6, 2, 7.6);
+  roomWindow(r, 15, -16.9, 0, 14, 3.6, 2, 7.6);
+  rSign(r, "体育馆", "篮球 · 羽毛球 · 冬天全校最暖和的运动场", 0, 9.2, -16.7, 0, 15, "#123a6e", "#ffffff");
+  /* 篮球场木地板划线 */
+  var courtTex = canvasTex(1024, 560, function (c, W, H) {
+    c.fillStyle = "#c99a68"; c.fillRect(0, 0, W, H);
+    for (var i = 0; i < 22; i++) { c.fillStyle = i % 2 ? "rgba(160,115,70,.35)" : "rgba(225,185,135,.30)";
+      c.fillRect(0, i * H / 22, W, H / 22 - 2); }
+    c.fillStyle = "rgba(44,79,104,.85)"; c.fillRect(0, 0, 150, H); c.fillRect(W - 150, 0, 150, H);
+    c.strokeStyle = "#ffffff"; c.lineWidth = 6;
+    c.strokeRect(14, 14, W - 28, H - 28);
+    c.beginPath(); c.moveTo(W / 2, 14); c.lineTo(W / 2, H - 14); c.stroke();
+    c.beginPath(); c.arc(W / 2, H / 2, 78, 0, 7); c.stroke();
+    [1, -1].forEach(function (s) {
+      var bx = s > 0 ? 14 : W - 14;
+      c.strokeRect(s > 0 ? 14 : W - 190, H / 2 - 92, 176, 184);
+      c.beginPath(); c.arc(bx + s * 176, H / 2, 74, 0, 7); c.stroke();
+      c.beginPath(); c.arc(bx + s * 62, H / 2, 238, s > 0 ? -1.15 : Math.PI - 1.15, s > 0 ? 1.15 : Math.PI + 1.15); c.stroke();
+    });
+  });
+  rflat(r, 40, 22, new THREE.MeshStandardMaterial({ map:courtTex, roughness:.55 }), 0, .05, -2);
+  [-1, 1].forEach(function (s) {          /* 两头篮球架 */
+    var hx = s * 18.5;
+    box(r.grp, 1.6, 1.1, 2.6, 0x2c4f68, hx + s * 1.6, .55, -2, { rough:.6 });
+    var arm = box(r.grp, 3.4, .28, .28, 0x46525a, hx + s * .6, 5.6, -2, { metal:.5, rough:.4 });
+    cyl(r.grp, .14, .14, 5.2, 0x46525a, hx + s * 1.6, 3.1, -2, { metal:.5, rough:.4, seg:10 });
+    box(r.grp, .16, 2.0, 3.2, 0xf0f4f6, hx, 5.1, -2, { rough:.35 });
+    box(r.grp, .1, 1.1, 1.4, 0xc23b2e, hx - s * .12, 4.85, -2, { rough:.5, cast:false });
+    var rim = new THREE.Mesh(new THREE.TorusGeometry(.42, .045, 8, 20), mat(0xd96a26, .4, .5));
+    rim.rotation.x = Math.PI / 2; rim.position.set(hx - s * .62, 4.45, -2); r.grp.add(rim);
+    cyl(r.grp, .42, .30, .62, 0xf0f4f6, hx - s * .62, 4.12, -2, { rough:.9, seg:12, cast:false });
+    r.circles.push({ x:r.cx + hx + s * 1.6, z:r.cz - 2, r:1.2 });
+  });
+  [[-6, -5], [3, 1], [9, -7]].forEach(function (pt) {   /* 散在场边的篮球 */
+    sph(r.grp, .37, 0xc96a32, pt[0], .37, pt[1], { rough:.72 });
+  });
+  [-1, 1].forEach(function (s) {          /* 南北看台（南边留出大门通道） */
+    for (var i = 0; i < 4; i++) {
+      var z = s < 0 ? -13.6 - i * .95 : 12.6 + i * .95;
+      if (s > 0) {
+        box(r.grp, 15, .7 + i * .62, 1.0, i % 2 ? 0x2c5a8c : 0x3a6ea8, -15.5, (.7 + i * .62) / 2, z, { rough:.8 });
+        box(r.grp, 15, .7 + i * .62, 1.0, i % 2 ? 0x2c5a8c : 0x3a6ea8, 15.5, (.7 + i * .62) / 2, z, { rough:.8 });
+      } else
+        box(r.grp, 38, .7 + i * .62, 1.0, i % 2 ? 0x2c5a8c : 0x3a6ea8, 0, (.7 + i * .62) / 2, z, { rough:.8 });
+    }
+  });
+  rsolid(r, 0, -15, 38, 4.4); rsolid(r, -15.5, 14, 15, 4.4); rsolid(r, 15.5, 14, 15, 4.4);
+  var scoreTex = canvasTex(512, 200, function (c, W, H) {
+    c.fillStyle = "#141a20"; c.fillRect(0, 0, W, H);
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillStyle = "#f6c453"; c.font = "800 34px 'PingFang SC','Microsoft YaHei',sans-serif";
+    c.fillText("机电二班        能源学院", W / 2, 42);
+    c.fillStyle = "#ff5a3c"; c.font = "900 104px monospace";
+    c.fillText("66 : 66", W / 2, 128);
+  });
+  box(r.grp, 9.5, 3.9, .4, 0x22282e, 0, 7.4, 16.6, { rough:.5 });
+  rplane(r, 9.0, 3.5, new THREE.MeshBasicMaterial({ map:scoreTex }), 0, 7.4, 16.35, Math.PI);
+  roomNPC(r, { hair:0x241e1a, shirt:0xc23b2e, pants:0x22282e, capHat:0x2c3a48, stripe:0xf5f3ec },
+          -4, -4, 1.2, "打球的同学", "能源学院校队");
+  roomNPC(r, { hair:0x3a2a22, shirt:0xf0c84e, pants:0x4a5a68, ponytail:true },
+          12, 5, -2.2, null, null);
+  roomNPC(r, { hair:0x2e2620, shirt:0x3e8a5f, pants:0x2f3a46 }, 15.5, 2.5, 2.6, null, null);
+  roomInteract(r, "gymCourt", "篮球场", "投几个篮活动活动", 0, -2, "篮");
+  roomInteract(r, "gymCourt", "羽毛球区", "打一局羽毛球", 13.5, 7.5, "羽");
 })();
 
 /* 室内交互光圈（跟房间一起隐藏/显示） */
@@ -4455,15 +4628,15 @@ function goRoom(id, spawn) {
   updateSky(); updateHUD(); updatePrompt();
 }
 function enterBuilding(it) {
-  var id = ENTERABLE[it.id];
-  if (!id) return;
+  var id = it.roomId || ENTERABLE[it.id];   /* 分校区楼直接指定室内，出来回本校区原位置 */
+  if (!id || !ROOMS[id]) return;
   S.outdoor = { x:S.x, z:S.z, yaw:S.yaw, pitch:S.pitch, facing:S.facing, view:S.view };
   if (id === "dormLobby") { S.dormFloor = 1; setDormFloor(1); }
   setViewMode("first");                    /* 所有建筑统一强制第一人称 */
   $("exitRoomBtn").classList.add("on");
   goRoom(id);
   sfx("open");
-  toast("进到" + ROOMS[id].name + "了", "第一人称 · 走到大门或点「出建筑」回去", 2600);
+  toast("进到" + (it.label || ROOMS[id].name) + "了", "第一人称 · 走到大门或点「出建筑」回去", 2600);
 }
 function exitBuilding() {
   if (!S.indoors) return;
@@ -4555,6 +4728,13 @@ INTERACTS.push(
   { id:"jobBoard", name:"小吃街兼职站", verb:"看看兼职：发传单 / 奶茶帮工 / 送外卖", x:-2, z:120, badge:"兼" },
   { id:"station", name:"银川西夏站售票窗口", verb:"买票坐高铁 / 火车 / 大巴去别的校区", x:STATION.ticketX, z:STATION.z, badge:"票" }
 );
+MAIN_GUARD_SPOTS.forEach(function (sp) {
+  INTERACTS.push(
+    { id:"guard" + sp.cfg.key, name:sp.cfg.name, verb:"和侍卫" + sp.cfg.name + "聊聊",
+      x:sp.x, z:sp.z, badge:"卫", palaceRole:"guard", guardKey:sp.cfg.key },
+    { id:"dog" + sp.cfg.key, name:sp.cfg.dog, verb:"摸摸御犬" + sp.cfg.dog,
+      x:sp.dogX, z:sp.dogZ, badge:"犬", palaceRole:"dog", guardKey:sp.cfg.key });
+});
 $("interactCount").textContent = INTERACTS.length;
 var markerGroup = new THREE.Group(); scene.add(markerGroup);
 var markerGems = [];
@@ -4874,7 +5054,9 @@ function collides(x, z, r) {
     if (lx < bd.x1 || lx > bd.x2 || lz < bd.z1 || lz > bd.z2) return true;
     if (cp.lake) {
       var L = cp.lake, pdx = (lx - L.x) / L.rx, pdz = (lz - L.z) / L.rz;
-      if (pdx * pdx + pdz * pdz < .98 && Math.hypot(lx - L.px, lz - L.pz) > L.pr) return true;
+      var B = cp.bridge;
+      var onBridge = B && Math.abs(lx - B.x) < B.halfW && lz > B.z1 && lz < B.z2;
+      if (!onBridge && pdx * pdx + pdz * pdz < .98 && Math.hypot(lx - L.px, lz - L.pz) > L.pr) return true;
     }
     for (i3 = 0; i3 < cp.solids.length; i3++) {
       s3 = cp.solids[i3];
@@ -5502,7 +5684,7 @@ function updateNPCs(dt, t) {
       }
     } else if (!n.route) {
       var dd = Math.hypot(S.x - n.x, S.z - n.z);
-      if (S.started && dd < 10)
+      if (S.started && dd < 10 && !n.fixed)
         n.ry = angleLerp(n.ry, Math.atan2(S.x - n.x, S.z - n.z), 1 - Math.exp(-dt * 5));
     }
     n.c.grp.position.set(n.x, n.y || 0, n.z);
@@ -5531,6 +5713,14 @@ function updateNPCs(dt, t) {
       n.c.armR.rotation.set(kw > .55 ? -2.4 + Math.sin(t * 5) * .25 : .35, 0, .55);
       n.c.head.rotation.x = .16;
     }
+    if (n.guard)            /* 侍卫站岗：身子不动，脑袋左右巡视 */
+      n.c.head.rotation.y = Math.sin(t * .6 + n.phase) * .24;
+  });
+  PALACE_DOGS.forEach(function (d) {   /* 御犬：尾巴摇个不停，脑袋东张西望 */
+    d.tail.rotation.y = Math.sin(t * 7.5 + d.phase) * .6;
+    d.head.rotation.y = Math.sin(t * .8 + d.phase) * .2;
+    d.head.rotation.z = Math.sin(t * 1.3 + d.phase) * .07;
+    d.grp.position.y = Math.abs(Math.sin(t * 3.75 + d.phase)) * .035;
   });
 }
 
@@ -6322,29 +6512,37 @@ function campusKit(cp) {
     box(g, x2 - x1, 2.4, .7, wm, (x1 + x2) / 2, 1.2, z1, { rough:.9 }); solid((x1 + x2) / 2, z1, x2 - x1, 1);
     box(g, .7, 2.4, z2 - z1, wm, x1, 1.2, (z1 + z2) / 2, { rough:.9 }); solid(x1, (z1 + z2) / 2, 1, z2 - z1);
     box(g, .7, 2.4, z2 - z1, wm, x2, 1.2, (z1 + z2) / 2, { rough:.9 }); solid(x2, (z1 + z2) / 2, 1, z2 - z1);
-    [[x1, gateX - 9], [gateX + 9, x2]].forEach(function (seg) {
+    [[x1, gateX - 13.35], [gateX + 13.35, x2]].forEach(function (seg) {   /* 门洞随校门一起放宽 */
       if (seg[1] - seg[0] < 2) return;
       box(g, seg[1] - seg[0], 2.4, .7, wm, (seg[0] + seg[1]) / 2, 1.2, z2, { rough:.9 });
       solid((seg[0] + seg[1]) / 2, z2, seg[1] - seg[0], 1);
     });
   }
   function gate(x, z, name, sub) {
+    /* 校门广场放大：石板铺地从门内一直铺到校外大路边，出生点就在广场上 */
+    flatR(40, 18.6, new THREE.MeshStandardMaterial({ color:0x9b9182, roughness:.95 }), x, .085, z - 2.5, 0);
+    flatR(38, 17, new THREE.MeshStandardMaterial({ color:0xbdb5a6, roughness:.92 }), x, .095, z - 2.5, 0);
+    /* 石门柱拉开到 ±11.5（内侧净宽 20.3），柱身、石座、柱帽都放大一圈；
+       之前门柱在 ±8.4、招牌却有 18.5 宽，牌子两头直接插进石墩里穿模 */
     [-1, 1].forEach(function (s) {
-      box(g, 2.4, 9.6, 2.4, 0xb9b0a0, x + s * 8.4, 4.8, z, { rough:.85 });
-      box(g, 3.1, .7, 3.1, 0x8a7c68, x + s * 8.4, 9.9, z, { rough:.85 });
-      solid(x + s * 8.4, z, 3, 3);
+      box(g, 3.5, 1.0, 3.5, 0x9b9182, x + s * 11.5, .5, z, { rough:.9 });
+      box(g, 2.7, 9.6, 2.7, 0xb9b0a0, x + s * 11.5, 5.8, z, { rough:.85 });
+      box(g, 3.6, .7, 3.6, 0x8a7c68, x + s * 11.5, 10.95, z, { rough:.85 });
+      solid(x + s * 11.5, z, 3.7, 3.7);
     });
-    box(g, 20, 2.9, 1.1, 0x22384c, x, 8.7, z, { rough:.55, metal:.2 });
+    /* 门楣正好架在两柱内侧之间，校名牌 19.5×3.0 完整落在净宽里，两头各留空隙不碰石柱 */
+    box(g, 20.3, 3.2, 1.1, 0x22384c, x, 8.9, z, { rough:.55, metal:.2 });
     [1, -1].forEach(function (s) {
-      var p = new THREE.Mesh(new THREE.PlaneGeometry(18.5, 2.7),
+      var p = new THREE.Mesh(new THREE.PlaneGeometry(19.5, 3.0),
         glowSignMat(signTexture(name, "#1c2f42", "#f6c453", sub)));
-      p.position.set(x, 8.7, z + s * .6);
+      p.position.set(x, 8.9, z + s * .6);
       if (s < 0) p.rotation.y = Math.PI;
       g.add(p);
     });
-    box(g, 5.4, 3.4, 4.2, 0xd6cfc0, x + 14.5, 1.7, z - 3.5, { rough:.85 });
-    box(g, 6.1, .35, 4.9, 0x46525a, x + 14.5, 3.6, z - 3.5, { rough:.6 });
-    solid(x + 14.5, z - 3.5, 5.6, 4.4);
+    /* 门卫室挪到西柱外侧空地（东边原来贴着能源学院食堂墙角），和石柱、围墙都留着距离 */
+    box(g, 5.4, 3.4, 4.2, 0xd6cfc0, x - 17.5, 1.7, z - 3.5, { rough:.85 });
+    box(g, 6.1, .35, 4.9, 0x46525a, x - 17.5, 3.6, z - 3.5, { rough:.6 });
+    solid(x - 17.5, z - 3.5, 5.6, 4.4);
     cp.gateAt = { x:x, z:z };
     interact("gate", name + "校门", "在校门口看看", x, z - 6, "门", { place:"gate" });
   }
@@ -6421,7 +6619,8 @@ function campusKit(cp) {
       cp.npcs.push(npc);
       if (n.name)
         interact("npc" + n.name, n.name, "和" + n.name + "聊聊", n.x, n.z, n.name.charAt(0),
-                 { place:"npc", npcName:n.name, npcLine:n.line, npcSub:n.sub, topics:n.topics });
+                 { place:"npc", npcName:n.name, npcLine:n.line, npcSub:n.sub, topics:n.topics,
+                   runTogether:n.runTogether });
     });
   }
   /* 王鑫的皇宫（分宫）：小吃街尽头高台大台阶、红墙金瓦、王鑫站高台俯视。
@@ -6492,6 +6691,19 @@ function campusKit(cp) {
       shoes:0xf0eee8, shoeTrim:0x3e7db0 }, p2.x, p2.z, Math.PI + R, null, 0, "王鑫", "皇宫主人");
     king.y = 5.0; king.king = true; king.c.grp.scale.setScalar(1.18);
     king.c.grp.visible = false; king.campus = cp.id; cp.npcs.push(king);
+    /* 分宫门口同款侍卫：李文华牵李文星、蔡安旭牵马瑞阳，红毯两侧站岗 */
+    [[-6, 0, 1], [6, 1, -1]].forEach(function (sp) {
+      var cfg = PALACE_GUARDS[sp[1]];
+      var gp = toWorld(x + sp[0], z - 22.5);
+      var n = addNPC(palaceGuardOpts(cfg), gp.x, gp.z, Math.PI + R, null, 0, cfg.name, "皇宫侍卫");
+      dressPalaceGuard(n, cfg, sp[2]);
+      n.c.grp.visible = false; n.campus = cp.id; cp.npcs.push(n);
+      interact("guard" + cfg.key, cfg.name, "和侍卫" + cfg.name + "聊聊", x + sp[0], z - 22.5, "卫",
+               { palaceRole:"guard", guardKey:cfg.key });
+      interact("dog" + cfg.key, cfg.dog, "摸摸御犬" + cfg.dog,
+               x + sp[0] + (sp[0] < 0 ? -1.8 : 1.8), z - 22.85, "犬",
+               { palaceRole:"dog", guardKey:cfg.key });
+    });
     interact("wangxin", "王鑫", "仰望高台上的王鑫", x, z - 23, "鑫",
       { place:"npc", npcName:"王鑫", npcSub:"皇宫主人 · 分宫巡视中",
         npcLine:"「看见没，哪个学校的小吃街尽头都有朕的皇宫。工业职业学院是正宫，这儿是分宫，龙椅都一样舒服。」",
@@ -6504,6 +6716,107 @@ function campusKit(cp) {
     buildStation(g, cp, x, z, name, solid);
     cp.stationAt = { x:x, z:z };
     interact("station", "车站售票窗口", "买票坐高铁 / 火车 / 大巴去别的校区", x, z - 10.5, "票", { place:"station" });
+  }
+  /* 万达广场（分店）：玻璃幕墙 + 蓝底大字 + 门前广场，正面朝 -z 对着大路；
+     进门复用主校区万达一楼中庭，扶梯上二楼小吃街，出来回本校区原位置 */
+  function wanda(x, z) {
+    var W = 48, D = 22, H = 16;
+    flatR(W + 14, 10, new THREE.MeshStandardMaterial({ color:0xa8adb0, roughness:.92 }), x, .09, z - D / 2 - 4.5, 0);
+    var glassTex = canvasTex(1024, 384, function (c, CW, CH) {
+      var gr = c.createLinearGradient(0, 0, CW, CH);
+      gr.addColorStop(0, "#4a748c"); gr.addColorStop(.5, "#2c4c60"); gr.addColorStop(1, "#3d647c");
+      c.fillStyle = gr; c.fillRect(0, 0, CW, CH);
+      for (var gx = 0; gx < CW; gx += 42) {
+        c.fillStyle = "rgba(210,230,242,.5)"; c.fillRect(gx, 0, 3, CH);
+        for (var gy = 0; gy < CH; gy += 64)
+          if ((gx * 7 + gy * 13) % 5 === 0) { c.fillStyle = "rgba(190,225,245,.28)"; c.fillRect(gx + 3, gy, 39, 64); }
+      }
+      c.fillStyle = "rgba(210,230,242,.55)";
+      for (var gy2 = 0; gy2 < CH; gy2 += 64) c.fillRect(0, gy2, CW, 4);
+      c.fillStyle = "#d8dde0"; c.fillRect(0, 0, CW, 26);
+    });
+    var glass = new THREE.MeshStandardMaterial({ map:glassTex, roughness:.22, metalness:.3,
+      emissive:0x8fc4e0, emissiveMap:glassTex, emissiveIntensity:.03 });
+    nightSignMats.push(glass);
+    var side = new THREE.MeshStandardMaterial({ color:0xc9ced2, roughness:.8 });
+    var roofM = mat(0x5d686e, .95);
+    var body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), [side, side, roofM, roofM, side, glass]);
+    body.position.set(x, H / 2, z); body.castShadow = true; body.receiveShadow = true; g.add(body);
+    box(g, W * .8, .25, D * .78, 0xf4f8fb, x, H + .14, z, { rough:.95, cast:false });
+    box(g, 18, 6, 14, 0xb9c2c8, x - 12, H + 3, z + 2, { rough:.8 });
+    box(g, 20, .6, 6, 0x22384c, x, 5.6, z - D / 2 - 2.4, { rough:.4, metal:.3 });   /* 入口雨棚 */
+    [-8.5, 8.5].forEach(function (dx) {
+      cyl(g, .22, .22, 5.6, 0x9fb2bc, x + dx, 2.8, z - D / 2 - 4.8, { metal:.65, rough:.3 });
+    });
+    var doorTex = canvasTex(640, 200, function (c, CW, CH) {
+      var gr = c.createLinearGradient(0, 0, 0, CH);
+      gr.addColorStop(0, "#f7dca8"); gr.addColorStop(1, "#b97e46");
+      c.fillStyle = gr; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = "rgba(40,60,76,.9)";
+      for (var dx2 = 0; dx2 <= CW; dx2 += 80) c.fillRect(dx2 - 4, 0, 8, CH);
+      c.fillStyle = "rgba(255,250,238,.9)"; c.fillRect(60, 30, 520, 14);
+    });
+    var doors = new THREE.Mesh(new THREE.PlaneGeometry(17, 5.2), glowSignMat(doorTex));
+    doors.position.set(x, 2.6, z - D / 2 - .16); doors.rotation.y = Math.PI; g.add(doors);
+    var wandaTex = canvasTex(1400, 240, function (c, CW, CH) {
+      c.fillStyle = "#123a6e"; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.font = "900 168px 'PingFang SC','Microsoft YaHei',sans-serif";
+      try { c.letterSpacing = "36px"; } catch (e) {}
+      c.fillText("万达广场", CW / 2 - 120, CH / 2 + 6);
+      c.font = "800 54px sans-serif"; c.fillStyle = "#bcd6f2";
+      c.fillText("WANDA PLAZA", CW - 205, CH / 2 + 4);
+    });
+    box(g, 40, 5.6, 1.0, 0x123a6e, x, H + 1.8, z - D / 2 + 1.2, { rough:.5 });
+    var ws = new THREE.Mesh(new THREE.PlaneGeometry(39, 5.3), glowSignMat(wandaTex));
+    ws.position.set(x, H + 1.8, z - D / 2 + .62); ws.rotation.y = Math.PI; g.add(ws);
+    cyl(g, 3.8, 4.2, .8, 0x9b958a, x - 17, .4, z - D / 2 - 5.5, { rough:.9, seg:24 });   /* 广场喷泉花坛 */
+    cyl(g, 3.3, 3.3, .25, 0x7fb2c9, x - 17, .85, z - D / 2 - 5.5, { rough:.2, seg:24 });
+    var fp = toWorld(x - 17, z - D / 2 - 5.5); cp.circles.push({ x:fp.x, z:fp.z, r:4.4 });
+    var bulbMat = new THREE.MeshStandardMaterial({ color:0xffe0a8, roughness:.4,
+      emissive:0xffc46a, emissiveIntensity:.15 });
+    nightSignMats.push(bulbMat);
+    for (var i = 0; i < 5; i++) {
+      cyl(g, .07, .11, 7, 0x3d4a56, x - 24 + i * 12, 3.5, z - D / 2 - 8.5, { metal:.5, rough:.45, seg:8, cast:false });
+      sph(g, .38, 0, x - 24 + i * 12, 7.2, z - D / 2 - 8.5, { material:bulbMat, cast:false });
+    }
+    solid(x, z, W, D);
+    cp.buildings.push({ name:"万达广场", x:x, z:z, w:W, d:D, h:H, wall:"#2c4f68", place:"wanda" });
+    interact("wanda", "万达广场", "进入万达广场 · 扶梯上二楼小吃街", x, z - D / 2 - 3.2, "达", { place:"wanda" });
+  }
+  /* 湖上小拱桥：低拱石桥面 + 木栏杆 + 桥墩，桥面在湖面碰撞里开一条通道 */
+  function bridge(x, z1, z2, name) {
+    var len = z2 - z1, mid = (z1 + z2) / 2, n = 12;
+    var deckMat = new THREE.MeshStandardMaterial({ color:0xb9b2a4, roughness:.92 });
+    var railMat = mat(0x6e3a2e, .8);
+    function deckY(u) { return .22 + (1 - u * u) * .55; }   /* u=-1..1，桥心最高 */
+    for (var i = 0; i < n; i++) {
+      var u0 = i / n * 2 - 1, u1 = (i + 1) / n * 2 - 1;
+      var seg = box(g, 6.4, .3, len / n + .12, 0, x, (deckY(u0) + deckY(u1)) / 2,
+                    mid + (u0 + u1) / 2 * len / 2, { material:deckMat });
+      seg.rotation.x = -Math.atan2(deckY(u1) - deckY(u0), len / n);
+      [-3.05, 3.05].forEach(function (ox) {
+        var rail = box(g, .14, .14, len / n + .1, 0, x + ox, (deckY(u0) + deckY(u1)) / 2 + 1.25,
+                       mid + (u0 + u1) / 2 * len / 2, { material:railMat });
+        rail.rotation.x = -Math.atan2(deckY(u1) - deckY(u0), len / n);
+        var low = box(g, .1, .1, len / n + .1, 0, x + ox, (deckY(u0) + deckY(u1)) / 2 + .68,
+                      mid + (u0 + u1) / 2 * len / 2, { material:railMat });
+        low.rotation.x = rail.rotation.x;
+      });
+    }
+    for (i = 0; i <= n; i += 2) {
+      var u = i / n * 2 - 1;
+      [-3.05, 3.05].forEach(function (ox) {
+        box(g, .18, 1.3, .18, 0, x + ox, deckY(u) + .65, mid + u * len / 2, { material:railMat });
+        sph(g, .15, 0xf0c030, x + ox, deckY(u) + 1.42, mid + u * len / 2, { metal:.5, rough:.35 });
+      });
+    }
+    [-.55, 0, .55].forEach(function (u) {          /* 桥墩 */
+      box(g, 5.2, 1.4, 1.1, 0x8d9296, x, -.25, mid + u * len / 2, { rough:.95 });
+    });
+    cp.bridge = { x:x, z1:z1 - 1.5, z2:z2 + 1.5, halfW:3.1 };
+    cp.mapRoads.push({ x:x, z:mid, w:6.4, d:len, ry:0, path:true });
+    interact("bridge", name || "小桥", "在小桥上看月牙湖", x, mid, "桥", { place:"pond" });
   }
   function setSpawn(x, z, yaw) {
     var p = toWorld(x, z);
@@ -6523,6 +6836,7 @@ function campusKit(cp) {
   return { g:g, flatR:flatR, solid:solid, interact:interact, road:road, field:field,
            building:building, track:track, court:court, trees:trees, lamps:lamps,
            fence:fence, gate:gate, shopRow:shopRow, npcs:npcs, station:station, palace:palace,
+           wanda:wanda, bridge:bridge,
            setSpawn:setSpawn, setMapRange:setMapRange, toWorld:toWorld };
 }
 
@@ -6566,6 +6880,7 @@ function buildNingxiaVocational(cp) {
     new THREE.MeshStandardMaterial({ color:0x8d959c, roughness:.95, side:THREE.DoubleSide }));
   ringRoad.rotation.x = -Math.PI / 2; ringRoad.position.set(18, .15, 14); g.add(ringRoad);
   K.interact("lake", "月牙湖", "在月牙湖边看雪", 18, 59, "湖", { place:"pond" });
+  K.bridge(18, 34, 58, "月牙湖小桥");   /* 中轴大道直通过桥到圆形广场图书馆，不用绕湖 */
   /* 圆形广场主楼群：图书馆居中、行政楼两翼 */
   K.building({ id:"library", name:"图书馆", place:"library", verb:"进图书馆借书自习",
     x:18, z:6, w:34, d:18, h:19, wall:"#b9bcbe", trim:"#565e64", at:[18, 21.5] });
@@ -6592,10 +6907,10 @@ function buildNingxiaVocational(cp) {
   K.building({ id:"teachSW", name:"教学楼", x:-64, z:58, w:34, d:15, h:14, wall:"#c9cdd0", trim:"#5d6a74" });
   [44, 68, 92].forEach(function (z, i) {
     K.building({ id:"dorm" + i, name:i === 1 ? "学生宿舍" : null, place:i === 1 ? "dorm" : null,
-      verb:"在宿舍楼下看看", x:-102, z:z, w:19, d:13, h:16, wall:"#cbb8a8", trim:"#8a5a4c", roof:"red",
-      at:[-88, 68] });
+      verb:"进入学生宿舍", x:-102, z:z, w:19, d:13, h:16, wall:"#cbb8a8", trim:"#8a5a4c", roof:"red",
+      at:[-102, 80] });
   });
-  K.building({ id:"canteen", name:"食堂", place:"canteen", verb:"进食堂吃饭",
+  K.building({ id:"canteen", name:"食堂", place:"canteen", verb:"进入食堂 · 窗口点餐坐下吃",
     x:-56, z:96, w:30, d:14, h:8.5, wall:"#e3dccb", trim:"#6e5a48", at:[-56, 106] });
   K.building({ id:"labS", name:"实训楼", x:-18, z:98, w:24, d:16, h:12, wall:"#b9c4cc", trim:"#54687a" });
   /* 东南区建筑群 */
@@ -6605,8 +6920,8 @@ function buildNingxiaVocational(cp) {
   K.building({ id:"east1", name:"教学楼", x:56, z:88, w:22, d:18, h:13, wall:"#ccd1d2", trim:"#5d6a74" });
   K.building({ id:"east2", name:null, x:58, z:66, w:20, d:13, h:11, wall:"#c9cdd0", trim:"#6a7076" });
   /* 东北实训厂房群：蓝顶大厂房 + 太阳能板屋顶 + 北部条形厂房 */
-  K.building({ id:"factory1", name:"实训厂房", place:"lab", verb:"参观实训厂房",
-    x:94, z:-62, w:36, d:17, h:9, wall:"#c4ccd2", trim:"#3a5a74", roof:"solar", at:[72, -62] });
+  K.building({ id:"factory1", name:"实训厂房", place:"lab", verb:"进入实训厂房",
+    x:94, z:-62, w:36, d:17, h:9, wall:"#c4ccd2", trim:"#3a5a74", roof:"solar", at:[94, -49] });
   K.building({ id:"factory2", name:"实训厂房", x:94, z:-88, w:36, d:15, h:9, wall:"#c4ccd2", trim:"#3a5a74", roof:"blue" });
   K.building({ id:"factory3", name:null, x:94, z:-112, w:36, d:14, h:8.5, wall:"#bcc4ca", trim:"#54687a", roof:"blue" });
   K.building({ id:"factory4", name:null, x:94, z:-34, w:32, d:14, h:8.5, wall:"#c9cdd0", trim:"#6a7076", roof:"dark" });
@@ -6618,7 +6933,7 @@ function buildNingxiaVocational(cp) {
   K.gate(18, 118, "宁夏职业技术学院", "NINGXIA VOCATIONAL AND TECHNICAL COLLEGE");
   K.trees([[8,70],[28,70],[8,86],[28,86],[8,102],[28,102],[-2,52],[44,54],[-48,-8],[-48,44],
            [62,-20],[62,8],[-84,8],[-84,30],[30,-84],[-30,-84],[84,-14],[-70,86],[46,112],[-16,112]]);
-  K.lamps([[11,64],[25,64],[11,94],[25,94],[11,114],[25,114],[-52,30],[66,30],[-52,-72],[66,-72],[18,35]]);
+  K.lamps([[11,64],[25,64],[11,94],[25,94],[11,114],[25,114],[-52,30],[66,30],[-52,-72],[66,-72],[-2,20]]);
   /* 校门对面小吃街 + 东头车站（返程买票） */
   K.shopRow([-70,-54,-38,-22,-6,10,26,42], 149, 131);
   K.palace(-108, 158);          /* 小吃街西头尽头：王鑫皇宫 */
@@ -6633,6 +6948,16 @@ function buildNingxiaVocational(cp) {
 
 /* NPC 对话：每人一句开场 + 三个可点话题（介绍学校/专业/吃喝玩乐），点完涨心情或知识 */
 var NV_NPCS = [
+  { name:"马瑞阳", sub:"宁夏职业技术学院主人公", cap:1, x:15.5, z:96, ry:1.1,
+    line:"「哟，工业职业学院来的？我是马瑞阳，这学校的主人公。看见没，中轴大道、月牙湖、湖对岸图书馆——这条路我一天走八趟，闭着眼都不会掉湖里，现在还修了桥。」",
+    topics:[["带我逛逛你们学校","主人公的路线","马瑞阳往北一指：「顺着中轴走，过月牙湖小桥就是圆形广场图书馆，西边弧形教学楼和田径场，东北蓝顶实训厂房。楼都能进，食堂窗口还能坐下吃，别客气，当自己学校。」"],
+            ["小桥是新修的？","月牙湖小桥","「以前去图书馆得绕湖大半圈，雪天能把人冻傻。现在拱桥直通，我跟李文华天天在桥上看湖，排面拉满。」"],
+            ["你不是在霸王茶姬发传单吗","一人多职","马瑞阳咳了一声：「那是兼职。这边我是主人公，那边我是打工人。梦想和奶茶钱，总得兼顾一下吧？」"]] },
+  { name:"李文华", sub:"宁夏职业技术学院主人公", x:20.5, z:96, ry:-1.1,
+    line:"「我是李文华，和马瑞阳并列本校主人公。他负责吹，我负责带路。想去图书馆？过桥直走；想吃饭？西南食堂或者校门外小吃街，我都门儿清。」",
+    topics:[["图书馆咋走","中轴大道过桥","李文华说：「就这条路一直往北，过月牙湖小桥，圆形广场正中间就是。窗边座位能看整个湖，期末抢座得早点。」"],
+            ["食堂好吃吗","主人公的食堂","「西南食堂，拉面细的多放辣子，窗口点完坐下吃。吃不惯还有校门外小吃街，蜜雪华莱士茶百道齐全。」"],
+            ["你晚上不是皇宫侍卫吗","白天主人公晚上站岗","李文华挠挠头：「白天在这儿当主人公，晚上去王鑫皇宫站岗还牵着李文星。年轻人嘛，多打几份工不寒碜。」"]] },
   { name:"苏晓彤", sub:"校门学姐", female:1, longHair:1, x:27, z:113, ry:2.6,
     line:"「新面孔呀，来宁夏职业技术学院串门的？进门顺着中轴大道一直走，月牙湖和主楼就在正前方，第一眼绝对好看。」",
     topics:[["介绍一下学校","从校门开始逛","苏晓彤往北一指：「中轴大道、月牙湖、圆形广场上的图书馆，西边弧形教学楼和田径场，东北是实训厂房。卫星图上我们学校就长这样，湖是月牙形的。」"],
@@ -6721,7 +7046,9 @@ function buildEnergyCampus(cp) {
   K.field(-40, 24, 30, 26, 0xb9c4ac);
   /* 主轴道路斜贯全校 + 横路 + 校外大路 */
   K.road(10, -2, 10, 248);
-  K.road(0, 108, 136, 8); K.road(0, 34, 136, 7); K.road(0, -30, 136, 7); K.road(0, -82, 136, 7);
+  K.road(-21.5, 108, 93, 8); K.road(61.5, 108, 13, 8);   /* 横路在食堂跟前断开，不穿楼 */
+  K.road(25, 98, 42, 7.5);          /* 主轴到食堂北门的广场路 */
+  K.road(0, 34, 136, 7); K.road(0, -30, 136, 7); K.road(0, -82, 136, 7);
   K.road(-58, -6, 7, 236); K.road(62, -6, 7, 236);
   K.road(2, 131, 320, 14);
   [[-18,22,26,3.4,.6],[4,8,26,3.4,-.5],[24,-38,24,3.4,.4],[-30,-96,30,3.4,-.7],[6,-112,28,3.4,.5]
@@ -6745,29 +7072,31 @@ function buildEnergyCampus(cp) {
   /* 东南成排宿舍/教学长楼 + 食堂 */
   [18, 42, 66, 88].forEach(function (z, i) {
     K.building({ id:"dorm" + i, name:i === 2 ? "学生宿舍" : (i === 0 ? "教学楼" : null),
-      place:i === 2 ? "dorm" : null, verb:"在宿舍楼下看看",
-      x:40, z:z, w:36, d:12, h:16, wall:"#c9cdd0", trim:"#6a7076", at:[19, 66] });
+      place:i === 2 ? "dorm" : null, verb:"进入学生宿舍",
+      x:40, z:z, w:36, d:12, h:16, wall:"#c9cdd0", trim:"#6a7076", at:[40, 76.5] });
   });
-  K.building({ id:"canteen", name:"食堂", place:"canteen", verb:"进食堂吃饭",
-    x:40, z:108, w:30, d:12, h:8.5, wall:"#e3dccb", trim:"#6e5a48", at:[40, 99] });
+  /* 食堂门朝北对着校区和广场路（原来朝南贴围墙、光圈在背面，根本进不去） */
+  K.building({ id:"canteen", name:"食堂", place:"canteen", verb:"进入食堂 · 窗口点餐坐下吃",
+    x:40, z:108, w:30, d:12, h:8.5, wall:"#e3dccb", trim:"#6e5a48", face:-1, at:[40, 98.5] });
   /* 东北现代建筑群：深色玻璃楼 + 实训楼 + 蓝顶小厂房 */
-  K.building({ id:"glass1", name:"实训楼", place:"lab", verb:"参观能源实训楼",
+  K.building({ id:"glass1", name:"实训楼", place:"lab", verb:"进入能源实训楼",
     x:38, z:-92, w:30, d:20, h:19, wall:"#3d4c5a", trim:"#22303c", roof:"glass", at:[38, -78] });
   K.building({ id:"glass2", name:"教学楼", x:40, z:-118, w:32, d:16, h:15, wall:"#46586a", trim:"#2c3844", roof:"dark" });
   K.building({ id:"labNE", name:"实训中心", x:8, z:-124, w:24, d:13, h:10, wall:"#bcc4ca", trim:"#54687a", roof:"blue" });
   K.building({ id:"shedNE", name:null, x:58, z:-132, w:16, d:9, h:6.5, wall:"#bcc4ca", trim:"#3a5a74", roof:"blue" });
   K.fence(-68, 68, -140, 118, 10);
   K.gate(10, 118, "银川能源学院", "永宁校区 · YINCHUAN ENERGY COLLEGE");
-  K.trees([[2,96],[18,96],[2,70],[18,70],[2,44],[18,44],[2,-6],[18,-6],[2,-58],[18,-58],
+  K.trees([[2,96],[18,91],[2,70],[18,70],[2,44],[18,44],[2,-6],[18,-6],[2,-58],[18,-58],
            [-52,30],[-52,116],[56,116],[-16,16],[48,-66],[-56,-90],[20,-100]]);
   K.lamps([[3,112],[17,112],[3,80],[17,80],[3,30],[17,30],[3,-24],[17,-24],[3,-76],[17,-76]]);
   K.shopRow([-62,-46,-30,-14,2,18,34], 149, 131);
   K.palace(-100, 158);          /* 小吃街尽头：王鑫皇宫 */
   K.station(74, 152, "能源学院站");
+  K.wanda(140, 157);           /* 校门对面大路东头空地：万达广场，扶梯上二楼小吃街 */
   K.npcs(EN_NPCS);
   K.setSpawn(10, 121.6, Math.PI);
-  K.setMapRange(-130, 108, -150, 178);
-  cp.bounds = { x1:-128, x2:104, z1:-148, z2:176 };
+  K.setMapRange(-130, 172, -150, 182);
+  cp.bounds = { x1:-128, x2:170, z1:-148, z2:180 };
   cp.introLocal = { gate:[10, 118], center:[2, -6] };
 }
 
@@ -6793,11 +7122,16 @@ var EN_NPCS = [
     topics:[["花园四季","校园风景","杨柳数着：「春花、夏荫、秋叶、冬雪。田径场在西北，体育馆蓝顶在东边，这儿正中间。」"],
             ["拍照机位","出片地图","「花园小路、田径场看台、东北玻璃楼前。斜着的校园，航拍最好看。」"],
             ["社团活动","课余生活","「花园经常有社团摆摊。雪天改体育馆里了，蓝顶那个。」"]] },
-  { name:"虎子", sub:"田径场同学", cap:1, x:-8, z:-12, ry:-.8,
-    line:"「田径场在西北，蓝顶看台边上。雪天跑道滑，我刚走完一圈，脚印还热乎着呢。」",
-    topics:[["跑圈啥感觉","雪天运动","虎子哈着白气：「红跑道盖着雪，绿足球场透着绿。跑慢点，防滑第一。」"],
-            ["体育馆能进吗","蓝顶方形楼","「能，中部偏北蓝顶那个。篮球羽毛球都有，下午人最多。」"],
-            ["运动会热闹吗","全校活动","「看台坐满，农田那边都能听见广播。永宁校区的保留节目。」"]] },
+  { name:"蔡安旭", sub:"永宁校区主人公 · 跑步搭子", cap:1, x:-36, z:-15.5, ry:1.35, runTogether:1,
+    line:"「来了老弟！我是蔡安旭，银川能源学院永宁校区的主人公。这操场就是我的主场，我正跟虎子研究雪天配速呢——跑太快打滑，跑太慢没面子，学问大着呢。」",
+    topics:[["雪天咋跑步","和虎子的研究成果","蔡安旭一本正经：「小步高频，重心放低，弯道别抢。虎子刚还说呢，雪天跑圈，帅不帅不重要，站着回来最重要。」"],
+            ["你俩谁跑得快","操场恩怨局","虎子在旁边插话：「上次我赢了。」蔡安旭立刻反驳：「那是我鞋带开了！今天这不就等你来当裁判嘛，约跑一圈走起。」"],
+            ["带我逛逛永宁校区","主人公的路线","「西南回字形教学主楼、图书馆，中部蓝顶体育馆，东南宿舍食堂，东北玻璃实训楼，楼都能进。校门对面大路东头还新开了万达，二楼小吃街，跑完正好去补一顿。」"]] },
+  { name:"虎子", sub:"田径场同学 · 蔡安旭的跑步搭子", cap:1, x:-32.2, z:-15.5, ry:-1.35, runTogether:1,
+    line:"「我是虎子，天天跟蔡安旭在这儿交流跑步。他理论一套一套的，真跑起来鞋带先开。雪天跑道滑，我刚走完一圈，脚印还热乎着呢。」",
+    topics:[["跑圈啥感觉","雪天运动","虎子哈着白气：「红跑道盖着雪，绿足球场透着绿。蔡安旭说小步高频，我说防滑第一，我俩吵了一早上，结论是先去食堂吃碗拉面。」"],
+            ["蔡安旭跑得咋样","搭子爆料","「气势全校第一，配速看心情。不过人是真仗义，谁跑不动了他陪谁走完最后一圈。主人公嘛，得有这觉悟。」"],
+            ["体育馆能进吗","蓝顶方形楼","「能，中部偏北蓝顶那个，篮球羽毛球都有。雪太大的时候我俩就转战室内，他投篮我捡球。」"]] },
   { name:"丁小慧", sub:"体育馆学姐", female:1, x:24, z:2, ry:2.8,
     line:"「蓝顶体育馆，冬天全校最暖和的运动场。刚打完羽毛球，你要不要来一局？」",
     topics:[["馆里都有啥","运动项目","丁小慧说：「篮球、羽毛球、乒乓球、健身区。雪天外面跑不了，全挤这儿了。」"],
@@ -9014,6 +9348,44 @@ function openWangxin(it) {
     body.appendChild(b);
   });
 }
+function openPalaceGuard(it) {
+  var cfg = palaceGuardByKey(it.guardKey);
+  var body = openSheet(cfg.name, "皇宫侍卫 · 手里牵着御犬" + cfg.dog + "，站得笔直", it.badge);
+  var talk = h("div", "talk them");
+  talk.appendChild(h("div", "who", cfg.name));
+  talk.appendChild(h("div", null, cfg.line));
+  body.appendChild(talk);
+  cfg.topics.forEach(function (t, i) {
+    addActBtn(body, { n:t[0], d:t[1], r:"心情 +" + (10 + i * 2),
+      fx:{ mood:10 + i * 2 }, m:8 + i * 3, hd:"侍卫打开了话匣子", desc:t[2] });
+  });
+  addActBtn(body, { n:"夸他忠诚", d:"皇宫有你了不起", r:"心情 +12",
+    fx:{ mood:12 }, m:5, hd:"他挺直了腰板",
+    desc:cfg.name + "把长枪往地上一顿，红缨都晃了三晃：「为王鑫站岗，为小吃街守夜！」" + cfg.dog + "在旁边把尾巴摇成了电风扇。" });
+}
+function openPalaceDog(it) {
+  var cfg = palaceGuardByKey(it.guardKey);
+  var body = openSheet(cfg.dog, "御犬 · " + cfg.name + "牵着 · 和同学同名纯属同名梗", it.badge);
+  [ { n:"摸摸头", d:"御犬也是要摸头的", r:"心情 +14", fx:{ mood:14 }, m:5, hd:"尾巴摇成电风扇",
+      desc:"你蹲下来摸了摸" + cfg.dog + "的脑袋，它把头往你手心里拱，尾巴摇得雪都扫开一小片。" + cfg.name + "在旁边小声提醒：「轻点，御犬的发型是今早刚梳的。」" },
+    { n:"挠挠下巴", d:"狗狗的快乐开关", r:"心情 +16", fx:{ mood:16 }, m:7, hd:"舒服得眯眼",
+      desc:cfg.dog + "舒服得后腿直蹬，项圈上的金牌叮当响。皇宫的威严，在挠下巴面前不值一提。" },
+    { n:"夸它威武", d:"御犬的排面", r:"心情 +10", fx:{ mood:10 }, m:4, hd:"它听懂了",
+      desc:"「好威武的御犬！」" + cfg.dog + "立刻坐直，胸脯挺得老高，三秒后又忍不住去闻小吃街飘来的华莱士味儿。" }
+  ].forEach(function (a) { addActBtn(body, a); });
+}
+function openGymCourt(it) {
+  var ball = it.name === "篮球场";
+  var body = openSheet(it.name, "体育馆 · 木地板擦得发亮，记分牌还停在 66 : 66", it.badge);
+  [ ball
+      ? { n:"投篮挑战", d:"十个球，看能进几个", r:"心情 +15 · 体力 −6", fx:{ mood:15, stamina:-6 }, m:22, hd:"手感不错",
+          desc:"十投七中，最后一个压哨三分空心入网。场边校队的同学吹了声口哨：「工业职业学院的？下次友谊赛见。」" }
+      : { n:"打一局羽毛球", d:"和同学拼个场", r:"心情 +14 · 体力 −6", fx:{ mood:14, stamina:-6 }, m:28, hd:"出汗了",
+          desc:"雪天外面零下，馆里打得满头汗。最后一球杀球下网，对面笑得直不起腰，约好下次再战。" },
+    { n:"看台上坐坐", d:"看别人打球也快乐", r:"体力 +10 · 心情 +8", fx:{ stamina:10, mood:8 }, m:16, hd:"舒服",
+      desc:"看台上暖气足，篮球砸地板的声音砰砰响。冬天大学的快乐，一半在食堂，一半在体育馆。" }
+  ].forEach(function (a) { addActBtn(body, a); });
+}
 function openPalace(it) {
   var body = openSheet("王鑫的皇宫", "小吃街尽头 · 红墙金瓦重檐顶，牌匾上四个大字", it.badge);
   [
@@ -9494,6 +9866,11 @@ function openAltPlace(it) {
   var cp = CAMPUSES[it.campus];
   if (it.place === "station") return openStation(it);
   if (it.place === "palace") return enterBuilding({ id:"palace" });   /* 大殿龙椅，出来回本校区 */
+  /* 两个新校区主要楼都能进：复用室内（食堂六窗口点餐坐下吃、宿舍电梯、
+     万达扶梯二楼小吃街），统一第一人称，出来回本校区门口原位置 */
+  var ALT_ROOMS = { teaching:"teaching", library:"library", gym:"gym", dorm:"dormLobby",
+                    canteen:"canteen", lab:"workshop", wanda:"wanda" };
+  if (ALT_ROOMS[it.place]) return enterBuilding({ roomId:ALT_ROOMS[it.place], label:it.name });
   if (it.place === "nvshop") {          /* 新校区校门对面小吃街点单 */
     var sh = it.shop;
     var sb = openSheet(sh.name, cp.name + "校门对面小吃街 · 余额 ¥" + Math.round(S.money), it.badge);
@@ -9520,6 +9897,10 @@ function openAltPlace(it) {
         fx:i === 1 ? { knowledge:6, mood:6 } : { mood:10 + i * 2 },
         m:9 + i * 3, hd:"聊开了", desc:t[2] });
     });
+    if (it.runTogether)
+      addActBtn(body, { n:"约跑一圈", d:"跟蔡安旭和虎子绕田径场跑一圈", r:"心情 +18 · 体力 −8",
+        fx:{ mood:18, stamina:-8 }, m:18, hd:"跑完了，谁也没摔",
+        desc:"蔡安旭带头小步高频，虎子在后面喊防滑，你夹在中间。红跑道盖着雪，蓝顶看台在边上，农田在围墙外白茫茫。最后一百米蔡安旭鞋带又开了，虎子笑得差点岔气——裁判宣布：友谊第一，食堂拉面第二。" });
     addActBtn(body, { n:"讲讲宁夏工业职业学院", d:"小吃街、皇宫和万达二楼", r:"心情 +13",
       fx:{ mood:13 }, m:12, hd:"听入迷了",
       desc:"你说小吃街尽头有座皇宫，王鑫站高台上俯视所有人，万达二楼还有小吃街。" + it.npcName + "笑得不行：「下次买票去你们学校看看。」" });
@@ -9898,10 +10279,13 @@ function openRoomInteraction(it) {
     case "wandaGirl": return openWandaGirl(it);
     case "wandaJob": return openJobs("万达兼职服务台", "导购发传单，一楼二楼都要跑", ["wanda"]);
     case "canteenJob": return openJobs("食堂兼职", "知味餐厅餐盘回收处 · 阿姨招帮工", ["canteen"]);
+    case "gymCourt": return openGymCourt(it);
   }
 }
 
 function openInteraction(it) {
+  if (it.palaceRole === "guard") return openPalaceGuard(it);   /* 三校区门口+大殿同一套 */
+  if (it.palaceRole === "dog") return openPalaceDog(it);
   if (it.room) return openRoomInteraction(it);
   if (it.campus) return openAltPlace(it);
   if (it.id === "station") return openStation(it);
