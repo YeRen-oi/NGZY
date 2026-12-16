@@ -3151,7 +3151,8 @@ addNPC({ hair:0x3a2a22, shirt:0xb05a6e, pants:0xe8e2d4, ponytail:true, backpack:
   88, 124, 3.1, null, 0);
 
 
-/* 小吃街发传单的同学们：每人一个店门口，手里攥着传单挥手招呼 */
+/* 小吃街发传单的同学们：站在各家店门口（马卉和查欣悦并排在茶百道门口，
+   避开店门正中的点单光圈），手里攥着传单挥手招呼 */
 var FLYERS = [
   { id:"flyerLu", name:"卢世天", shop:0, shirt:0xc23b2e, deal:"蜜雪冰城第二杯半价",
     line:"同学同学！雪王喊你喝柠檬水了，第二杯半价，我这传单都快被雪打湿了你就接一张吧！" },
@@ -3163,21 +3164,21 @@ var FLYERS = [
     line:"早八人早八魂，没有生椰拿铁我可怎么活。9.9的券，拿去，咱们都是被早八逼的。" },
   { id:"flyerLiwenhua", name:"李文华", shop:4, shirt:0xc9a86a, deal:"古茗满15减5",
     line:"我站这儿一上午，数了三百片雪花。你接了这张，我就能进屋暖和两分钟了。" },
-  { id:"flyerMaruiyang", name:"马瑞阳", shop:5, shirt:0x2f7d5a, deal:"茶百道豆乳第二杯半价",
-    line:"豆乳玉麒麟，名字听着像武林秘籍，喝着像期末的救命稻草。来一张？" },
+  { id:"flyerMaruiyang", name:"马瑞阳", shop:8, shirt:0x2f7d5a, deal:"霸王茶姬双杯券",
+    line:"伯牙绝弦，名字听着像武林秘籍，喝着像期末的救命稻草。双杯券来一张？" },
   { id:"flyerCai", name:"蔡安旭", shop:6, shirt:0x8a6a4c, deal:"沪上阿姨血糯米特价",
     line:"阿姨让我跟你说，血糯米管饱，一杯顶半顿饭。阿姨的话你总得听吧？" },
   { id:"flyerLiwenxing", name:"李文星", shop:7, shirt:0xc23b2e, deal:"库迪8.8券",
     line:"对面瑞幸马继川发9.9，我发8.8。这条街的咖啡战争，今天必须分个胜负。" },
-  { id:"flyerZha", name:"查欣悦", shop:8, shirt:0x22384c, female:1, deal:"霸王茶姬双杯券",
-    line:"伯牙绝弦，双杯更划算。没有对象没关系，室友也是可以拼单的嘛。" },
-  { id:"flyerMahui", name:"马卉", x:-70, z:120.5, shirt:0xb05a6e, female:1, deal:"小吃街通用5元券",
+  { id:"flyerZha", name:"查欣悦", shop:5, dx:5.6, shirt:0x22384c, female:1, deal:"茶百道豆乳第二杯半价",
+    line:"豆乳玉麒麟第二杯半价，我和马卉就在茶百道门口。没有对象没关系，室友也是可以拼单的嘛。" },
+  { id:"flyerMahui", name:"马卉", shop:5, dx:2.4, shirt:0xb05a6e, female:1, deal:"小吃街通用5元券",
     line:"整条街通用的五块钱券，我手里就剩最后几张了——好吧其实还有一沓，但气氛到这儿了。" },
   { id:"flyerLiyufei", name:"李雨菲", x:52, z:120.5, shirt:0x2c5a8c, female:1, deal:"万达影城学生票",
     line:"万达影城学生票，雪天最适合钻进影厅了。看完电影出来，雪人都在广场上等你。" }
 ];
 FLYERS.forEach(function (f, i) {
-  if (f.shop != null) { f.x = SHOPS[f.shop].x + 5.2; f.z = 124.6; f.store = SHOPS[f.shop].name; }
+  if (f.shop != null) { f.x = SHOPS[f.shop].x + (f.dx != null ? f.dx : 5.2); f.z = 124.6; f.store = SHOPS[f.shop].name; }
   else f.store = f.id === "flyerLiyufei" ? "万达广场" : "小吃街";
   var npc = addNPC({ hair:[0x241e1a,0x3a2a22,0x2e2620,0x4a3428][i % 4], shirt:f.shirt,
     pants:i % 2 ? 0x2c3a48 : 0x3a4149, ponytail:!!f.female, longHair:f.id === "flyerMahui",
@@ -8495,7 +8496,7 @@ function openWandaGirl(it) {
   talk.appendChild(h("div", "who", name));
   talk.appendChild(h("div", null, mahui
     ? "「楼下小吃街那个发通用券的也是我，刚下班。雪天站一上午，必须上二楼吃碗热的补回来——我投拉面一票，查欣悦非要麻辣烫。」"
-    : "「霸王茶姬的双杯券发完了，我和马卉拼的单正好上楼喝。二楼新开的小吃街你逛了没？六个档口，我能在这儿待一下午。」"));
+    : "「茶百道的豆乳券发完了，我和马卉拼的单正好上楼喝。二楼新开的小吃街你逛了没？六个档口，我能在这儿待一下午。」"));
   body.appendChild(talk);
   [
     { n:"帮她们决定吃啥", d:"拉面还是麻辣烫", r:"心情 +13", fx:{ mood:13 }, m:8, hd:"拍板了",
