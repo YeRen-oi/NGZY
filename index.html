@@ -47,6 +47,17 @@
   #knowledgeRow { display:flex; align-items:center; gap:6px; margin-top:7px; font-size:11px; color:#c7d8e4; font-weight:700; }
   #knowledgeRow .kn { color:#7fc4e8; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; }
   #knowledgeRow .who { margin-left:auto; color:#7e97a9; font-size:10px; font-weight:600; }
+  #weatherCard { position:absolute; top:calc(max(10px, env(safe-area-inset-top)) + 133px); left:10px;
+    width:172px; border-radius:14px; padding:8px 11px 9px; pointer-events:auto; cursor:pointer; text-align:left; color:#f3f6f8; }
+  #weatherCard:active { transform:scale(.98); }
+  #wxTop { display:flex; align-items:baseline; gap:7px; }
+  #wxIcon { color:#bfe3f5; display:grid; place-items:center; align-self:center; }
+  #wxIcon svg { width:19px; height:19px; }
+  #wxLabel { font-size:14px; font-weight:900; letter-spacing:1px; }
+  #wxTemp { margin-left:auto; font-size:17px; font-weight:900; font-variant-numeric:tabular-nums; }
+  #wxSub { font-size:10.5px; color:#a9c2d4; font-weight:700; margin-top:3px; line-height:1.5; }
+  #wxSrc { font-size:9.5px; color:#7e97a9; font-weight:700; margin-top:1px; }
+  #wxSrc b { color:#f6c453; }
 
   #task { position:absolute; top:max(10px, env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
     border-radius:999px; padding:7px 8px 7px 14px; display:flex; align-items:center; gap:9px; max-width:min(92vw,460px); }
@@ -57,8 +68,15 @@
   #taskDist { font-size:11px; font-weight:800; color:#132636; background:#f6c453; border-radius:999px;
     padding:3px 9px; font-variant-numeric:tabular-nums; flex:none; }
 
-  #mapWrap { position:absolute; top:max(10px, env(safe-area-inset-top)); right:10px; border-radius:14px; padding:5px; }
+  #mapWrap { position:absolute; top:max(10px, env(safe-area-inset-top)); right:10px; border-radius:14px; padding:5px;
+    pointer-events:auto; cursor:pointer; }
+  #mapWrap:active { transform:scale(.97); }
   #minimap { display:block; width:118px; height:92px; border-radius:10px; }
+  #mapOpenBadge { position:absolute; left:50%; bottom:8px; transform:translateX(-50%);
+    display:flex; align-items:center; gap:3px; font-size:10px; font-weight:900; letter-spacing:1px;
+    color:#2a1c05; background:linear-gradient(160deg,#f8cd66,#e79a2b);
+    padding:2.5px 9px; border-radius:999px; box-shadow:0 3px 9px rgba(6,16,28,.4); pointer-events:none; }
+  #mapOpenBadge svg { width:11px; height:11px; }
   #sideBtns { position:absolute; top:calc(max(10px, env(safe-area-inset-top)) + 112px); right:10px;
     display:flex; flex-direction:column; gap:8px; pointer-events:auto; }
   .sideBtn { border:1px solid rgba(255,255,255,.16); background:rgba(13,26,40,.74); color:#eaf2f7;
@@ -122,6 +140,55 @@
     transform:translateX(-50%); font-size:11.5px; color:rgba(230,240,247,.82); font-weight:600; letter-spacing:.4px;
     background:rgba(13,26,40,.5); padding:6px 14px; border-radius:999px; white-space:nowrap; }
   #deskHint b { color:#f6c453; }
+  /* 电脑端鼠标锁定提示：不接指针，点击直接落到画布上 */
+  #lockHint { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.96);
+    display:flex; align-items:center; gap:13px; border-radius:16px; padding:14px 20px 14px 16px;
+    opacity:0; visibility:hidden; transition:opacity .2s, transform .2s, visibility .2s;
+    pointer-events:none; white-space:nowrap; }
+  #lockHint.on { opacity:1; visibility:visible; transform:translate(-50%,-50%) scale(1); }
+  #lockHint .mouse { width:40px; height:40px; flex:none; border-radius:12px; display:grid; place-items:center;
+    background:linear-gradient(160deg,#f8cd66,#e79a2b); color:#2a1c05; }
+  #lockHint .mouse svg { width:22px; height:22px; }
+  #lockHint .t { font-size:15.5px; font-weight:900; letter-spacing:.5px; }
+  #lockHint .d { font-size:11.5px; color:#a9c2d4; font-weight:700; margin-top:3px; }
+  #lockHint .d b { color:#f6c453; }
+
+  /* ---------- 全屏大地图 ---------- */
+  #bigMap { position:fixed; inset:0; z-index:32; display:none; flex-direction:column;
+    background:rgba(5,13,23,.86); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  #bigMap.on { display:flex; }
+  #bigMapStage { flex:1; min-height:0; display:grid; place-items:center; padding:6px 8px 2px; }
+  #bigMapCanvas { display:block; border-radius:16px; border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 22px 60px rgba(2,8,16,.6); animation:rise .25s cubic-bezier(.2,.9,.3,1); }
+  #bigMapTitle { position:absolute; z-index:2;
+    top:var(--lt, max(12px, env(safe-area-inset-top,0px)));
+    left:var(--ll, 12px); border-radius:14px; padding:9px 15px 10px; pointer-events:none; }
+  #bigMapTitle .t { font-size:17px; font-weight:900; letter-spacing:3px; }
+  #bigMapTitle .d { font-size:10.5px; color:#a9c2d4; font-weight:700; margin-top:2px; letter-spacing:1px; }
+  #bigMapClose { position:absolute; z-index:3;
+    top:var(--lt, max(12px, env(safe-area-inset-top,0px)));
+    right:var(--lr, 12px); width:48px; height:48px; border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.4); background:linear-gradient(160deg,#f8cd66,#e79a2b);
+    color:#2a1c05; font-size:24px; font-weight:900; line-height:1;
+    box-shadow:0 10px 26px rgba(2,8,16,.5); display:grid; place-items:center; }
+  #bigMapClose:active { transform:scale(.93); }
+  #bigMapLegend { flex:none; display:flex; align-items:center; justify-content:center; gap:14px;
+    flex-wrap:wrap; padding:6px 12px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    font-size:11.5px; font-weight:800; color:#c7d8e4; }
+  #bigMapLegend span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+  #bigMapLegend i { width:11px; height:11px; border-radius:50%; flex:none; display:inline-block; }
+  #bigMapLegend .you { background:#fff; border:2px solid #f6c453; }
+  #bigMapLegend .task { background:transparent; border:2.5px solid #f6c453; }
+  #bigMapLegend .npc { background:#f08cae; border:1.5px solid #fff; }
+  #bigMapLegend .park { background:#5d6a74; color:#fff; font-size:8.5px; font-style:normal;
+    text-align:center; line-height:11px; border-radius:3.5px; }
+  #bigMapLegend .keys { color:#7e97a9; }
+  #bigMapLegend .keys b { color:#f6c453; }
+  @media (max-width:860px) { #bigMapLegend .keys { display:none; } }
+  body.land #bigMapTitle { padding:7px 12px 8px; }
+  body.land #bigMapTitle .t { font-size:15px; }
+  body.land #bigMapClose { width:44px; height:44px; font-size:22px; }
+  body.land #bigMapLegend { padding-bottom:calc(6px + var(--lb, 0px)); }
 
   @media (min-width: 861px) {
     #joy, #runBtn, #jumpBtn { display:none; }
@@ -135,10 +202,11 @@
     #clock { font-size:16px; }
     #minimap { width:92px; height:72px; }
     #sideBtns { top:calc(max(10px, env(safe-area-inset-top)) + 92px); }
-    #task { top:calc(max(10px, env(safe-area-inset-top)) + 134px); padding:6px 7px 6px 12px;
+    #weatherCard { width:146px; top:calc(max(10px, env(safe-area-inset-top)) + 128px); padding:7px 9px 8px; }
+    #task { top:calc(max(10px, env(safe-area-inset-top)) + 204px); padding:6px 7px 6px 12px;
       left:10px; transform:none; max-width:calc(100vw - 124px); }
     #taskText { font-size:12.5px; }
-    #toast { top:calc(max(10px, env(safe-area-inset-top)) + 190px); }
+    #toast { top:calc(max(10px, env(safe-area-inset-top)) + 252px); }
     #prompt { bottom:calc(186px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
     #placeName { bottom:calc(232px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
     #knowledgeRow .who { display:none; }
@@ -295,6 +363,8 @@
   body.land .stat { margin-top:3px; }
   body.land #knowledgeRow { margin-top:5px; }
   body.land #knowledgeRow .who { display:inline; }
+  body.land #weatherCard { top:calc(var(--lt) + 112px); left:var(--ll); width:164px; padding:6px 10px 7px; border-radius:12px; }
+  body.land #wxSrc { display:none; }
   body.land #task { top:var(--lt); left:50%; transform:translateX(-50%);
     max-width:min(430px, calc(100% - 356px)); padding:6px 7px 6px 12px; }
   body.land #taskText { font-size:12.5px; }
@@ -349,8 +419,17 @@
     <div id="knowledgeRow">专业知识 <span class="kn" id="numKnowledge">0</span><span class="who">机电一体化</span></div>
   </div>
 
+  <button id="weatherCard" class="plate" aria-label="天气，点一下换一种模拟天气" title="点一下换一种模拟天气">
+    <span id="wxTop"><span id="wxIcon"></span><span id="wxLabel">小雪</span><span id="wxTemp">-4°</span></span>
+    <span id="wxSub" style="display:block">体感 -8° · 西北风 3 级</span>
+    <span id="wxSrc" style="display:block">银川西夏区 · <b>模拟天气</b> · 点我换天气</span>
+  </button>
+
   <div id="task" class="plate"><span class="dot"></span><span id="taskText">去教学楼上课</span><span id="taskDist">--m</span></div>
-  <div id="mapWrap" class="plate"><canvas id="minimap" width="236" height="184"></canvas></div>
+  <div id="mapWrap" class="plate" role="button" tabindex="0" aria-label="打开校园大地图" title="打开校园大地图（M）">
+    <canvas id="minimap" width="236" height="184"></canvas>
+    <span id="mapOpenBadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>大地图</span>
+  </div>
   <div id="sideBtns">
     <button class="sideBtn" id="viewBtn" aria-label="切换视角">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -359,6 +438,10 @@
     <button class="sideBtn" id="soundBtn" aria-label="声音开关">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
       <span id="soundLabel">声音开</span>
+    </button>
+    <button class="sideBtn" id="timeBtn" aria-label="预览清晨正午黄昏夜晚">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+      <span id="timeLabel">时间·实时</span>
     </button>
     <button class="sideBtn" id="orientBtn" aria-label="切换到横屏">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="2.5"/><path d="M18.6 10.6v2.8"/></svg>
@@ -384,7 +467,12 @@
       <small>交互</small>
     </button>
   </div>
-  <div id="deskHint"><b>WASD</b> 移动 · 拖动鼠标转视角 · <b>E</b> 交互 · <b>V</b> 第一/第三人称 · <b>Shift</b> 奔跑 · <b>空格</b> 跳</div>
+  <div id="lockHint" class="plate" aria-hidden="true">
+    <span class="mouse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="5"/><path d="M12 6.5v3.5"/></svg></span>
+    <span><span class="t">点击画面锁定鼠标转视角</span>
+    <span class="d" style="display:block">移动鼠标就能四处看，不用按住 · <b>Esc</b> 释放鼠标</span></span>
+  </div>
+  <div id="deskHint"><b>WASD</b> 移动 · 点击画面锁定鼠标转视角 · <b>E</b> 交互 · <b>M</b> 大地图 · <b>V</b> 视角 · <b>Shift</b> 奔跑 · <b>空格</b> 跳 · <b>Esc</b> 释放</div>
 </div>
 
 <div id="start">
@@ -400,12 +488,12 @@
     </div>
     <div id="startCard">
       <h2>怎 么 玩</h2>
-      <div class="ctl"><b>移动</b><span>手机用左下摇杆，电脑用 WASD；滑动屏幕 / 拖动鼠标转视角</span></div>
+      <div class="ctl"><b>移动</b><span>手机用左下摇杆、滑动屏幕转视角；电脑用 WASD 移动，点击画面锁定鼠标，移动鼠标转视角，Esc 释放鼠标</span></div>
       <div class="ctl"><b>交互</b><span>走近发光的地点，点「交互」按钮或按 E</span></div>
       <div class="ctl"><b>视角</b><span>右上角按钮或按 V，切换第一 / 第三人称</span></div>
-      <div class="ctl"><b>目标</b><span>跟着顶部任务和金色光柱，过完充实的一天</span></div>
+      <div class="ctl"><b>目标</b><span>跟着任务和金色光柱走，点小地图或按 M 看大地图；天色随真实时间，顶部是任务时钟</span></div>
       <button id="startBtn">开始校园一天</button>
-      <div class="role">西北操场 · 中央双车间 · 主干道东教学楼 · 东北湖面<br>全校 36 处都能互动 · 学姐和王楠都在校园里</div>
+      <div class="role">西北操场 · 中央双车间 · 主干道东教学楼 · 东北湖面<br>全校和校外 67 处都能互动 · 学姐、王楠和雪人都在校园里</div>
     </div>
   </div>
 </div>
@@ -418,6 +506,18 @@
       <button id="closeBtn" aria-label="关闭">✕</button>
     </div>
     <div id="sheetBody"></div>
+  </div>
+</div>
+<div id="bigMap" role="dialog" aria-label="校园大地图">
+  <div id="bigMapTitle" class="plate"><div class="t">校园地图</div><div class="d">上北下南 · 和卫星图同方位</div></div>
+  <button id="bigMapClose" aria-label="关闭大地图">×</button>
+  <div id="bigMapStage"><canvas id="bigMapCanvas"></canvas></div>
+  <div id="bigMapLegend">
+    <span><i class="you"></i>你</span>
+    <span><i class="task"></i>任务目标</span>
+    <span><i class="npc"></i>学姐 · 同学</span>
+    <span><i class="park">P</i>停车场</span>
+    <span class="keys">按 <b>M</b> 或 <b>Esc</b> 关闭</span>
   </div>
 </div>
 <div id="fade"></div>
@@ -604,7 +704,7 @@ var PARKINGS = [
   { x:72, z:13, w:56, d:6 },        /* 教学楼南侧停车位 */
   { x:117, z:12, w:18, d:30 }       /* 教学楼东侧 */
 ];
-var BOUND = { x:132, zN:-94, zS:98 };
+var BOUND = { x:143, zN:-94, zS:198 };   /* 含校门外小吃街与万达 */
 /* 东北湖面 + 栈道到圆形小岛平台（湖面不可进入，栈道可走） */
 var LAKE = { x:92, z:-78, rx:44, rz:20 };
 var BOARDWALK = [[64,-54],[64,-70],[86,-70],[86,-78],[104,-78]];
@@ -1619,6 +1719,10 @@ function buildGate() {
   fence(-46, -97, 182, 0);          /* 北侧（湖以西） */
   fence(-137, 1, 200, Math.PI/2);
   fence(137, 20, 162, Math.PI/2);
+  /* 围墙碰撞：只留校门一个出口，出门过马路就是小吃街和万达 */
+  addSolid(-121, Z, 32, .9); addSolid(25, Z, 224, .9);
+  addSolid(-137, 1, .9, 200); addSolid(137, 20, .9, 162);
+  addSolid(0, -97, 276, .9);
 }
 function spotFree(x, z, pad) {
   var i;
@@ -1692,6 +1796,7 @@ function buildGreen() {
   trunk.castShadow = true; canopy.castShadow = true;
   canopy.receiveShadow = true;
   world.add(trunk); world.add(canopy);
+  world.userData.trees = trees; world.userData.canopy = canopy;
 
   /* 路灯 */
   var lamps = [];
@@ -2007,6 +2112,372 @@ buildGreen();
 buildProps();
 buildBackdrop();
 
+/* ============================== 扩建：公园 / 万达 / 小吃街 ==============================
+   校门外朔方路南侧：西段是小吃街（九家加盟店成排），东段是万达广场；
+   校内湖边与校园2花园连成公园区（凉亭、长椅、景观灯、环湖步道）。
+   招牌只用品牌名加标志性配色和简单图形，夜里会亮灯。 */
+var nightSignMats = [], windowGlowMats = [];
+function glowSignMat(tex) {
+  var m = new THREE.MeshStandardMaterial({ map:tex, roughness:.5,
+    emissive:0xffffff, emissiveMap:tex, emissiveIntensity:.06 });
+  nightSignMats.push(m); return m;
+}
+var SHOPS = [
+  { id:"shopMixue", name:"蜜雪冰城", bg:"#d92b2b", fg:"#ffffff", kind:"tea", price:7, item:"冰鲜柠檬水", item2:"珍珠奶茶" },
+  { id:"shopWallace", name:"华莱士", bg:"#e33b2e", fg:"#ffd94d", kind:"burger", price:13, item:"香辣鸡腿堡套餐", item2:"全鸡" },
+  { id:"shopKfc", name:"KFC", bg:"#a6192e", fg:"#ffffff", kind:"burger", price:22, item:"香辣鸡腿堡", item2:"吮指原味鸡" },
+  { id:"shopLuckin", name:"瑞幸咖啡", bg:"#1c3a6e", fg:"#ffffff", kind:"coffee", price:10, item:"生椰拿铁", item2:"美式咖啡" },
+  { id:"shopGuming", name:"古茗", bg:"#f3e3c2", fg:"#7a4a21", kind:"tea", price:12, item:"杨枝甘露", item2:"大叔奶茶" },
+  { id:"shopChabaidao", name:"茶百道", bg:"#2f7d5a", fg:"#ffffff", kind:"tea", price:13, item:"豆乳玉麒麟", item2:"杨枝甘露" },
+  { id:"shopHushang", name:"沪上阿姨", bg:"#c9a86a", fg:"#4a3220", kind:"tea", price:11, item:"血糯米奶茶", item2:"杨枝甘露" },
+  { id:"shopCotti", name:"库迪咖啡", bg:"#c23b2e", fg:"#ffffff", kind:"coffee", price:9, item:"潘帕斯蓝生酪茉莉", item2:"美式咖啡" },
+  { id:"shopBawang", name:"霸王茶姬", bg:"#22384c", fg:"#e8d5a8", kind:"tea", price:16, item:"伯牙绝弦", item2:"桂馥兰香" }
+];
+SHOPS.forEach(function (sh, i) { sh.x = -126 + i * 13.5; sh.z = 131; });
+var WANDA = { x:76, z:141, w:88, d:26, h:19 };
+
+function buildExpansion() {
+  var i;
+  /* ---- 过街斑马线 + 校外人行道/小吃街地面 ---- */
+  var pave = new THREE.MeshStandardMaterial({ color:0x9aa0a2, roughness:.95 });
+  flat(300, 9, pave, 0, .05, 123.5);
+  flat(132, 16, new THREE.MeshStandardMaterial({ color:0x8d9296, roughness:.95 }), -72, .045, 133);
+  for (i = 0; i < 7; i++)
+    flat(9, 1.5, new THREE.MeshStandardMaterial({ color:0xf2f4f4, roughness:.8 }),
+         GATE_X, .09, 105.5 + i * 2.2);
+  /* ---- 小吃街店面 ---- */
+  var glassMat = new THREE.MeshStandardMaterial({ color:0x2c4c60, roughness:.16, metalness:.35 });
+  FLYERS.forEach(function (f) {
+  INTERACTS.push({ id:f.id, name:f.name, verb:"接" + f.name + "的传单", x:f.x, z:f.z, badge:f.name.charAt(0) });
+});
+INTERACTS.push(
+  { id:"wangxin", name:"王鑫", verb:"仰望高台上的王鑫", x:PALACE.x, z:PALACE.z - 24, badge:"鑫" },
+  { id:"palace", name:"王鑫的皇宫", verb:"回家看看", x:PALACE.x + 16, z:PALACE.z - 24, badge:"宫" }
+);
+SHOPS.forEach(function (sh) {
+    var g = new THREE.Group(); world.add(g);
+    box(g, 12.6, 7.2, 10, 0xd8d2c6, sh.x, 3.6, sh.z, { rough:.88 });
+    box(g, 13.1, .5, 10.6, 0x46525a, sh.x, 7.45, sh.z, { rough:.7 });
+    /* 玻璃店面 + 门 + 暖光内景 */
+    box(g, 10.6, 3.6, .18, 0, sh.x, 1.95, sh.z - 5.05, { material:glassMat });
+    var innerTex = canvasTex(512, 176, function (c, W, H) {
+      var gr = c.createLinearGradient(0, 0, 0, H);
+      gr.addColorStop(0, "#f7dca8"); gr.addColorStop(1, "#c98a52");
+      c.fillStyle = gr; c.fillRect(0, 0, W, H);
+      c.fillStyle = "rgba(90,55,30,.85)"; c.fillRect(30, 96, 300, 16);      /* 柜台 */
+      c.fillStyle = "rgba(255,250,238,.95)";
+      for (var k = 0; k < 6; k++) c.fillRect(44 + k * 48, 26, 38, 52);       /* 菜单灯箱 */
+      c.fillStyle = sh.bg;
+      for (k = 0; k < 6; k++) c.fillRect(44 + k * 48, 26, 38, 12);
+      c.fillStyle = "rgba(70,45,28,.9)";
+      [380, 436].forEach(function (x) { c.fillRect(x, 116, 44, 8); c.fillRect(x + 18, 124, 8, 40); });
+    });
+    var inner = new THREE.Mesh(new THREE.PlaneGeometry(10.2, 3.4),
+      glowSignMat(innerTex));
+    inner.position.set(sh.x, 1.95, sh.z - 5.18); inner.rotation.y = Math.PI; g.add(inner);
+    box(g, 1.7, 3.4, .14, 0x22303c, sh.x + 4.4, 1.7, sh.z - 5.22, { rough:.4 });
+    /* 招牌：品牌名 + 标志性配色 + 简单图形 */
+    var signTex = canvasTex(1024, 190, function (c, W, H) {
+      c.fillStyle = sh.bg; c.fillRect(0, 0, W, H);
+      c.fillStyle = sh.fg; c.strokeStyle = sh.fg;
+      if (sh.kind === "tea") {            /* 奶茶杯 */
+        c.lineWidth = 9; c.beginPath();
+        c.moveTo(66, 52); c.lineTo(138, 52); c.lineTo(128, 158); c.lineTo(76, 158); c.closePath(); c.stroke();
+        c.beginPath(); c.moveTo(112, 52); c.lineTo(136, 12); c.stroke();
+        [88, 108, 98].forEach(function (x, k) { c.beginPath(); c.arc(x, 138 - (k === 2 ? 20 : 0), 9, 0, 7); c.fill(); });
+      } else if (sh.kind === "coffee") {  /* 咖啡杯 */
+        c.lineWidth = 9; c.strokeRect(62, 66, 74, 62);
+        c.beginPath(); c.arc(150, 97, 24, -1.2, 1.2); c.stroke();
+        c.beginPath(); c.moveTo(86, 46); c.quadraticCurveTo(76, 30, 88, 16); c.stroke();
+        c.beginPath(); c.moveTo(116, 46); c.quadraticCurveTo(106, 30, 118, 16); c.stroke();
+      } else {                            /* 汉堡 */
+        c.beginPath(); c.ellipse(102, 74, 58, 34, 0, Math.PI, 0); c.fill();
+        c.fillRect(44, 92, 116, 13); c.fillRect(50, 118, 104, 15);
+      }
+      c.textAlign = "center"; c.textBaseline = "middle";
+      var size = Math.min(122, 700 / Math.max(1, sh.name.length * 1.08));
+      c.font = "900 " + size + "px 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif";
+      c.fillText(sh.name, W/2 + 70, H/2 + 4);
+    });
+    var sign = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 2.3), glowSignMat(signTex));
+    sign.position.set(sh.x, 5.6, sh.z - 5.22); sign.rotation.y = Math.PI; g.add(sign);
+    box(g, 12.7, 2.6, .35, 0x2c3844, sh.x, 5.6, sh.z - 5.0, { rough:.6 });
+    /* 空调外机 + 门口小桌 */
+    box(g, 1.5, 1.1, .6, 0xc4c9c6, sh.x - 5.2, 6.6, sh.z - 4.6, { rough:.6, metal:.2 });
+    addSolid(sh.x, sh.z, 12.6, 10);
+  });
+  /* 小吃街路灯串 + 摊位 */
+  var bulbMat = new THREE.MeshStandardMaterial({ color:0xffe0a8, roughness:.4,
+    emissive:0xffc46a, emissiveIntensity:.15 });
+  nightSignMats.push(bulbMat);
+  for (i = 0; i < 9; i++) {
+    var lx = -132 + i * 15;
+    cyl(world, .07, .11, 6.2, 0x3d4a56, lx, 3.1, 121.5, { metal:.5, rough:.45, seg:8, cast:false });
+    sph(world, .34, 0, lx, 6.35, 121.5, { material:bulbMat, cast:false });
+    circles.push({ x:lx, z:121.5, r:.36 });
+    if (i < 8) for (var k2 = 1; k2 < 6; k2++)   /* 灯串 */
+      sph(world, .11, 0, lx + k2 * 2.5, 6.25 - Math.sin(k2 / 6 * Math.PI) * .7, 121.5,
+          { material:bulbMat, cast:false });
+  }
+  [[-112,123.5,0xc23b2e],[-70,123.5,0x2f7d5a],[-28,123.5,0xe79a2b]].forEach(function (st) {
+    var g2 = new THREE.Group(); g2.position.set(st[0], 0, st[1]); world.add(g2);
+    box(g2, 4.6, 1.5, 2.0, 0xb9c2c8, 0, .95, 0, { metal:.4, rough:.45 });
+    [[-2.1,-.9],[2.1,-.9],[-2.1,.9],[2.1,.9]].forEach(function (pt) {
+      cyl(g2, .05, .05, 3.4, 0x5d6a72, pt[0], 1.7, pt[1], { metal:.5, seg:6 });
+    });
+    var canopyTop = box(g2, 5.4, .16, 3.0, st[2], 0, 3.55, 0, { rough:.85 });
+    canopyTop.rotation.x = .08;
+    for (var q = 0; q < 5; q++) sph(g2, .13, 0, -1.8 + q * .9, 3.15, -1.2, { material:bulbMat, cast:false });
+    addSolid(st[0], st[1], 4.8, 2.2);
+  });
+
+  /* ---- 万达广场：玻璃幕墙综合体 + 广场 + 停车场 ---- */
+  (function () {
+    var W = WANDA, g = new THREE.Group(); world.add(g);
+    flat(W.w + 18, 14, new THREE.MeshStandardMaterial({ color:0xa8adb0, roughness:.92 }), W.x, .06, W.z - W.d/2 - 6);
+    flat(30, 24, new THREE.MeshStandardMaterial({ color:0x6a7076, roughness:.97 }), W.x + W.w/2 + 12, .05, W.z + 2);
+    for (i = 0; i < 8; i++)   /* 停车位线 */
+      flat(.35, 20, new THREE.MeshStandardMaterial({ color:0xe8ecec, roughness:.8 }),
+           W.x + W.w/2 + 2 + i * 3.4, .09, W.z + 2);
+    var glassTex = canvasTex(1024, 384, function (c, CW, CH) {
+      var gr = c.createLinearGradient(0, 0, CW, CH);
+      gr.addColorStop(0, "#4a748c"); gr.addColorStop(.5, "#2c4c60"); gr.addColorStop(1, "#3d647c");
+      c.fillStyle = gr; c.fillRect(0, 0, CW, CH);
+      for (var x = 0; x < CW; x += 42) {
+        c.fillStyle = "rgba(210,230,242,.5)"; c.fillRect(x, 0, 3, CH);
+        for (var y = 0; y < CH; y += 64) {
+          if ((x * 7 + y * 13) % 5 === 0) {
+            c.fillStyle = "rgba(190,225,245,.28)"; c.fillRect(x + 3, y, 39, 64);
+          }
+        }
+      }
+      c.fillStyle = "rgba(210,230,242,.55)";
+      for (var y2 = 0; y2 < CH; y2 += 64) c.fillRect(0, y2, CW, 4);
+      c.fillStyle = "#d8dde0"; c.fillRect(0, 0, CW, 26);
+    });
+    var glass = new THREE.MeshStandardMaterial({ map:glassTex, roughness:.22, metalness:.3,
+      emissive:0x8fc4e0, emissiveMap:glassTex, emissiveIntensity:.03 });
+    nightSignMats.push(glass);
+    var side = new THREE.MeshStandardMaterial({ color:0xc9ced2, roughness:.8 });
+    var roofM = mat(0x5d686e, .95);
+    var body = new THREE.Mesh(new THREE.BoxGeometry(W.w, W.h, W.d),
+      [side, side, roofM, roofM, side, glass]);
+    body.position.set(W.x, W.h/2, W.z); body.castShadow = true; body.receiveShadow = true; g.add(body);
+    box(g, W.w * .42, 7, W.d * .7, 0xb9c2c8, W.x - W.w * .22, W.h + 3.5, W.z + 2, { rough:.8 });  /* 塔楼裙房顶 */
+    /* 入口雨棚 + 玻璃门 + 台阶 */
+    box(g, 22, .6, 6.5, 0x22384c, W.x, 5.6, W.z - W.d/2 - 2.6, { rough:.4, metal:.3 });
+    [-9.5, 9.5].forEach(function (dx) {
+      cyl(g, .22, .22, 5.6, 0x9fb2bc, W.x + dx, 2.8, W.z - W.d/2 - 5.2, { metal:.65, rough:.3 });
+    });
+    var doorTex = canvasTex(640, 200, function (c, CW, CH) {
+      var gr = c.createLinearGradient(0, 0, 0, CH);
+      gr.addColorStop(0, "#f7dca8"); gr.addColorStop(1, "#b97e46");
+      c.fillStyle = gr; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = "rgba(40,60,76,.9)";
+      for (var x = 0; x <= CW; x += 80) c.fillRect(x - 4, 0, 8, CH);
+      c.fillStyle = "rgba(255,250,238,.9)"; c.fillRect(60, 30, 520, 14);
+    });
+    var doors = new THREE.Mesh(new THREE.PlaneGeometry(19, 5.2), glowSignMat(doorTex));
+    doors.position.set(W.x, 2.6, W.z - W.d/2 - .16); doors.rotation.y = Math.PI; g.add(doors);
+    /* “万达广场”大字招牌（蓝底白字，夜里亮） */
+    var wandaTex = canvasTex(1400, 240, function (c, CW, CH) {
+      c.fillStyle = "#123a6e"; c.fillRect(0, 0, CW, CH);
+      c.fillStyle = "#ffffff"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.font = "900 168px 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif";
+      try { c.letterSpacing = "36px"; } catch (e) {}
+      c.fillText("万达广场", CW/2 - 120, CH/2 + 6);
+      c.font = "800 54px sans-serif"; c.fillStyle = "#bcd6f2";
+      c.fillText("WANDA PLAZA", CW - 205, CH/2 + 4);
+    });
+    box(g, 56, 6.4, 1.0, 0x123a6e, W.x, W.h + 2.2, W.z - W.d/2 + 1.2, { rough:.5 });
+    var ws = new THREE.Mesh(new THREE.PlaneGeometry(55, 6.1), glowSignMat(wandaTex));
+    ws.position.set(W.x, W.h + 2.2, W.z - W.d/2 + .62); ws.rotation.y = Math.PI; g.add(ws);
+    /* 广场喷泉花坛 + 旗杆灯 */
+    cyl(g, 4.6, 5.0, .8, 0x9b958a, W.x - 26, .4, W.z - W.d/2 - 7, { rough:.9, seg:24 });
+    cyl(g, 4.0, 4.0, .25, 0x7fb2c9, W.x - 26, .85, W.z - W.d/2 - 7, { rough:.2, seg:24 });
+    circles.push({ x:W.x - 26, z:W.z - W.d/2 - 7, r:5.2 });
+    for (i = 0; i < 6; i++) {
+      var px = W.x - 40 + i * 16;
+      cyl(g, .07, .11, 7, 0x3d4a56, px, 3.5, W.z - W.d/2 - 11, { metal:.5, seg:8, cast:false });
+      sph(g, .38, 0, px, 7.2, W.z - W.d/2 - 11, { material:bulbMat, cast:false });
+    }
+    addSolid(W.x, W.z, W.w, W.d);
+  })();
+
+  /* ---- 公园区：环湖步道、凉亭、长椅、景观灯 ---- */
+  (function () {
+    var path = new THREE.Mesh(new THREE.RingGeometry(.93, 1.05, 64),
+      new THREE.MeshStandardMaterial({ color:0xb0a08c, roughness:.95, side:THREE.DoubleSide }));
+    path.rotation.x = -Math.PI/2;
+    path.scale.set(LAKE.rx + 5, LAKE.rz + 5, 1);
+    path.position.set(LAKE.x, .07, LAKE.z); path.receiveShadow = true; world.add(path);
+    /* 凉亭（湖西岸） */
+    var g = new THREE.Group(); g.position.set(40, 0, -70); world.add(g);
+    cyl(g, 4.4, 4.8, .5, 0x9b958a, 0, .25, 0, { rough:.95, seg:8 });
+    for (i = 0; i < 6; i++) {
+      var a = i / 6 * Math.PI * 2 + .26;
+      cyl(g, .17, .2, 4.6, 0x7d3a2e, Math.cos(a) * 3.5, 2.7, Math.sin(a) * 3.5, { rough:.7, seg:8 });
+    }
+    var roof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 2.6, 6),
+      new THREE.MeshStandardMaterial({ color:0x39434c, roughness:.8, flatShading:true }));
+    roof.position.y = 6.4; roof.castShadow = true; g.add(roof);
+    sph(g, .34, 0xc2702e, 0, 8.0, 0, { metal:.4, rough:.4 });
+    box(g, 3.4, .18, 1.0, 0x8a6a4c, 0, 1.05, 2.6, { rough:.85 });       /* 亭内长椅 */
+    box(g, 3.4, .18, 1.0, 0x8a6a4c, 0, 1.05, -2.6, { rough:.85 });
+    /* 长椅 + 景观灯沿湖和花园散布 */
+    [[58,-56.5,0],[86,-56.5,0],[118,-56,.5],[44,-60,1.2],[-84,36.5,0],[-60,54,3.1],[130,-72,1.6]]
+    .forEach(function (b) {
+      var bg = new THREE.Group(); bg.position.set(b[0], 0, b[1]); bg.rotation.y = b[2]; world.add(bg);
+      for (var k = 0; k < 3; k++) box(bg, 3.2, .1, .34, 0x8a6a4c, 0, .82, -.42 + k * .42, { rough:.85 });
+      for (k = 0; k < 2; k++) {
+        var bk = box(bg, 3.2, .32, .09, 0x8a6a4c, 0, 1.25 + k * .45, -.68 - k * .1, { rough:.85 });
+        bk.rotation.x = -.18;
+      }
+      [-1.35, 1.35].forEach(function (x) { box(bg, .14, .82, 1.05, 0x39434c, x, .41, 0, { metal:.45 }); });
+      circles.push({ x:b[0], z:b[1], r:1.15 });
+    });
+    for (i = 0; i < 12; i++) {
+      var a2 = i / 12 * Math.PI * 2;
+      var lx = LAKE.x + Math.cos(a2) * (LAKE.rx + 7), lz = LAKE.z + Math.sin(a2) * (LAKE.rz + 7);
+      if (lz < -95 || lx > 136) continue;
+      cyl(world, .06, .1, 4.4, 0x3d4a56, lx, 2.2, lz, { metal:.5, seg:8, cast:false });
+      sph(world, .30, 0, lx, 4.6, lz, { material:bulbMat, cast:false });
+    }
+  })();
+
+  /* 建筑窗户夜灯：正面一层随机亮窗贴图，天黑才显出来 */
+  var winTex = canvasTex(512, 256, function (c, W, H) {
+    c.clearRect(0, 0, W, H);
+    for (var y = 18; y < H - 20; y += 38)
+      for (var x = 14; x < W - 20; x += 36)
+        if ((x * 13 + y * 7) % 5 < 2) {
+          c.fillStyle = (x + y) % 3 ? "rgba(255,205,120,.95)" : "rgba(190,225,250,.9)";
+          c.fillRect(x, y, 20, 24);
+        }
+  });
+  BUILDINGS.forEach(function (b) {
+    if (b.style === "shed" || b.h < 6) return;
+    var f = FRONT[b.front], frontIsZ = (b.front === "S" || b.front === "N");
+    var m = new THREE.MeshBasicMaterial({ map:winTex, transparent:true, opacity:0, depthWrite:false });
+    windowGlowMats.push(m);
+    var p = new THREE.Mesh(new THREE.PlaneGeometry((frontIsZ ? b.w : b.d) * .94, b.h * .82), m);
+    p.position.set(b.x + f.x * (b.w/2 + .16), b.h * .5, b.z + f.z * (b.d/2 + .16));
+    p.rotation.y = f.ry;
+    world.add(p);
+  });
+}
+buildExpansion();
+
+/* ---- 小吃街尽头：王鑫的皇宫（高台基、红墙金瓦、飞檐宫灯） ---- */
+var PALACE = { x:10, z:178 };
+(function buildPalace() {
+  var P = PALACE, g = new THREE.Group(); world.add(g);
+  /* 小吃街道路延伸：石板大道 + 红毯直达台阶 */
+  flat(16, 48, new THREE.MeshStandardMaterial({ color:0x9a938a, roughness:.95 }), P.x, .055, 136);
+  flat(6.5, 48, new THREE.MeshStandardMaterial({ color:0x9a2f26, roughness:.9 }), P.x, .085, 136);
+  for (var i = 0; i < 6; i++) {          /* 大道两侧宫灯 */
+    [-1, 1].forEach(function (sgn) {
+      var lx = P.x + sgn * 9.5, lz = 122 + i * 7;
+      cyl(g, .09, .13, 5.2, 0x5a2e26, lx, 2.6, lz, { rough:.7, seg:8 });
+      var lampMat = new THREE.MeshStandardMaterial({ color:0xd93a2a, roughness:.6,
+        emissive:0xff5a30, emissiveIntensity:.12 });
+      nightSignMats.push(lampMat);
+      sph(g, .62, 0, lx, 5.5, lz, { material:lampMat, sy:.82 });
+      cyl(g, .3, .3, .14, 0xf0c030, lx, 6.05, lz, { metal:.5, rough:.35 });
+      circles.push({ x:lx, z:lz, r:.4 });
+    });
+  }
+  /* 高台基 + 大台阶 + 汉白玉栏杆 */
+  box(g, 68, 6, 32, 0xb9b2a4, P.x, 3, P.z, { rough:.95 });
+  box(g, 72, 1.2, 36, 0x9b9488, P.x, .6, P.z, { rough:.95 });
+  for (i = 0; i < 9; i++)
+    box(g, 20, .68, 1.15, i % 2 ? 0xc6bfb2 : 0xb9b2a4, P.x, .34 + i * .68, P.z - 16 - 4.6 + i * 1.05, { rough:.95 });
+  [-1, 1].forEach(function (sgn) {       /* 台阶两侧石狮子（简笔） */
+    var sx = P.x + sgn * 13, sz = P.z - 21;
+    box(g, 2.2, 1.6, 3.0, 0x8d9296, sx, .8, sz, { rough:.95 });
+    sph(g, 1.05, 0x9aa0a4, sx, 2.3, sz + .4, { sy:.95, sz:1.25 });
+    sph(g, .78, 0x9aa0a4, sx, 3.35, sz - .7, {});
+    sph(g, .42, 0x8d9296, sx, 1.85, sz - 1.5, {});
+    circles.push({ x:sx, z:sz, r:1.7 });
+  });
+  for (i = -8; i <= 8; i++) {            /* 台基栏杆柱 */
+    if (Math.abs(i) < 3) continue;
+    box(g, .42, 1.5, .42, 0xe2ddd2, P.x + i * 4, 6.75, P.z - 15.4, { rough:.9 });
+    sph(g, .3, 0xe2ddd2, P.x + i * 4, 7.65, P.z - 15.4, {});
+  }
+  box(g, 68, .22, .3, 0xe2ddd2, P.x, 7.35, P.z - 15.4, { rough:.9 });
+  /* 主殿：红墙 + 红柱 + 格扇门 */
+  var hallY = 6;
+  box(g, 48, 13, 19, 0x9a2f26, P.x, hallY + 6.5, P.z + 3, { rough:.82 });
+  var doorTex = canvasTex(1024, 280, function (c, W, H) {
+    c.fillStyle = "#6e1f18"; c.fillRect(0, 0, W, H);
+    for (var x = 20; x < W; x += 112) {
+      c.fillStyle = "#3a2418"; c.fillRect(x, 22, 92, H - 22);
+      c.strokeStyle = "rgba(240,192,48,.85)"; c.lineWidth = 4;
+      c.strokeRect(x + 8, 34, 76, 110);
+      for (var k = 1; k < 4; k++) {
+        c.beginPath(); c.moveTo(x + 8 + k * 19, 34); c.lineTo(x + 8 + k * 19, 144); c.stroke();
+      }
+      c.fillStyle = "#f0c030";
+      c.beginPath(); c.arc(x + 46, 196, 11, 0, 7); c.fill();
+    }
+  });
+  var doors = new THREE.Mesh(new THREE.PlaneGeometry(44, 11.5), glowSignMat(doorTex));
+  doors.position.set(P.x, hallY + 5.8, P.z + 3 - 9.62); doors.rotation.y = Math.PI; g.add(doors);
+  for (i = -5; i <= 5; i++)
+    cyl(g, .55, .6, 13, 0xb03328, P.x + i * 4.7, hallY + 6.5, P.z - 7.6, { rough:.65, seg:12 });
+  box(g, 52, 1.3, 2.2, 0x2f5a52, P.x, hallY + 13.4, P.z - 7.6, { rough:.7 });   /* 彩画额枋 */
+  /* 牌匾 */
+  var plaqueTex = canvasTex(900, 220, function (c, W, H) {
+    c.fillStyle = "#173a5e"; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "#f0c030"; c.lineWidth = 10; c.strokeRect(14, 14, W - 28, H - 28);
+    c.fillStyle = "#f6c453"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = "900 138px 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif";
+    try { c.letterSpacing = "30px"; } catch (e) {}
+    c.fillText("王鑫皇宫", W/2, H/2 + 6);
+  });
+  box(g, 17, 4.4, .7, 0x173a5e, P.x, hallY + 15.6, P.z - 8.2, { rough:.55 });
+  var plaque = new THREE.Mesh(new THREE.PlaneGeometry(16.4, 4.0), glowSignMat(plaqueTex));
+  plaque.position.set(P.x, hallY + 15.6, P.z - 8.62); plaque.rotation.y = Math.PI; g.add(plaque);
+  /* 重檐金瓦顶 + 飞檐 */
+  function goldRoof(w, d, h, y, z) {
+    var p = prism(g, w, d, h, 0xd9a52e, P.x, y, z, false);
+    p.material = new THREE.MeshStandardMaterial({ color:0xd9a52e, roughness:.55,
+      metalness:.25, flatShading:true, side:THREE.DoubleSide });
+    box(g, w * .72, .7, 1.1, 0xb9831e, P.x, y + h + .2, z, { rough:.5, metal:.25 });  /* 正脊 */
+    [-1, 1].forEach(function (sgn) {
+      [-1, 1].forEach(function (sz) {    /* 翘起的飞檐角 */
+        var eave = box(g, 5.5, .45, 2.2, 0xd9a52e, P.x + sgn * (w/2 - 1.2), y + 1.15, z + sz * (d/2 - .6),
+                       { rough:.55, metal:.2 });
+        eave.rotation.z = sgn * .42; eave.rotation.x = -sz * .18;
+      });
+      var beast = box(g, 1.0, 2.2, 1.4, 0xb9831e, P.x + sgn * w * .36, y + h + .8, z, { rough:.5 });
+      beast.rotation.z = -sgn * .25;     /* 鸱吻 */
+    });
+  }
+  goldRoof(58, 27, 5.2, hallY + 13.8, P.z + 3);
+  box(g, 36, 4.6, 14, 0x9a2f26, P.x, hallY + 19.6, P.z + 3, { rough:.82 });
+  goldRoof(44, 21, 5.6, hallY + 21.6, P.z + 3);
+  sph(g, .9, 0xf0c030, P.x, hallY + 28.6, P.z + 3, { metal:.6, rough:.3 });
+  /* 两侧配殿小楼 */
+  [-1, 1].forEach(function (sgn) {
+    var tx = P.x + sgn * 30;
+    box(g, 11, 10, 12, 0x9a2f26, tx, hallY + 5, P.z + 6, { rough:.82 });
+    var rp = new THREE.Mesh(new THREE.ConeGeometry(9.2, 4.6, 4),
+      new THREE.MeshStandardMaterial({ color:0xd9a52e, roughness:.55, metalness:.2, flatShading:true }));
+    rp.position.set(tx, hallY + 12.3, P.z + 6); rp.rotation.y = Math.PI / 4;
+    rp.castShadow = true; g.add(rp);
+  });
+  /* 檐下宫灯串 */
+  for (i = -6; i <= 6; i++) {
+    var lm = new THREE.MeshStandardMaterial({ color:0xd93a2a, roughness:.6,
+      emissive:0xff5a30, emissiveIntensity:.12 });
+    nightSignMats.push(lm);
+    sph(g, .58, 0, P.x + i * 4.2, hallY + 11.6, P.z - 8.6, { material:lm, sy:.85 });
+  }
+  addSolid(P.x, P.z, 68, 32);
+})();
+
 /* ============================== 人物 ============================== */
 function buildCharacter(o) {
   o = o || {};
@@ -2291,6 +2762,162 @@ addNPC({ hair:0x3a2a22, shirt:0xb05a6e, pants:0xe8e2d4, ponytail:true },
 addNPC({ hair:0x3a2a22, shirt:0x3e8a5f, pants:0xe8e2d4, longHair:true },
   64, -58, 3.1, [[64,-54],[64,-70],[86,-70],[86,-78],[101,-78],[86,-78],[86,-70],[64,-70]], 3.0);  /* 栈道散步 */
 
+/* 小吃街和万达门口的学生 */
+addNPC({ hair:0x3a2a22, shirt:0xc23b2e, pants:0x2c3a48, ponytail:true, backpack:0xf0ead8 },
+  -90, 122, 1.6, [[-124,122],[-20,122],[-20,124.5],[-124,124.5]], 3.8);
+addNPC({ hair:0x241e1a, shirt:0x2f6d9e, pants:0x22282e, backpack:0x22282e },
+  -40, 124, -1.6, [[-16,124],[-120,124],[-120,121.8],[-16,121.8]], 4.2);
+addNPC({ hair:0x4a3428, shirt:0xf0c84e, pants:0x4a5a68, longHair:true },
+  -104, 124.5, 3.1, null, 0);
+addNPC({ hair:0x2e2620, shirt:0x3e8a5f, pants:0x2f3a46, capHat:0x2c3a48 },
+  60, 122, 1.6, [[36,122],[112,122],[112,125],[36,125]], 3.6);
+addNPC({ hair:0x3a2a22, shirt:0xb05a6e, pants:0xe8e2d4, ponytail:true, backpack:0x33566b },
+  88, 124, 3.1, null, 0);
+
+
+/* 小吃街发传单的同学们：每人一个店门口，手里攥着传单挥手招呼 */
+var FLYERS = [
+  { id:"flyerLu", name:"卢世天", shop:0, shirt:0xc23b2e, deal:"蜜雪冰城第二杯半价",
+    line:"同学同学！雪王喊你喝柠檬水了，第二杯半价，我这传单都快被雪打湿了你就接一张吧！" },
+  { id:"flyerWangnan", name:"王楠", shop:1, shirt:0xe33b2e, deal:"华莱士全鸡特价",
+    line:"别看我，篮球场那个运球的也是我。上午发传单下午打球，时间管理大师说的就是我。" },
+  { id:"flyerWang", name:"汪煜鑫", shop:2, shirt:0x2c3a48, deal:"KFC疯狂星期四",
+    line:"今天星期四不星期四不重要，重要的是这张券能省八块。省下的钱够你再买杯蜜雪。" },
+  { id:"flyerMajichuan", name:"马继川", shop:3, shirt:0x1c3a6e, deal:"瑞幸9.9券",
+    line:"早八人早八魂，没有生椰拿铁我可怎么活。9.9的券，拿去，咱们都是被早八逼的。" },
+  { id:"flyerLiwenhua", name:"李文华", shop:4, shirt:0xc9a86a, deal:"古茗满15减5",
+    line:"我站这儿一上午，数了三百片雪花。你接了这张，我就能进屋暖和两分钟了。" },
+  { id:"flyerMaruiyang", name:"马瑞阳", shop:5, shirt:0x2f7d5a, deal:"茶百道豆乳第二杯半价",
+    line:"豆乳玉麒麟，名字听着像武林秘籍，喝着像期末的救命稻草。来一张？" },
+  { id:"flyerCai", name:"蔡安旭", shop:6, shirt:0x8a6a4c, deal:"沪上阿姨血糯米特价",
+    line:"阿姨让我跟你说，血糯米管饱，一杯顶半顿饭。阿姨的话你总得听吧？" },
+  { id:"flyerLiwenxing", name:"李文星", shop:7, shirt:0xc23b2e, deal:"库迪8.8券",
+    line:"对面瑞幸马继川发9.9，我发8.8。这条街的咖啡战争，今天必须分个胜负。" },
+  { id:"flyerZha", name:"查欣悦", shop:8, shirt:0x22384c, female:1, deal:"霸王茶姬双杯券",
+    line:"伯牙绝弦，双杯更划算。没有对象没关系，室友也是可以拼单的嘛。" },
+  { id:"flyerMahui", name:"马卉", x:-70, z:120.5, shirt:0xb05a6e, female:1, deal:"小吃街通用5元券",
+    line:"整条街通用的五块钱券，我手里就剩最后几张了——好吧其实还有一沓，但气氛到这儿了。" },
+  { id:"flyerLiyufei", name:"李雨菲", x:52, z:120.5, shirt:0x2c5a8c, female:1, deal:"万达影城学生票",
+    line:"万达影城学生票，雪天最适合钻进影厅了。看完电影出来，雪人都在广场上等你。" }
+];
+FLYERS.forEach(function (f, i) {
+  if (f.shop != null) { f.x = SHOPS[f.shop].x + 5.2; f.z = 124.6; f.store = SHOPS[f.shop].name; }
+  else f.store = f.id === "flyerLiyufei" ? "万达广场" : "小吃街";
+  var npc = addNPC({ hair:[0x241e1a,0x3a2a22,0x2e2620,0x4a3428][i % 4], shirt:f.shirt,
+    pants:i % 2 ? 0x2c3a48 : 0x3a4149, ponytail:!!f.female, longHair:f.id === "flyerMahui",
+    capHat:i % 3 === 0 ? 0x2c3a48 : null, stripe:0xf6f1e2 },
+    f.x, f.z, Math.PI, null, 0, f.name, f.store + " · 发传单");
+  npc.flyer = true; npc.flyerPhase = i * 1.37;
+  /* 手里的传单 + 怀里一沓 */
+  var paperTex = canvasTex(128, 176, function (c, W, H) {
+    c.fillStyle = "#fff8ea"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#d92b2b"; c.fillRect(0, 0, W, 46);
+    c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "900 30px 'PingFang SC','Microsoft YaHei',sans-serif";
+    c.fillText("优 惠", W/2, 34);
+    c.fillStyle = "#8a7a68";
+    for (var y = 66; y < H - 14; y += 18) c.fillRect(14, y, W - 28 - (y % 36), 7);
+  });
+  var paper = new THREE.Mesh(new THREE.PlaneGeometry(.46, .64),
+    new THREE.MeshStandardMaterial({ map:paperTex, side:THREE.DoubleSide, roughness:.9 }));
+  paper.position.set(0, -1.12, .16); paper.rotation.x = -.25;
+  npc.c.armR.add(paper);
+  box(npc.c.armL, .44, .6, .09, 0xfff3da, 0, -1.02, .14, { rough:.95 });
+  f.npc = npc;
+});
+/* 王鑫本人：金发白T大墨镜，站在皇宫高台上俯视小吃街 */
+var npcWangxin = addNPC({ mascot:true, hair:0xdfba74, shirt:0xf5f3ec, pants:0x3a4149,
+  shoes:0xf0eee8, shoeTrim:0x3e7db0 }, PALACE.x, PALACE.z - 13.5, Math.PI, null, 0, "王鑫", "皇宫主人");
+npcWangxin.y = 6.1; npcWangxin.king = true;
+npcWangxin.c.grp.scale.setScalar(1.18);
+
+/* ============================== 冬季雪人 ==============================
+   十个小雪人散在校园各处（草坪/楼前空地，避开道路和原有交互光圈），
+   大小、围巾颜色、帽子和表情各不相同；其中六个可以走近互动。 */
+var SNOWMEN = [
+  { id:"snowmanGate", name:"校门雪人", x:-82, z:94, ry:.5, s:1.15, scarf:0xc23b2e, hat:"bucket", face:"grin", act:1 },
+  { id:"snowmanLib", name:"图书馆雪人", x:-112, z:77.5, ry:.2, s:.95, scarf:0x2f6d9e, hat:"beanie", face:"calm", act:1 },
+  { id:"snowmanDorm", name:"宿舍雪人", x:-36, z:56.5, ry:3.4, s:1.05, scarf:0xe79a2b, hat:"none", face:"grin", act:1 },
+  { id:"snowmanFood", name:"食堂雪人", x:58, z:25, ry:2.8, s:.88, scarf:0x3e8a5f, hat:"bucket", face:"o" },
+  { id:"snowmanTeach", name:"教学楼雪人", x:88, z:8.5, ry:.1, s:1.0, scarf:0x7d4a9e, hat:"beanie", face:"calm", act:1 },
+  { id:"snowmanLake", name:"湖边雪人", x:57, z:-58, ry:1.2, s:.92, scarf:0xd96a7e, hat:"muff", face:"grin", act:1 },
+  { id:"snowmanTrack", name:"操场雪人", x:-118, z:-55, ry:.4, s:1.1, scarf:0x1f6e7d, hat:"none", face:"o" },
+  { id:"snowmanBall", name:"篮球场雪人", x:-50, z:-64, ry:-.6, s:.98, scarf:0xc23b2e, hat:"muff", face:"grin", act:1 },
+  { id:"snowmanFemale", name:"女生公寓雪人", x:-94, z:36, ry:.3, s:.85, scarf:0xf08cae, hat:"beanie", face:"calm" },
+  { id:"snowmanShop", name:"车间雪人", x:19, z:-8, ry:1.5, s:1.02, scarf:0xf0c030, hat:"bucket", face:"grin" }
+];
+(function buildSnowmen() {
+  var snowMat = new THREE.MeshStandardMaterial({ color:0xf4f8fb, roughness:.92 });
+  var coalMat = mat(0x22282e, .6), stickMat = mat(0x5a4230, .95);
+  SNOWMEN.forEach(function (m) {
+    var g = new THREE.Group();
+    g.position.set(m.x, 0, m.z); g.rotation.y = m.ry; g.scale.setScalar(m.s);
+    world.add(g);
+    sph(g, 1.05, 0, 0, .82, 0, { material:snowMat, sy:.86 });
+    sph(g, .74, 0, 0, 1.95, 0, { material:snowMat, sy:.92 });
+    sph(g, .52, 0, 0, 2.95, 0, { material:snowMat });
+    /* 煤球眼睛 + 纽扣 */
+    [-1, 1].forEach(function (sgn) {
+      sph(g, .065, 0, sgn * .18, 3.08, .46, { material:coalMat, cast:false });
+    });
+    [2.25, 1.95, 1.65].forEach(function (y, i) {
+      sph(g, .075, 0, 0, y, .68 - Math.abs(i - 1) * .07, { material:coalMat, cast:false });
+    });
+    /* 胡萝卜鼻子 */
+    var nose = new THREE.Mesh(new THREE.ConeGeometry(.11, .62, 10),
+      new THREE.MeshStandardMaterial({ color:0xe07a26, roughness:.7 }));
+    nose.rotation.x = Math.PI / 2 + .08; nose.position.set(0, 2.94, .72);
+    nose.castShadow = true; g.add(nose);
+    /* 表情：咧嘴笑 / 安静 / 圆嘴巴 */
+    if (m.face === "o") {
+      var om = new THREE.Mesh(new THREE.TorusGeometry(.09, .03, 8, 16), coalMat);
+      om.position.set(0, 2.72, .49); g.add(om);
+    } else {
+      var n = m.face === "grin" ? 5 : 3, lift = m.face === "grin" ? .10 : .03;
+      for (var i = 0; i < n; i++) {
+        var u = (i / (n - 1) - .5) * 2;
+        sph(g, .045, 0, u * .20, 2.70 + Math.abs(u) * lift, .48 - Math.abs(u) * .05,
+            { material:coalMat, cast:false });
+      }
+    }
+    /* 围巾 + 垂下来的围巾尾巴 */
+    var scarfMat = new THREE.MeshStandardMaterial({ color:m.scarf, roughness:.9 });
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(.46, .14, 10, 22), scarfMat);
+    ring.rotation.x = Math.PI / 2 - .08; ring.position.set(0, 2.52, 0);
+    ring.castShadow = true; g.add(ring);
+    var tail = box(g, .26, .72, .09, 0, .34, 2.08, .52, { material:scarfMat });
+    tail.rotation.x = .12; tail.rotation.z = -.08;
+    /* 树枝手臂（带小分叉） */
+    [-1, 1].forEach(function (sgn, ai) {
+      var arm = new THREE.Group();
+      arm.position.set(sgn * .66, 2.12, 0);
+      arm.rotation.z = sgn * (ai ? -1.05 : -1.35);   /* 一只手举高一点，像在招手 */
+      g.add(arm);
+      cyl(arm, .035, .055, 1.25, 0, 0, .58, 0, { material:stickMat, seg:6 });
+      var tw = cyl(arm, .02, .032, .42, 0, .13, 1.12, 0, { material:stickMat, seg:6 });
+      tw.rotation.z = -.7;
+      var tw2 = cyl(arm, .018, .03, .36, 0, -.11, 1.08, 0, { material:stickMat, seg:6 });
+      tw2.rotation.z = .75;
+    });
+    /* 帽子：水桶 / 毛线帽 / 耳罩 */
+    if (m.hat === "bucket") {
+      var bk = cyl(g, .40, .48, .52, 0x3d4a56, 0, 3.52, 0, { rough:.5, metal:.35 });
+      bk.rotation.z = .10;
+      cyl(g, .52, .52, .07, 0x2c3844, .03, 3.28, 0, { rough:.5, metal:.35 });
+    } else if (m.hat === "beanie") {
+      sph(g, .54, 0, 0, 3.18, -.03, { material:scarfMat, sy:.72 });
+      cyl(g, .53, .53, .16, 0xf2f0ea, 0, 3.16, 0, { rough:.95 });
+      sph(g, .15, 0xf2f0ea, 0, 3.62, -.03, { rough:.95 });
+    } else if (m.hat === "muff") {
+      [-1, 1].forEach(function (sgn) {
+        sph(g, .19, 0, sgn * .52, 3.02, 0, { material:scarfMat, sx:.55 });
+      });
+      var band = new THREE.Mesh(new THREE.TorusGeometry(.52, .045, 8, 20, Math.PI), scarfMat);
+      band.position.set(0, 3.02, 0); g.add(band);
+    }
+    circles.push({ x:m.x, z:m.z, r:1.05 * m.s });
+  });
+})();
+
 /* ============================== 交互点 ============================== */
 var INTERACTS = [
   { id:"gate", name:"校前广场", verb:"看看红色校名石和三根旗杆", x:-87, z:89, badge:"门" },
@@ -2328,8 +2955,23 @@ var INTERACTS = [
   { id:"shenfan", name:"沈一帆学姐", verb:"和沈一帆学姐聊聊", x:75, z:-68.8, badge:"帆" },
   { id:"gaoyue", name:"高悦学姐", verb:"和高悦学姐聊聊", x:-58, z:36, badge:"悦" },
   { id:"wangnan", name:"王楠", verb:"看王楠秀运球", x:-58, z:-59, badge:"楠" },
-  { id:"notice", name:"校园公告栏", verb:"看看公告", x:-108, z:83, badge:"告" }
+  { id:"notice", name:"校园公告栏", verb:"看看公告", x:-108, z:83, badge:"告" },
+  { id:"snowmanGate", name:"校门雪人", verb:"和雪人玩一会儿", x:-82, z:94, badge:"雪" },
+  { id:"snowmanLib", name:"图书馆雪人", verb:"和雪人玩一会儿", x:-112, z:77.5, badge:"雪" },
+  { id:"snowmanDorm", name:"宿舍雪人", verb:"和雪人玩一会儿", x:-36, z:56.5, badge:"雪" },
+  { id:"snowmanTeach", name:"教学楼雪人", verb:"和雪人玩一会儿", x:88, z:8.5, badge:"雪" },
+  { id:"snowmanLake", name:"湖边雪人", verb:"和雪人玩一会儿", x:57, z:-58, badge:"雪" },
+  { id:"snowmanBall", name:"篮球场雪人", verb:"和雪人玩一会儿", x:-50, z:-64, badge:"雪" }
 ];
+INTERACTS.push(
+  { id:"gazebo", name:"湖边凉亭", verb:"在凉亭里看雪", x:40, z:-70, badge:"亭" },
+  { id:"parkBench", name:"花园长椅", verb:"坐长椅上休息", x:-84, z:36.5, badge:"椅" },
+  { id:"wanda", name:"万达广场", verb:"进去逛商场", x:76, z:122.5, badge:"达" }
+);
+SHOPS.forEach(function (sh) {
+  INTERACTS.push({ id:sh.id, name:sh.name, verb:"进" + sh.name + "点单",
+                   x:sh.x, z:122.8, badge:sh.name.charAt(0) });
+});
 var markerGroup = new THREE.Group(); scene.add(markerGroup);
 var markerGems = [];
 (function () {
@@ -2380,7 +3022,7 @@ var S = {
   started:false, view:"third", x:GATE_X - 11, z:91, y:0, vy:0, grounded:true,
   yaw:Math.PI, pitch:.30, facing:Math.PI, phase:0, moveAmt:0, vx:0, vz:0,
   stamina:86, hunger:62, mood:74, knowledge:0, money:100,
-  minutes:8 * 60, day:1, taskIdx:0, modalOpen:false, free:false,
+  minutes:8 * 60, day:1, taskIdx:0, modalOpen:false, mapOpen:false, free:false,
   books:[], nearId:null, stepMark:0, warned:{}
 };
 player.grp.position.set(S.x, 0, S.z);
@@ -2423,12 +3065,18 @@ function updateHUD() {
     beacon.position.set(it.x, 0, it.z);
     $("taskDist").textContent = Math.round(Math.hypot(it.x - S.x, it.z - S.z) * 1.6) + "m";
   }
+  if (typeof WX !== "undefined" && WX)
+    $("wxSrc").innerHTML = "银川西夏区 · <b>模拟天气</b> · 现实 " + realClockText();
 }
 
 /* ============================== 输入 ============================== */
 var keys = {}, joyVec = { x:0, y:0 }, runHeld = false;
 document.addEventListener("keydown", function (e) {
   var k = e.key.toLowerCase();
+  if (S.mapOpen) {
+    if (k === "escape" || k === "m") closeBigMap();
+    return;
+  }
   if (S.modalOpen) {
     if (k === "escape") closeSheet();
     return;
@@ -2437,6 +3085,7 @@ document.addEventListener("keydown", function (e) {
   if (k === " ") { e.preventDefault(); jump(); }
   if (k === "e" || k === "f") tryInteract();
   if (k === "v") toggleView();
+  if (k === "m") openBigMap();
 });
 document.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
 window.addEventListener("blur", function () { keys = {}; runHeld = false; });
@@ -2474,21 +3123,97 @@ $("jumpBtn").addEventListener("pointerdown", function (e) { e.preventDefault(); 
   rb.addEventListener("pointercancel", off);
   rb.addEventListener("pointerleave", off);
 })();
-/* 拖动转视角 */
+/* 转视角：电脑端点击画面走 Pointer Lock，移动鼠标即可四处看（Esc 释放）；
+   按住拖动保留为兜底（窗口锁不了鼠标时照样能玩），手机触屏滑动不变。
+   锁定只绑在画布上：HUD 按钮、摇杆、弹窗都在画布之外，点它们不会误锁；
+   弹窗打开时主动释放鼠标好点选项，关闭后再提示点击画面继续。 */
+var pointerLocked = false, lookDrag = null;
+var lockProgrammaticExit = false, lastEscExit = 0, lockBroken = false;
+var lockRetryTimer = null, lockErrorAt = 0;
+function lookDelta(dx, dy, sx, sy) {
+  S.yaw -= dx * sx;
+  /* 第一人称可以抬头低头更多；第三人称沿用绕角色旋转的角度范围 */
+  S.pitch = S.view === "first"
+    ? clamp(S.pitch + dy * sy, -1.25, 1.25)
+    : clamp(S.pitch + dy * sy, -.55, 1.02);
+}
+function canPointerLock() {
+  return !lockBroken && !!renderer.domElement.requestPointerLock &&
+    !!(window.matchMedia && matchMedia("(pointer: fine)").matches);
+}
+function updateLockHint() {
+  $("lockHint").classList.toggle("on",
+    S.started && !S.modalOpen && !S.mapOpen && !pointerLocked && canPointerLock());
+}
+function exitMouseLock() {
+  clearTimeout(lockRetryTimer);
+  if (document.pointerLockElement) {
+    lockProgrammaticExit = true;
+    document.exitPointerLock();
+  }
+}
+function onLockError() {
+  var now = Date.now();
+  if (now - lockErrorAt < 400) return;      /* Promise 拒绝和 pointerlockerror 会同时来 */
+  lockErrorAt = now;
+  if (!S.started || S.modalOpen || pointerLocked) return;
+  if (now - lastEscExit < 2000) {
+    /* Chrome 按 Esc 退出后约 1.25 秒内不让重新锁定：等冷却过了替用户再试一次 */
+    clearTimeout(lockRetryTimer);
+    lockRetryTimer = setTimeout(function () { requestMouseLock(); },
+      Math.max(120, lastEscExit + 1450 - now));
+    updateLockHint();
+    return;
+  }
+  /* 这个窗口本身锁不了鼠标（比如某些内嵌网页）：收起提示，退回拖动转视角 */
+  lockBroken = true;
+  $("deskHint").innerHTML = "<b>WASD</b> 移动 · 按住鼠标拖动转视角 · <b>E</b> 交互 · " +
+    "<b>V</b> 第一/第三人称 · <b>Shift</b> 奔跑 · <b>空格</b> 跳";
+  updateLockHint();
+  toast("这个窗口锁不了鼠标", "按住鼠标拖动也能转视角", 2800);
+}
+function requestMouseLock() {
+  if (!S.started || S.modalOpen || S.mapOpen || pointerLocked || !canPointerLock()) return;
+  try {
+    var p = renderer.domElement.requestPointerLock();
+    if (p && p.catch) p.catch(onLockError);
+  } catch (e) { onLockError(); }
+}
+document.addEventListener("pointerlockchange", function () {
+  var was = pointerLocked;
+  pointerLocked = document.pointerLockElement === renderer.domElement;
+  if (pointerLocked) lookDrag = null;
+  if (was && !pointerLocked) {
+    if (!lockProgrammaticExit) lastEscExit = Date.now();   /* 用户按了 Esc */
+    lockProgrammaticExit = false;
+    keys = {}; runHeld = false;                             /* 别让角色自己一直走 */
+  }
+  updateLockHint();
+});
+document.addEventListener("pointerlockerror", onLockError);
+document.addEventListener("mousemove", function (e) {
+  if (!pointerLocked || !S.started || S.modalOpen || S.mapOpen) return;
+  lookDelta(e.movementX || 0, e.movementY || 0, .0028, .0025);
+});
 (function () {
-  var el = renderer.domElement, dragging = null;
+  var el = renderer.domElement;
   el.addEventListener("pointerdown", function (e) {
-    dragging = { id:e.pointerId, x:e.clientX, y:e.clientY };
-    el.setPointerCapture(e.pointerId);
+    if (pointerLocked) return;               /* 锁定中视角归 mousemove，别叠加 */
+    if (e.pointerType === "mouse" && e.button === 0 && S.started && !S.modalOpen && !S.mapOpen)
+      requestMouseLock();
+    /* 同时记下拖动：锁定成功会在 pointerlockchange 里清掉，
+       锁不了就直接按住拖动转视角，一次按压也不浪费 */
+    lookDrag = { id:e.pointerId, x:e.clientX, y:e.clientY };
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
   });
   el.addEventListener("pointermove", function (e) {
-    if (!dragging || e.pointerId !== dragging.id || !S.started || S.modalOpen) return;
-    var d = mapDelta(e.clientX - dragging.x, e.clientY - dragging.y);
-    dragging.x = e.clientX; dragging.y = e.clientY;
-    S.yaw -= d.x * .0052;
-    S.pitch = clamp(S.pitch + d.y * .0042, -.55, 1.02);
+    if (pointerLocked || !lookDrag || e.pointerId !== lookDrag.id ||
+        !S.started || S.modalOpen || S.mapOpen) return;
+    var d = mapDelta(e.clientX - lookDrag.x, e.clientY - lookDrag.y);
+    lookDrag.x = e.clientX; lookDrag.y = e.clientY;
+    lookDelta(d.x, d.y, .0052, .0042);
   });
-  function end(e) { if (dragging && e.pointerId === dragging.id) dragging = null; }
+  function end(e) { if (lookDrag && e.pointerId === lookDrag.id) lookDrag = null; }
   el.addEventListener("pointerup", end);
   el.addEventListener("pointercancel", end);
 })();
@@ -2643,6 +3368,274 @@ function updateCamera(dt, t) {
   camera.lookAt(S.x + fx * 1.6, 2.9 + S.y, S.z + fz * 1.6);
 }
 
+
+/* ============================== 天气（默认冬季小雪） ==============================
+   游戏默认是银川冬季小雪：持续雪粒子、地面/屋顶/树冠积雪、湖面结冰、
+   呼气白雾、冷色调光照。点天气卡片可以换模拟天气（晴/阴/小雨/雾/大雪），
+   每种天气的云量、光照、能见度、地面和粒子都会跟着变。
+   粒子数量按设备缩放：手机约 900、电脑约 2200，只在玩家周围一圈下。 */
+var WX_PRESETS = [
+  { code:71, kind:"snow", label:"小雪", temp:-4, feels:-8, wind:12, dir:315, cloud:88, cover:1, amt:.55 },
+  { code:0, kind:"clear", label:"晴", temp:-2, feels:-6, wind:10, dir:315, cloud:8, cover:.9, amt:0 },
+  { code:3, kind:"cloudy", label:"阴", temp:-3, feels:-7, wind:14, dir:0, cloud:92, cover:.9, amt:0 },
+  { code:61, kind:"rain", label:"小雨", temp:3, feels:0, wind:14, dir:45, cloud:95, cover:0, amt:.7 },
+  { code:45, kind:"fog", label:"雾", temp:-5, feels:-7, wind:5, dir:90, cloud:100, cover:.8, amt:0 },
+  { code:75, kind:"snow", label:"大雪", temp:-6, feels:-12, wind:24, dir:315, cloud:100, cover:1, amt:1 }
+];
+var WX = WX_PRESETS[0], wxIdx = 0;
+function wxFromCode(code) {          /* WMO weather_code -> 游戏天气种类 */
+  if (code === 0 || code === 1) return "clear";
+  if (code === 2 || code === 3) return "cloudy";
+  if (code === 45 || code === 48) return "fog";
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return "rain";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+  return "cloudy";
+}
+var wxSnowGround, wxWetGround, wxIce, wxRoofSnow, wxTreeSnow, wxPoints, wxPos, wxSeed, wxBreath;
+var WX_MAX = (window.matchMedia && matchMedia("(pointer: coarse)").matches) ? 900 : 2200;
+(function buildWeather() {
+  var snowTex = canvasTex(256, 256, function (c, W, H) {
+    c.fillStyle = "#eef4f8"; c.fillRect(0, 0, W, H);
+    for (var i = 0; i < 1600; i++) {
+      c.fillStyle = i % 3 ? "rgba(255,255,255,.9)" : "rgba(195,214,228,.55)";
+      c.fillRect(rand() * W, rand() * H, 2.4, 2.4);
+    }
+    for (i = 0; i < 60; i++) {       /* 被踩出来的浅灰雪道斑 */
+      c.fillStyle = "rgba(180,196,208,.20)";
+      c.beginPath(); c.ellipse(rand() * W, rand() * H, 8 + rand() * 22, 4 + rand() * 8, rand() * 3, 0, 7); c.fill();
+    }
+  });
+  snowTex.wrapS = snowTex.wrapT = THREE.RepeatWrapping; snowTex.repeat.set(26, 22);
+  wxSnowGround = flat(380, 330, new THREE.MeshStandardMaterial({ map:snowTex, roughness:.94,
+    transparent:true, opacity:.88, depthWrite:false }), 0, .12, 18);
+  wxWetGround = flat(380, 330, new THREE.MeshStandardMaterial({ color:0x2e4250, roughness:.12,
+    metalness:.25, transparent:true, opacity:0, depthWrite:false }), 0, .13, 18);
+  /* 结冰湖面 */
+  var iceTex = canvasTex(512, 512, function (c, W, H) {
+    var gr = c.createRadialGradient(W/2, H/2, 30, W/2, H/2, W/2);
+    gr.addColorStop(0, "#cfe6ef"); gr.addColorStop(.7, "#b4d4e2"); gr.addColorStop(1, "#e6f0f4");
+    c.fillStyle = gr; c.fillRect(0, 0, W, H);
+    c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 2;
+    for (var i = 0; i < 46; i++) {   /* 冰裂纹 */
+      var x = rand() * W, y = rand() * H;
+      c.beginPath(); c.moveTo(x, y);
+      for (var k = 0; k < 5; k++) { x += rr(-52, 52); y += rr(-30, 30); c.lineTo(x, y); }
+      c.stroke();
+    }
+    for (i = 0; i < 90; i++) {
+      c.fillStyle = "rgba(255,255,255,.5)";
+      c.beginPath(); c.ellipse(rand() * W, rand() * H, 6 + rand() * 26, 3 + rand() * 9, rand() * 3, 0, 7); c.fill();
+    }
+  });
+  wxIce = new THREE.Mesh(new THREE.CircleGeometry(1, 56),
+    new THREE.MeshStandardMaterial({ map:iceTex, roughness:.28, metalness:.08 }));
+  wxIce.rotation.x = -Math.PI/2; wxIce.scale.set(LAKE.rx, LAKE.rz, 1);
+  wxIce.position.set(LAKE.x, .16, LAKE.z); wxIce.receiveShadow = true; world.add(wxIce);
+  /* 屋顶积雪 */
+  wxRoofSnow = new THREE.Group(); world.add(wxRoofSnow);
+  var snowMat = new THREE.MeshStandardMaterial({ color:0xf2f7fa, roughness:.95 });
+  BUILDINGS.forEach(function (b) {
+    if (b.style === "workshop") {
+      var p = prism(wxRoofSnow, b.w + 1.3, b.d + 1.3, 2.7, 0xf2f7fa, b.x, b.h + .16, b.z, false);
+      p.material = snowMat;
+    } else if (b.style === "hall" || b.style === "shed" || b.pitched) {
+      var az = b.d > b.w;
+      var p2 = prism(wxRoofSnow, (az ? b.d : b.w) + 1.3, (az ? b.w : b.d) + 1.3,
+        b.style === "shed" ? 1.1 : 2.0, 0xf2f7fa, b.x, b.h + .16, b.z, az);
+      p2.material = snowMat;
+    } else {
+      box(wxRoofSnow, b.w - .4, .26, b.d - .4, 0, b.x, b.h + .98, b.z, { material:snowMat });
+    }
+  });
+  box(wxRoofSnow, WANDA.w - 1, .3, WANDA.d - 1, 0, WANDA.x, WANDA.h + .16, WANDA.z, { material:snowMat });
+  SHOPS.forEach(function (sh) {
+    box(wxRoofSnow, 12.8, .24, 10.2, 0, sh.x, 7.82, sh.z, { material:snowMat });
+  });
+  /* 树冠积雪（实例化雪帽） */
+  var trees = world.userData.trees || [];
+  wxTreeSnow = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(2.0, 1), snowMat, Math.max(1, trees.length));
+  var m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  trees.forEach(function (t, i) {
+    m4.compose(new THREE.Vector3(t.x, 6.35 * t.s, t.z), q,
+               new THREE.Vector3(t.s * .96, t.s * .36, t.s * .96));
+    wxTreeSnow.setMatrixAt(i, m4);
+  });
+  wxTreeSnow.castShadow = false; world.add(wxTreeSnow);
+  /* 雨雪粒子 */
+  wxPos = new Float32Array(WX_MAX * 3); wxSeed = new Float32Array(WX_MAX);
+  for (var i = 0; i < WX_MAX; i++) {
+    wxPos[i * 3] = rr(-58, 58); wxPos[i * 3 + 1] = rr(0, 44); wxPos[i * 3 + 2] = rr(-58, 58);
+    wxSeed[i] = rand() * 10;
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(wxPos, 3));
+  var flakeTex = canvasTex(64, 64, function (c) {
+    var gr = c.createRadialGradient(32, 32, 2, 32, 32, 30);
+    gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.55, "rgba(255,255,255,.85)");
+    gr.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = gr; c.fillRect(0, 0, 64, 64);
+  });
+  wxPoints = new THREE.Points(geo, new THREE.PointsMaterial({ map:flakeTex, size:.42,
+    transparent:true, opacity:.95, depthWrite:false, sizeAttenuation:true }));
+  wxPoints.frustumCulled = false; scene.add(wxPoints);
+  wxPoints.userData.flakeTex = flakeTex;
+  wxPoints.userData.rainTex = canvasTex(16, 64, function (c) {
+    c.clearRect(0, 0, 16, 64);
+    var gr = c.createLinearGradient(0, 0, 0, 64);
+    gr.addColorStop(0, "rgba(190,220,240,0)"); gr.addColorStop(1, "rgba(190,220,240,.95)");
+    c.fillStyle = gr; c.fillRect(6, 0, 4, 64);
+  });
+  /* 呼气白雾 */
+  wxBreath = new THREE.Sprite(new THREE.SpriteMaterial({ map:flakeTex, transparent:true,
+    opacity:0, depthWrite:false }));
+  wxBreath.scale.set(.7, .5, 1); scene.add(wxBreath);
+})();
+var WX_ICONS = {
+  snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3"/></svg>',
+  clear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>',
+  cloudy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 19a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 17.3 8.6 4.2 4.2 0 0 1 18 19Z"/></svg>',
+  rain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 15a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 17.3 4.6 4.2 4.2 0 0 1 18 15Z"/><path d="M8 18l-1 3M13 18l-1 3M18 18l-1 3"/></svg>',
+  fog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h18M5 12h14M3 16h18M7 20h10"/></svg>'
+};
+function windName(dir, kmh) {
+  var names = ["北风","东北风","东风","东南风","南风","西南风","西风","西北风"];
+  var lv = kmh < 6 ? 1 : kmh < 12 ? 2 : kmh < 20 ? 3 : kmh < 29 ? 4 : 5;
+  return names[Math.round(((dir % 360) + 360) % 360 / 45) % 8] + " " + lv + " 级";
+}
+function realClockText() {
+  var d = new Date();
+  return (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" +
+         (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+}
+function applyWeather(w) {
+  WX = w;
+  wxSnowGround.visible = w.cover > 0;
+  wxSnowGround.material.opacity = .88 * w.cover;
+  wxRoofSnow.visible = wxTreeSnow.visible = wxIce.visible = w.cover > .25;
+  wxWetGround.material.opacity = w.kind === "rain" ? .42 : 0;
+  wxWetGround.visible = w.kind === "rain";
+  var falling = w.kind === "snow" || w.kind === "rain";
+  wxPoints.visible = falling;
+  if (falling) {
+    wxPoints.material.map = w.kind === "rain" ? wxPoints.userData.rainTex : wxPoints.userData.flakeTex;
+    wxPoints.material.size = w.kind === "rain" ? .85 : .42;
+    wxPoints.material.opacity = w.kind === "rain" ? .75 : .95;
+    wxPoints.material.needsUpdate = true;
+    wxPoints.geometry.setDrawRange(0, Math.round(WX_MAX * w.amt));
+  }
+  clouds.forEach(function (c, i) { c.visible = i < Math.round(w.cloud / 100 * clouds.length); });
+  if (scene.userData.cloudMat) scene.userData.cloudMat.opacity = .55 + w.cloud / 100 * .4;
+  $("wxIcon").innerHTML = WX_ICONS[w.kind] || WX_ICONS.cloudy;
+  $("wxLabel").textContent = w.label;
+  $("wxTemp").textContent = w.temp + "°";
+  $("wxSub").textContent = "体感 " + w.feels + "° · " + windName(w.dir, w.wind);
+  $("wxSrc").innerHTML = "银川西夏区 · <b>模拟天气</b> · 现实 " + realClockText();
+  updateSky();
+}
+$("weatherCard").addEventListener("click", function () {
+  wxIdx = (wxIdx + 1) % WX_PRESETS.length;
+  applyWeather(WX_PRESETS[wxIdx]);
+  sfx("tap");
+  toast("模拟天气：" + WX.label, WX.kind === "snow" ? "雪又下起来了，雪人都在等你" :
+    WX.kind === "rain" ? "地面湿漉漉的，招牌倒映在水里" :
+    WX.kind === "fog" ? "雾把贺兰山藏起来了" : "点天气卡片还能再换", 1800);
+});
+$("timeBtn").addEventListener("click", function () {
+  previewIdx = (previewIdx + 1) % TIME_PREVIEWS.length;
+  previewHour = TIME_PREVIEWS[previewIdx].h;
+  $("timeLabel").textContent = "时间·" + TIME_PREVIEWS[previewIdx].label;
+  updateSky(); sfx("tap");
+  toast(previewHour == null ? "天色恢复真实时间" : "预览" + TIME_PREVIEWS[previewIdx].label,
+        previewHour == null ? "现在现实 " + realClockText() : "再点几次就回到实时，任务时钟不变", 1700);
+});
+function updateWeather(dt, t) {
+  if (wxPoints.visible) {
+    wxPoints.position.set(S.x, 0, S.z);
+    var rain = WX.kind === "rain";
+    var rad = (WX.dir + 180) * Math.PI / 180;
+    var vx = Math.sin(rad) * WX.wind * .16, vz = -Math.cos(rad) * WX.wind * .16;
+    var n = Math.round(WX_MAX * WX.amt);
+    for (var i = 0; i < n; i++) {
+      var j = i * 3;
+      wxPos[j + 1] -= dt * (rain ? 30 : 3.2 + wxSeed[i] * .35);
+      wxPos[j] += dt * (vx + (rain ? 0 : Math.sin(t * 1.6 + wxSeed[i] * 6) * 1.5));
+      wxPos[j + 2] += dt * (vz + (rain ? 0 : Math.cos(t * 1.3 + wxSeed[i] * 5) * 1.1));
+      if (wxPos[j + 1] < 0) { wxPos[j + 1] = 42 + wxSeed[i]; wxPos[j] = rr(-58, 58); wxPos[j + 2] = rr(-58, 58); }
+      if (wxPos[j] > 60) wxPos[j] = -60; if (wxPos[j] < -60) wxPos[j] = 60;
+      if (wxPos[j + 2] > 60) wxPos[j + 2] = -60; if (wxPos[j + 2] < -60) wxPos[j + 2] = 60;
+    }
+    wxPoints.geometry.attributes.position.needsUpdate = true;
+  }
+  /* 树冠随风轻晃 */
+  if (world.userData.canopy)
+    world.userData.canopy.position.x = Math.sin(t * 1.25) * .05 * (WX.wind / 12);
+  /* 寒冷时呼气白雾，一呼一吸 */
+  var cold = WX.temp <= 0 && S.started && S.view === "third";
+  if (cold) {
+    var ph = (t % 2.6) / 2.6, fx = Math.sin(S.facing), fz = Math.cos(S.facing);
+    var d = .8 + ph * 1.1;
+    wxBreath.position.set(S.x + fx * d, 2.75 + S.y + ph * .25, S.z + fz * d);
+    wxBreath.material.opacity = ph < .45 ? Math.sin(ph / .45 * Math.PI) * .5 : 0;
+    var sc = .55 + ph * 1.1; wxBreath.scale.set(sc, sc * .72, 1);
+  } else wxBreath.material.opacity = 0;
+}
+
+/* ============================== 真实时间昼夜 ==============================
+   天色按玩家设备真实时间（清晨日出/正午/夕阳/夜晚，太阳月亮东升西落）；
+   顶部时钟是游戏任务时钟，只管任务和状态，两者互不冲突。
+   「时间」按钮可以预览四时段，再点恢复实时。 */
+var previewHour = null, previewIdx = 0;
+var TIME_PREVIEWS = [
+  { h:null, label:"实时" }, { h:7.2, label:"清晨" }, { h:12.2, label:"正午" },
+  { h:18.6, label:"黄昏" }, { h:21.6, label:"夜晚" }
+];
+function skyHour() {
+  if (previewHour != null) return previewHour;
+  var d = new Date();
+  return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+}
+var sunBall, moonBall, sunGlow;
+(function buildSunMoon() {
+  sunBall = new THREE.Mesh(new THREE.SphereGeometry(13, 20, 14),
+    new THREE.MeshBasicMaterial({ color:0xffdf9a, fog:false }));
+  scene.add(sunBall);
+  var glowTex = canvasTex(128, 128, function (c) {
+    var gr = c.createRadialGradient(64, 64, 4, 64, 64, 62);
+    gr.addColorStop(0, "rgba(255,220,150,.9)"); gr.addColorStop(1, "rgba(255,190,100,0)");
+    c.fillStyle = gr; c.fillRect(0, 0, 128, 128);
+  });
+  sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, transparent:true,
+    depthWrite:false, fog:false }));
+  sunGlow.scale.set(95, 95, 1); scene.add(sunGlow);
+  var moonTex = canvasTex(256, 256, function (c, W, H) {
+    c.fillStyle = "#e8eef4"; c.fillRect(0, 0, W, H);
+    for (var i = 0; i < 42; i++) {
+      c.fillStyle = "rgba(170,182,196,.55)";
+      c.beginPath(); c.arc(rand() * W, rand() * H, 4 + rand() * 15, 0, 7); c.fill();
+    }
+  });
+  moonBall = new THREE.Mesh(new THREE.SphereGeometry(10, 20, 14),
+    new THREE.MeshBasicMaterial({ map:moonTex, fog:false }));
+  scene.add(moonBall);
+})();
+function placeSunMoon(hour) {
+  var day = hour > 5.8 && hour < 19.4;
+  sunBall.visible = sunGlow.visible = day;
+  if (day) {
+    var a = (hour - 5.8) / 13.6 * Math.PI;               /* 东升西落 */
+    sunBall.position.set(Math.cos(a) * 340, Math.sin(a) * 235 + 8, -165);
+    sunGlow.position.copy(sunBall.position);
+    sunBall.material.color.set(hour < 8 || hour > 17.4 ? 0xffb070 : 0xffdf9a);
+  }
+  var nh = hour < 12 ? hour + 24 : hour;                 /* 18.8 -> 次日 6.4 */
+  var night = nh > 18.8 && nh < 30.4;
+  moonBall.visible = night;
+  if (night) {
+    var a2 = (nh - 18.8) / 11.6 * Math.PI;
+    moonBall.position.set(Math.cos(a2) * 330, Math.sin(a2) * 220 + 12, -180);
+  }
+}
+
 /* ============================== 昼夜 ============================== */
 var SKY_KEYS = [
   { h:0,    sky:0x14243a, fog:0x1a2c42, sun:0x9fc0e0, si:.5,  hi:.42, dark:1 },
@@ -2657,7 +3650,7 @@ var SKY_KEYS = [
   { h:24,   sky:0x14243a, fog:0x1a2c42, sun:0x9fc0e0, si:.5,  hi:.42, dark:1 }
 ];
 function updateSky() {
-  var hour = (S.minutes % 1440) / 60;
+  var hour = skyHour();   /* 天色按真实时间；S.minutes 只是任务时钟 */
   var a = SKY_KEYS[0], b = SKY_KEYS[SKY_KEYS.length - 1];
   for (var i = 0; i < SKY_KEYS.length - 1; i++)
     if (hour >= SKY_KEYS[i].h && hour <= SKY_KEYS[i + 1].h) { a = SKY_KEYS[i]; b = SKY_KEYS[i + 1]; break; }
@@ -2669,6 +3662,23 @@ function updateSky() {
   hemi.intensity = lerp(a.hi, b.hi, t);
   fill.intensity = .35 * (1 - lerp(a.dark, b.dark, t) * .6);
   var dark = lerp(a.dark, b.dark, t);
+  /* 天气叠加：云量压光、冷色调、雾/雨雪能见度 */
+  var cl = WX.cloud / 100;
+  sun.intensity *= 1 - cl * .58;
+  hemi.intensity *= 1 - cl * .18;
+  scene.background.lerp(new THREE.Color(dark > .5 ? 0x1a2738 : 0xaebfca), cl * .52 * (1 - dark * .5));
+  scene.fog.color.copy(scene.background).lerp(new THREE.Color(0xc4d2dc), .35 * (1 - dark));
+  if (WX.kind === "fog") { scene.fog.near = 18; scene.fog.far = 135; }
+  else if (WX.kind === "snow") { scene.fog.near = 80; scene.fog.far = WX.amt > .8 ? 260 : 380; }
+  else if (WX.kind === "rain") { scene.fog.near = 65; scene.fog.far = 300; }
+  else { scene.fog.near = 230; scene.fog.far = 640; }
+  placeSunMoon(hour);
+  sunBall.visible = sunBall.visible && WX.cloud < 78;
+  sunGlow.visible = sunBall.visible;
+  moonBall.visible = moonBall.visible && WX.cloud < 85;
+  /* 夜晚：路灯在下面处理，这里点亮窗户和招牌 */
+  windowGlowMats.forEach(function (m) { m.opacity = dark * .92; });
+  nightSignMats.forEach(function (m) { m.emissiveIntensity = .06 + dark * 1.05; });
   lampGlows.forEach(function (g) { g.material.opacity = dark * .85; g.visible = dark > .04; });
   if (world.userData.lampHeadMat) world.userData.lampHeadMat.emissiveIntensity = .12 + dark * 1.6;
   if (scene.userData.cloudMat)
@@ -2797,18 +3807,53 @@ function updateNPCs(dt, t) {
       if (S.started && dd < 10)
         n.ry = angleLerp(n.ry, Math.atan2(S.x - n.x, S.z - n.z), 1 - Math.exp(-dt * 5));
     }
-    n.c.grp.position.set(n.x, 0, n.z);
+    n.c.grp.position.set(n.x, n.y || 0, n.z);
     n.c.grp.rotation.y = n.ry;
     if (n.ball) animateDribble(n, t);
     else animateChar(n.c, n.phase, moving, t + n.phase);
+    if (n.flyer) {          /* 递传单 + 挥手招呼 */
+      var w = Math.sin(t * 2.6 + n.flyerPhase);
+      n.c.armR.rotation.set(-1.25 + w * .18, 0, .35 + w * .30);
+      n.c.armL.rotation.set(-.55, 0, -.30);
+      n.c.head.rotation.y = Math.sin(t * .9 + n.flyerPhase) * .35;
+      n.c.rig.position.y += Math.abs(Math.sin(t * 2.6 + n.flyerPhase)) * .05;
+    }
+    if (n.king) {           /* 高台上负手俯视，偶尔抬手挥一下 */
+      var kw = Math.sin(t * .7);
+      n.c.armL.rotation.set(.35, 0, -.55);
+      n.c.armR.rotation.set(kw > .55 ? -2.4 + Math.sin(t * 5) * .25 : .35, 0, .55);
+      n.c.head.rotation.x = .16;
+    }
   });
+}
+
+function drawSouthMap(g, mx, mz, mw, mh) {
+  /* 校外：小吃街九家店（品牌色）+ 万达广场 + 公园环湖步道 */
+  g.strokeStyle = "rgba(200,180,150,.8)"; g.lineWidth = 2;
+  g.beginPath(); g.ellipse(mx(LAKE.x), mz(LAKE.z), mw(LAKE.rx + 5), mh(LAKE.rz + 5), 0, 0, 7); g.stroke();
+  SHOPS.forEach(function (sh) {
+    g.fillStyle = sh.bg;
+    g.fillRect(mx(sh.x - 6.3), mz(sh.z - 5), mw(12.6), mh(10));
+    g.strokeStyle = "rgba(10,22,32,.55)"; g.lineWidth = 1.1;
+    g.strokeRect(mx(sh.x - 6.3), mz(sh.z - 5), mw(12.6), mh(10));
+  });
+  g.fillStyle = "#2c5a8c";
+  g.fillRect(mx(WANDA.x - WANDA.w/2), mz(WANDA.z - WANDA.d/2), mw(WANDA.w), mh(WANDA.d));
+  g.strokeStyle = "rgba(10,22,32,.6)"; g.lineWidth = 1.4;
+  g.strokeRect(mx(WANDA.x - WANDA.w/2), mz(WANDA.z - WANDA.d/2), mw(WANDA.w), mh(WANDA.d));
+  g.fillStyle = "rgba(190,225,245,.55)";
+  g.fillRect(mx(WANDA.x - WANDA.w/2), mz(WANDA.z - WANDA.d/2), mw(WANDA.w), mh(3.5));
+  g.fillStyle = "#b9b2a4"; g.fillRect(mx(PALACE.x - 8), mz(112), mw(16), mh(48));
+  g.fillStyle = "#9a2f26"; g.fillRect(mx(PALACE.x - 34), mz(PALACE.z - 16), mw(68), mh(32));
+  g.fillStyle = "#d9a52e"; g.fillRect(mx(PALACE.x - 29), mz(PALACE.z - 10), mw(58), mh(26));
+  g.strokeStyle = "rgba(10,22,32,.6)"; g.strokeRect(mx(PALACE.x - 34), mz(PALACE.z - 16), mw(68), mh(32));
 }
 function drawMinimap(t) {
   var c = $("minimap"), g = c.getContext("2d"), W = c.width, H = c.height;
-  function mx(x) { return (x + 142) / 284 * W; }
-  function mz(z) { return (z + 104) / 216 * H; }
-  function mw(w) { return w / 284 * W; }
-  function mh(d) { return d / 216 * H; }
+  function mx(x) { return (x + 150) / 300 * W; }
+  function mz(z) { return (z + 104) / 304 * H; }
+  function mw(w) { return w / 300 * W; }
+  function mh(d) { return d / 304 * H; }
   g.fillStyle = "#33503a"; g.fillRect(0, 0, W, H);
   g.fillStyle = "#3c5c42"; g.fillRect(mx(-137), mz(-97), mw(274), mh(198));
   g.fillStyle = "#565d64"; g.fillRect(0, mz(104), W, mh(16));   /* 南侧校外道路 */
@@ -2845,6 +3890,7 @@ function drawMinimap(t) {
   });
   g.fillStyle = "#7d848a";
   PARKINGS.forEach(function (pk) { g.fillRect(mx(pk.x - pk.w/2), mz(pk.z - pk.d/2), mw(pk.w), mh(pk.d)); });
+  drawSouthMap(g, mx, mz, mw, mh);
   g.fillStyle = "#f6c453"; g.fillRect(mx(GATE_X - 7), mz(GATE_Z - 1), mw(14), 4);
   g.fillStyle = "rgba(255,255,255,.92)"; g.font = "900 15px sans-serif"; g.textAlign = "center";
   g.fillText("N ↑", W - 18, 17);
@@ -2867,6 +3913,229 @@ function drawMinimap(t) {
   g.fill(); g.stroke();
   g.restore();
 }
+/* ============================== 全屏大地图 ==============================
+   和小地图同一套坐标（上北下南、与卫星图同方位），放大后标出每栋楼的
+   名字、学姐/同学、任务目标和玩家朝向。窄长楼（洗浴间、羽毛球场等）
+   像卫星标注图那样竖着写名字，手机竖屏也读得清。 */
+var MAP_B_LABEL = {
+  safety:{ t:"安全警示\n教育基地" }, bath:{ v:1 }, badminton:{ v:1 },
+  canteen:{ v:1 }, staff:{ v:1 }, drone:{ v:1 },
+  canteenE:{ t:"食堂 · 知味" }, dorm:{ c:"#ffffff" },
+  chem:{ t:"化学\n实验室" }, coallab:{ t:"采煤\n实验室" }, mechlab:{ t:"机电\n实验室" }
+};
+var MAP_NPCS = [
+  { id:"xiaoma", t:"小马", dz:6.5 }, { id:"xuejie", t:"苏晴", dz:6 },
+  { id:"linman", t:"林小满", dz:6.5 }, { id:"zhaonuo", t:"赵一诺", dz:6.5 },
+  { id:"maxiaoyu", t:"马晓雨", dz:-6.5 }, { id:"shenfan", t:"沈一帆", dz:-6.5 },
+  { id:"gaoyue", t:"高悦", dz:6.5 }, { id:"wangnan", t:"王楠", dz:7 }
+];
+function drawBigMap() {
+  var c = $("bigMapCanvas");
+  var legendH = $("bigMapLegend").offsetHeight || 38;
+  var availW = VIEW.w - 16, availH = VIEW.h - legendH - 10;
+  var scale = Math.min(availW / 300, availH / 304, 4.6);
+  var W = Math.max(240, Math.round(300 * scale)), H = Math.round(W * 304 / 300);
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.style.width = W + "px"; c.style.height = H + "px";
+  c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  var g = c.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  function mx(x) { return (x + 150) / 300 * W; }
+  function mz(z) { return (z + 104) / 304 * H; }
+  function mw(w) { return w / 300 * W; }
+  function mh(d) { return d / 304 * H; }
+  var fs = clamp(W * .0175, 11, 17.5);          /* 建筑名 */
+  var nf = clamp(W * .0145, 10, 14);            /* NPC 名 */
+  var FONT = "'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif";
+  g.lineJoin = "round"; g.textAlign = "center"; g.textBaseline = "middle";
+
+  g.fillStyle = "#273d2f"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#3d5c43"; g.fillRect(mx(-137), mz(-97), mw(274), mh(198));
+  g.fillStyle = "#4a5058"; g.fillRect(0, mz(104), W, mh(16));   /* 校门前朔方路 */
+  g.fillRect(mx(139.5), 0, mw(13), H);
+  g.strokeStyle = "rgba(246,196,83,.55)"; g.lineWidth = 1.4; g.setLineDash([7, 6]);
+  g.beginPath(); g.moveTo(0, mz(112)); g.lineTo(W, mz(112)); g.stroke(); g.setLineDash([]);
+  ROADS.forEach(function (r) {
+    var w = r.v ? r.w : r.l, d = r.v ? r.l : r.w;
+    g.fillStyle = "#9aa091";
+    g.fillRect(mx(r.x - w/2 - 1.2), mz(r.z - d/2 - 1.2), mw(w + 2.4), mh(d + 2.4));
+    g.fillStyle = "#767c76";
+    g.fillRect(mx(r.x - w/2), mz(r.z - d/2), mw(w), mh(d));
+  });
+  g.fillStyle = "#7d848a";
+  PARKINGS.forEach(function (pk) {
+    g.fillRect(mx(pk.x - pk.w/2), mz(pk.z - pk.d/2), mw(pk.w), mh(pk.d));
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1;
+    for (var x = pk.x - pk.w/2 + 4; x < pk.x + pk.w/2 - 2; x += 5) {
+      g.beginPath(); g.moveTo(mx(x), mz(pk.z - pk.d/2 + 1)); g.lineTo(mx(x), mz(pk.z + pk.d/2 - 1)); g.stroke();
+    }
+  });
+  /* 湖 + 栈道 + 小岛 */
+  g.fillStyle = "#3f7a66";
+  g.beginPath(); g.ellipse(mx(LAKE.x), mz(LAKE.z), mw(LAKE.rx), mh(LAKE.rz), 0, 0, 7); g.fill();
+  g.strokeStyle = "rgba(200,230,215,.5)"; g.lineWidth = 1.6; g.stroke();
+  g.strokeStyle = "#c8a878"; g.lineWidth = Math.max(2.4, W * .004); g.lineCap = "round";
+  g.beginPath();
+  BOARDWALK.forEach(function (pt, i) { i ? g.lineTo(mx(pt[0]), mz(pt[1])) : g.moveTo(mx(pt[0]), mz(pt[1])); });
+  g.stroke();
+  g.fillStyle = "#4d7a4c"; g.beginPath(); g.arc(mx(104), mz(-78), mw(5), 0, 7); g.fill();
+  g.strokeStyle = "#c8a878"; g.lineWidth = 1.8; g.stroke();
+  /* 操场与球场 */
+  g.fillStyle = "#c06a56";
+  roundedRect(g, mx(TRACK.x - TRACK.w/2), mz(TRACK.z - TRACK.d/2), mw(TRACK.w), mh(TRACK.d), mh(TRACK.d)/2); g.fill();
+  g.strokeStyle = "rgba(255,255,255,.65)"; g.lineWidth = 1.2;
+  roundedRect(g, mx(TRACK.x - TRACK.w/2 + 3.5), mz(TRACK.z - TRACK.d/2 + 3.5),
+              mw(TRACK.w - 7), mh(TRACK.d - 7), mh(TRACK.d - 7)/2); g.stroke();
+  g.fillStyle = "#4d7a4c";
+  roundedRect(g, mx(TRACK.x - TRACK.w/2 + 7), mz(TRACK.z - TRACK.d/2 + 7),
+              mw(TRACK.w - 14), mh(TRACK.d - 14), mh(TRACK.d - 14)/2); g.fill();
+  COURTS.forEach(function (ct) {
+    g.fillStyle = ct.id.indexOf("basketball") === 0 ? "#a84a3a" : "#3f7d5a";
+    g.fillRect(mx(ct.x - ct.w/2), mz(ct.z - ct.d/2), mw(ct.w), mh(ct.d));
+    g.fillStyle = "#33618a";
+    g.fillRect(mx(ct.x - ct.w/2 + 1.6), mz(ct.z - ct.d/2 + 1.6), mw(ct.w - 3.2), mh(ct.d - 3.2));
+    g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 1.1;
+    g.strokeRect(mx(ct.x - ct.w/2 + 1.6), mz(ct.z - ct.d/2 + 1.6), mw(ct.w - 3.2), mh(ct.d - 3.2));
+    g.beginPath(); g.moveTo(mx(ct.x - ct.w/2 + 1.6), mz(ct.z));
+    g.lineTo(mx(ct.x + ct.w/2 - 1.6), mz(ct.z)); g.stroke();
+  });
+  /* 建筑 */
+  BUILDINGS.forEach(function (b) {
+    g.fillStyle = "rgba(6,14,10,.35)";
+    g.fillRect(mx(b.x - b.w/2) + 2.5, mz(b.z - b.d/2) + 3, mw(b.w), mh(b.d));
+    g.fillStyle = b.id === "dorm" ? "#a84336" : b.style === "workshop" ? "#a8c2d0" :
+      b.style === "restaurant" ? "#d8b47e" : b.style === "shed" ? "#9aa2a6" :
+      b.id === "female" ? "#a9c4d4" : b.id === "teaching" ? "#9fb0bc" : "#ccd1d2";
+    g.fillRect(mx(b.x - b.w/2), mz(b.z - b.d/2), mw(b.w), mh(b.d));
+    g.strokeStyle = "rgba(10,22,32,.55)"; g.lineWidth = 1.2;
+    g.strokeRect(mx(b.x - b.w/2), mz(b.z - b.d/2), mw(b.w), mh(b.d));
+  });
+  drawSouthMap(g, mx, mz, mw, mh);
+  g.fillStyle = "#f6c453"; g.fillRect(mx(GATE_X - 7), mz(GATE_Z - 1), mw(14), Math.max(3, mh(2.2)));
+
+  function label(t, x, z, o) {
+    o = o || {};
+    var size = o.size || fs;
+    g.font = "900 " + size + "px " + FONT;
+    g.lineWidth = Math.max(2.6, size * .24);
+    g.strokeStyle = o.c === "#ffffff" ? "rgba(8,20,16,.72)" : "rgba(244,247,244,.88)";
+    g.fillStyle = o.c || "#16283c";
+    if (o.v) {
+      var chars = t.split(""), step = size * 1.08;
+      chars.forEach(function (ch, i) {
+        var y = mz(z) + (i - (chars.length - 1) / 2) * step;
+        g.strokeText(ch, mx(x), y); g.fillText(ch, mx(x), y);
+      });
+    } else {
+      var lines = t.split("\n"), lh = size * 1.12;
+      lines.forEach(function (ln, i) {
+        var y = mz(z) + (i - (lines.length - 1) / 2) * lh;
+        g.strokeText(ln, mx(x), y); g.fillText(ln, mx(x), y);
+      });
+    }
+  }
+  PARKINGS.forEach(function (pk) {
+    var r = clamp(W * .009, 6.5, 10);
+    g.fillStyle = "#5d6a74";
+    roundedRect(g, mx(pk.x) - r, mz(pk.z) - r, r * 2, r * 2, r * .35); g.fill();
+    g.fillStyle = "#fff"; g.font = "900 " + r * 1.35 + "px sans-serif";
+    g.fillText("P", mx(pk.x), mz(pk.z) + .5);
+  });
+  label("操场", TRACK.x, TRACK.z, { c:"#ffffff" });
+  label("篮球场", -62, -75, { c:"#ffffff", v:1 });
+  label("网球场", -36, -84, { c:"#ffffff" });
+  label("湖", 99, -88, { c:"#ffffff", size:fs * 1.25 });
+  label("校门", GATE_X, 106.5, { c:"#ffffff" });
+  BUILDINGS.forEach(function (b) {
+    var o = MAP_B_LABEL[b.id] || {};
+    label(o.t || b.name, b.x, b.z, o);
+  });
+  label("公园 · 凉亭", 40, -61, { c:"#ffffff", size:nf });
+  label("小吃街", -72, 119, { c:"#ffffff" });
+  SHOPS.forEach(function (sh) {
+    label(sh.name, sh.x, sh.z + 1, { c:"#ffffff", v:1, size:Math.max(9.5, nf - 1) });
+  });
+  label("万达广场", WANDA.x, WANDA.z, { c:"#ffffff", size:fs * 1.3 });
+  label("王鑫的皇宫", PALACE.x, PALACE.z, { c:"#ffffff", size:fs * 1.25 });
+
+  /* 散步的同学（小白点） */
+  npcs.forEach(function (n) {
+    g.fillStyle = "rgba(255,255,255,.85)";
+    g.beginPath(); g.arc(mx(n.x), mz(n.z), clamp(W * .0032, 2, 3.4), 0, 7); g.fill();
+  });
+  /* 学姐和同学：粉点 + 名字牌 */
+  MAP_NPCS.forEach(function (m) {
+    var it = interactById(m.id); if (!it) return;
+    var px = mx(it.x), py = mz(it.z), r = clamp(W * .0058, 3.6, 6);
+    g.font = "900 " + nf + "px " + FONT;
+    var tw = g.measureText(m.t).width + nf * .9, th = nf * 1.5;
+    var lx = clamp(px, tw/2 + 3, W - tw/2 - 3), ly = clamp(mz(it.z + m.dz), th/2 + 3, H - th/2 - 3);
+    g.strokeStyle = "rgba(240,140,174,.75)"; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(px, py); g.lineTo(lx, ly); g.stroke();
+    g.fillStyle = "rgba(13,26,40,.88)";
+    roundedRect(g, lx - tw/2, ly - th/2, tw, th, th/2); g.fill();
+    g.strokeStyle = "rgba(240,140,174,.85)"; g.lineWidth = 1.2; g.stroke();
+    g.fillStyle = "#ffe3ee"; g.fillText(m.t, lx, ly + .5);
+    g.fillStyle = "#f08cae"; g.strokeStyle = "#fff"; g.lineWidth = 2;
+    g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); g.stroke();
+  });
+  /* 任务目标金圈 */
+  var task = TASKS[S.taskIdx];
+  if (task && !S.free) {
+    var ti = interactById(task.target), tr = clamp(W * .016, 10, 17);
+    g.strokeStyle = "rgba(246,196,83,.95)"; g.lineWidth = 3.2;
+    g.beginPath(); g.arc(mx(ti.x), mz(ti.z), tr, 0, 7); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.4;
+    g.beginPath(); g.arc(mx(ti.x), mz(ti.z), tr + 3.4, 0, 7); g.stroke();
+    g.fillStyle = "#f6c453";
+    g.beginPath(); g.arc(mx(ti.x), mz(ti.z), clamp(W * .005, 3.2, 5.4), 0, 7); g.fill();
+  }
+  /* 玩家：金圈 + 朝向箭头（和游戏里镜头朝向一致） */
+  var pr = clamp(W * .014, 9, 15);
+  g.fillStyle = "rgba(246,196,83,.30)";
+  g.beginPath(); g.arc(mx(S.x), mz(S.z), pr, 0, 7); g.fill();
+  g.strokeStyle = "#f6c453"; g.lineWidth = 2.2; g.stroke();
+  g.save();
+  g.translate(mx(S.x), mz(S.z));
+  g.rotate(Math.atan2(Math.sin(S.yaw), -Math.cos(S.yaw)));
+  var a = pr * .92;
+  g.fillStyle = "#ffffff"; g.strokeStyle = "rgba(10,22,32,.85)"; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(0, -a); g.lineTo(a * .68, a * .78); g.lineTo(0, a * .36);
+  g.lineTo(-a * .68, a * .78); g.closePath(); g.fill(); g.stroke();
+  g.restore();
+  /* 指北针 */
+  var cr = clamp(W * .021, 15, 23), cx = W - cr - 10, cy = cr + 10;
+  g.fillStyle = "rgba(13,26,40,.86)";
+  g.beginPath(); g.arc(cx, cy, cr, 0, 7); g.fill();
+  g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.4; g.stroke();
+  g.fillStyle = "#f6c453";
+  g.beginPath(); g.moveTo(cx, cy - cr * .78); g.lineTo(cx + cr * .26, cy + cr * .08);
+  g.lineTo(cx - cr * .26, cy + cr * .08); g.closePath(); g.fill();
+  g.fillStyle = "#ffffff"; g.font = "900 " + cr * .78 + "px sans-serif";
+  g.fillText("N", cx, cy + cr * .48);
+}
+function openBigMap() {
+  if (!S.started || S.modalOpen || S.mapOpen) return;
+  S.mapOpen = true;
+  keys = {}; runHeld = false;
+  exitMouseLock(); updateLockHint();   /* 释放鼠标，移动在主循环里暂停 */
+  $("bigMap").classList.add("on");
+  drawBigMap();
+  sfx("open");
+}
+function closeBigMap() {
+  if (!S.mapOpen) return;
+  S.mapOpen = false;
+  $("bigMap").classList.remove("on");
+  updateLockHint();                    /* 电脑端提示点击画面重新锁定 */
+  sfx("tap");
+}
+$("mapWrap").addEventListener("click", openBigMap);
+$("bigMapClose").addEventListener("click", closeBigMap);
+$("bigMap").addEventListener("pointerdown", function (e) {
+  if (e.target === $("bigMap") || e.target === $("bigMapStage")) closeBigMap();
+});
+
 var lastPlace = null, placeTimer = null;
 function updatePrompt() {
   var best = null, bestD = 7.0, nearPlace = null, placeD = 13;
@@ -2935,6 +4204,7 @@ function applyLayout() {
   $("startOrientLabel").textContent = land ? "切回竖屏" : "横屏玩";
   $("orientBtn").setAttribute("aria-label", land ? "切换到竖屏" : "切换到横屏");
   $("startOrientBtn").setAttribute("aria-label", land ? "切换到竖屏" : "切换到横屏");
+  if (S.mapOpen) drawBigMap();   /* 转屏/改窗口时大地图按新尺寸重画，不溢出 */
 }
 function resize() { applyLayout(); }
 var fsIntentExit = false, orientBusy = false;
@@ -3050,7 +4320,7 @@ window.addEventListener("orientationchange", function () {
 
 /* ============================== 主循环 ============================== */
 resize();
-updateSky();
+applyWeather(WX_PRESETS[0]);   /* 默认冬季小雪 */
 updateHUD();
 
 var lastTs = performance.now(), hudClock = 0, elapsed = 0;
@@ -3075,16 +4345,17 @@ function loop(ts) {
   try {
     var rawDt = (ts - lastTs) / 1000;
     var dt = clamp(rawDt, .001, .05);
-    if (S.modalOpen || document.hidden) { lastTs = ts; return; }
+    if (S.modalOpen || S.mapOpen || document.hidden) { lastTs = ts; return; }
     adaptQuality(rawDt);
     lastTs = ts; elapsed += dt;
     var t = elapsed;
     if (S.started && !S.modalOpen) updatePlayer(dt, t);
     else animateChar(player, S.phase, 0, t);
     updateNPCs(dt, t);
+    updateWeather(dt, t);
     updateCamera(dt, t);
     clouds.forEach(function (c, i) {
-      c.position.x += dt * (1.1 + (i % 4) * .35);
+      c.position.x += dt * (1.1 + (i % 4) * .35) * (WX.wind / 10);
       if (c.position.x > 380) c.position.x = -380;
     });
     flags.forEach(function (f) {
@@ -3136,7 +4407,7 @@ $("startBtn").addEventListener("click", function () {
   $("start").classList.add("gone");
   setTimeout(function () { $("start").style.display = "none"; }, 650);
   $("hud").classList.add("on");
-  updateHUD(); updatePrompt(); drawMinimap(0);
+  updateHUD(); updatePrompt(); drawMinimap(0); updateLockHint();
   sfx("great");
   setTimeout(function () {
     toast("早上好，机电一体化技术专业的同学", "小马在旁边等你，或者跟着金色光柱去教学楼", 3600);
@@ -3154,6 +4425,7 @@ function h(tag, cls, text) {
 function openSheet(title, sub, badge) {
   if (modalCleanup) { modalCleanup(); modalCleanup = null; }
   S.modalOpen = true;
+  exitMouseLock(); updateLockHint();   /* 释放鼠标，好用光标点弹窗选项 */
   $("prompt").classList.remove("on");
   $("sheetTitle").textContent = title;
   $("sheetSub").textContent = sub || "";
@@ -3167,7 +4439,7 @@ function closeSheet() {
   if (modalCleanup) { modalCleanup(); modalCleanup = null; }
   S.modalOpen = false;
   $("modal").classList.remove("on");
-  S.nearId = null; updatePrompt(); updateHUD();
+  S.nearId = null; updatePrompt(); updateHUD(); updateLockHint();
   if (pendingWin) { pendingWin = false; setTimeout(showWin, 280); }
 }
 $("closeBtn").addEventListener("click", function () { sfx("tap"); closeSheet(); });
@@ -3260,7 +4532,7 @@ function showWin() {
   var free = h("button", "bigBtn", "继续自由探索校园");
   free.addEventListener("click", function () {
     S.free = true; sfx("great"); closeSheet();
-    toast("自由探索模式", "36 处随便玩，累了就回男生宿舍睡觉", 3000);
+    toast("自由探索模式", "67 处随便玩，累了就回男生宿舍睡觉", 3000);
   });
   body.appendChild(free);
   var again = h("button", "bigBtn ghost", "重新过一天");
@@ -4243,7 +5515,166 @@ function openPlace(it) {
     body.appendChild(b);
   });
 }
+var SNOWMAN_LINES = {
+  snowmanGate:"校门广场边上的大家伙，红围巾水桶帽，进校第一眼就能看见它",
+  snowmanLib:"戴蓝毛线帽的安静雪人，陪着图书馆一起看雪",
+  snowmanDorm:"宿舍楼下不知道谁堆的，橙围巾，笑得最开心",
+  snowmanTeach:"紫围巾雪人站在教学楼前，像在等下课的人",
+  snowmanLake:"戴粉耳罩守着结冰的湖面，栈道口的小哨兵",
+  snowmanBall:"篮球场边的雪人，一只树枝手举得老高，像在要球"
+};
+function openSnowman(it) {
+  var body = openSheet(it.name, SNOWMAN_LINES[it.id] || "冬天校园里的小雪人", it.badge);
+  [
+    { n:"和它合张影", d:"胡萝卜鼻子歪了一点，正好", r:"心情 +10", fx:{ mood:10 }, m:6, hd:"拍好了",
+      desc:"你蹲到它旁边比了个耶，雪花正好落满肩膀。这张发到班群里，保准一堆人问在哪堆的。" },
+    { n:"堆个雪球放它手边", d:"给它添个小伙伴", r:"心情 +8 · 体力 −3", fx:{ mood:8, stamina:-3 }, m:10, hd:"圆滚滚的",
+      desc:"雪球越滚越大，最后稳稳放在它树枝手旁边。手冻得通红，心里却热乎乎的。" },
+    { n:"帮它把围巾正一正", d:"围巾被风吹歪了", r:"心情 +7", fx:{ mood:7 }, m:5, hd:"精神多了",
+      desc:"你把围巾重新绕好、鼻子扶正。它还是那个表情，可看着就是顺眼了不少。" }
+  ].forEach(function (a) {
+    var b = optionBtn(a.n, a.d, a.r);
+    b.addEventListener("click", function () {
+      showResult({ headline:a.hd, desc:a.desc, fx:a.fx, minutes:a.m });
+    });
+    body.appendChild(b);
+  });
+}
+function openShop(it) {
+  var sh = SHOPS.filter(function (x) { return x.id === it.id; })[0];
+  var body = openSheet(sh.name, "校门对面小吃街 · 雪天里店里暖气开得很足，余额 ¥" + Math.round(S.money), it.badge);
+  var food = sh.kind === "burger";
+  [
+    { n:sh.item, d:food ? "现炸的，烫手" : "少冰三分糖，冬天也要这一口", price:sh.price,
+      fx:{ money:-sh.price, hunger:food ? 34 : 12, mood:12 }, m:12, hd:"点好了",
+      desc:food ? "咬下去咔哧一声，雪天吃热乎的炸鸡，幸福感直接拉满。"
+                : "吸管一插，甜香混着雪天的凉气。店员还多给了一张纸巾让你擦手。" },
+    { n:sh.item2, d:"和同学拼单最划算的那款", price:sh.price + 4,
+      fx:{ money:-(sh.price + 4), hunger:food ? 42 : 16, mood:15 }, m:16, hd:"满足",
+      desc:"坐在靠窗的位置慢慢吃，看小吃街的灯串在雪里一闪一闪，不想回宿舍了都。" },
+    { n:"只在门口暖暖手", d:"蹭一蹭店里的暖气", price:0,
+      fx:{ mood:5, stamina:4 }, m:6, hd:"暖和了",
+      desc:"玻璃上全是水汽，你在上面画了个小雪人，才心满意足地走。" }
+  ].forEach(function (a) {
+    var b = optionBtn(a.n, a.d, a.price ? "¥" + a.price : "免费", "price");
+    if (a.price && S.money < a.price) { b.disabled = true; b.querySelector(".d").textContent = "余额不够了"; }
+    b.addEventListener("click", function () {
+      showResult({ headline:a.hd, desc:a.desc, fx:a.fx, minutes:a.m });
+    });
+    body.appendChild(b);
+  });
+}
+function openWanda(it) {
+  var body = openSheet("万达广场", "学校旁边的商业综合体 · 玻璃幕墙里灯火通明，余额 ¥" + Math.round(S.money), it.badge);
+  [
+    { n:"去超市囤零食", d:"薯片、酸奶、暖宝宝", price:35, fx:{ money:-35, hunger:18, mood:12 }, m:35,
+      hd:"囤满了", desc:"推着购物车逛了一圈，宿舍的零食箱这下有着落了，暖宝宝还买一送一。" },
+    { n:"看一场电影", d:"学生票，爆米花另算", price:29, fx:{ money:-29, mood:22, stamina:8 }, m:110,
+      hd:"散场了", desc:"影厅里暖烘烘的，片子比预告好看。出来时雪还在下，广场上的灯都亮了。" },
+    { n:"抓娃娃机碰碰运气", d:"十块钱五次机会", price:10, fx:{ money:-10, mood:14 }, m:14,
+      hd:"抓到了！", desc:"第四次，爪子稳稳夹住一只小企鹅。旁边的小孩看得眼睛都直了，你抱着企鹅走得特别神气。" },
+    { n:"只逛不买，蹭暖气", d:"从一楼逛到顶楼", price:0, fx:{ mood:9, stamina:-4 }, m:30,
+      hd:"逛完了", desc:"试了三顶帽子、看了一会儿中庭的圣诞树，一分钱没花，脚倒是走酸了。" }
+  ].forEach(function (a) {
+    var b = optionBtn(a.n, a.d, a.price ? "¥" + a.price : "免费", "price");
+    if (a.price && S.money < a.price) { b.disabled = true; b.querySelector(".d").textContent = "余额不够了"; }
+    b.addEventListener("click", function () {
+      showResult({ headline:a.hd, desc:a.desc, fx:a.fx, minutes:a.m });
+    });
+    body.appendChild(b);
+  });
+}
+function openPark(it) {
+  var gazebo = it.id === "gazebo";
+  var body = openSheet(it.name, gazebo ? "湖西岸的六角凉亭，雪落在亭子尖上" :
+    "校园2花园的长椅，旁边是结了薄冰的小池塘", it.badge);
+  (gazebo ? [
+    { n:"坐下看雪落湖面", d:"结冰的湖面白茫茫一片", r:"心情 +16 · 体力 +8", fx:{ mood:16, stamina:8 }, m:18,
+      hd:"安静极了", desc:"雪落在冰面上没有声音，只有栈道那边偶尔传来脚步声。课表再满，这一刻是自己的。" },
+    { n:"给湖边拍张照片", d:"凉亭、栈道、远处的贺兰山", r:"心情 +12", fx:{ mood:12 }, m:8,
+      hd:"出片了", desc:"构图刚好把凉亭的雪顶和湖面都收进去。这张可以当壁纸了。" }
+  ] : [
+    { n:"坐长椅上休息", d:"把椅子上的雪扫开再坐", r:"体力 +14 · 心情 +8", fx:{ stamina:14, mood:8 }, m:16,
+      hd:"缓过来了", desc:"晒着冬天稀罕的太阳，看花园里的雪人发呆。体力慢慢回满。" },
+    { n:"在花园里散散步", d:"沿着小池塘走一圈", r:"心情 +11", fx:{ mood:11, stamina:-3 }, m:14,
+      hd:"走完了", desc:"柳树枝条上挂着雪，池塘冰面下还有鱼影。冬天花园有冬天的样子。" }
+  ]).forEach(function (a) {
+    var b = optionBtn(a.n, a.d, a.r);
+    b.addEventListener("click", function () {
+      showResult({ headline:a.hd, desc:a.desc, fx:a.fx, minutes:a.m });
+    });
+    body.appendChild(b);
+  });
+}
+function openFlyer(it) {
+  var f = FLYERS.filter(function (x) { return x.id === it.id; })[0];
+  var body = openSheet(f.name, f.store + "门口 · 手里攥着一沓传单，冻得直跺脚", it.badge);
+  var talk = h("div", "talk them");
+  talk.appendChild(h("div", "who", f.name));
+  talk.appendChild(h("div", null, "「" + f.line + "」"));
+  body.appendChild(talk);
+  [
+    { n:"接过传单看看", d:f.deal, r:"优惠券 +¥5 · 心情 +6", fx:{ money:5, mood:6 }, m:4, hd:"券到手了",
+      desc:"传单上印着「" + f.deal + "」，背面还有" + f.name + "手写的「报我名字多送纸巾」。这波不亏。" },
+    { n:"聊几句兼职的事", d:"发传单一天多少钱啊", r:"心情 +8", fx:{ mood:8 }, m:9, hd:"聊开了",
+      desc:"「一天八十管一顿饭，就是雪天站久了脚麻。」" + f.name + "跺了跺脚，「等我攒够钱，也去万达抓娃娃。」" },
+    { n:"帮他发两张", d:"顺手递给路过的同学", r:"心情 +11 · 体力 −3", fx:{ mood:11, stamina:-3 }, m:10, hd:"发完了",
+      desc:"你站旁边帮着招呼了十分钟，居然发得比他还快。" + f.name + "非要请你喝杯热的，被你笑着推辞了。" }
+  ].forEach(function (a) {
+    var b = optionBtn(a.n, a.d, a.r);
+    b.addEventListener("click", function () {
+      showResult({ headline:a.hd, desc:a.desc, fx:a.fx, minutes:a.m });
+    });
+    body.appendChild(b);
+  });
+}
+function openWangxin(it) {
+  var body = openSheet("王鑫", "皇宫主人 · 金发白T大墨镜，站在六米高台上俯视整条小吃街", it.badge);
+  var talk = h("div", "talk them");
+  talk.appendChild(h("div", "who", "王鑫"));
+  talk.appendChild(h("div", null,
+    "「看见没，这条小吃街、那座万达，还有你身后整个学校——都是朕的江山。早上八点上机电课，晚上回皇宫批奏折，奏折就是实训报告。」"));
+  body.appendChild(talk);
+  [
+    { n:"问他皇宫怎么来的", d:"机电一体化还包分配皇宫？", r:"心情 +14", fx:{ mood:14 }, m:8, hd:"他推了推墨镜",
+      desc:"「问得好。朕在梦里把 PLC 程序调通了，醒来皇宫就在这儿了。知识就是力量，懂不懂？」说完他打了个喷嚏，皇宫没暖气。" },
+    { n:"请他下台吃小吃街", d:"蜜雪还是华莱士", r:"心情 +16 · 饱腹 +10", fx:{ mood:16, hunger:10 }, m:20, hd:"摆驾小吃街",
+      desc:"王鑫从高台上一路小跑下来，墨镜都跑歪了：「走走走，卢世天那儿第二杯半价，朕的传单都攒一沓了！」" },
+    { n:"行个礼", d:"入乡随俗", r:"心情 +10", fx:{ mood:10 }, m:4, hd:"免礼免礼",
+      desc:"你像模像样拱了拱手。王鑫大手一挥：「赐你小吃街通用券一张，退下吧——哎等会儿，帮朕把快递也拿上来。」" }
+  ].forEach(function (a) {
+    var b = optionBtn(a.n, a.d, a.r);
+    b.addEventListener("click", function () {
+      showResult({ headline:a.hd, desc:a.desc, fx:a.fx, minutes:a.m });
+    });
+    body.appendChild(b);
+  });
+}
+function openPalace(it) {
+  var body = openSheet("王鑫的皇宫", "小吃街尽头 · 红墙金瓦重檐顶，牌匾上四个大字", it.badge);
+  [
+    { n:"回家休息", d:"龙床其实是宿舍同款床垫", r:"体力 +45 · 心情 +14", fx:{ stamina:45, mood:14 }, m:90, hd:"睡醒了",
+      desc:"在皇宫里睡了个午觉，醒来雪还在下，宫灯都亮着。当皇帝最大的好处，就是午睡没人查寝。" },
+    { n:"登高看全景", d:"站上高台看整座校园", r:"心情 +18", fx:{ mood:18, stamina:-5 }, m:16, hd:"江山尽收眼底",
+      desc:"小吃街的灯串、万达的玻璃幕墙、结冰的湖、红色的男生宿舍，再远处是贺兰山。雪天的校园白得发亮。" },
+    { n:"在御膳房煮泡面", d:"皇宫的烟火气", r:"饱腹 +30 · 心情 +10", fx:{ hunger:30, mood:10 }, m:22, hd:"真香",
+      desc:"金瓦红墙里面煮红烧牛肉面，还卧了个蛋。王鑫说这叫御膳，你说这叫会过日子。" }
+  ].forEach(function (a) {
+    var b = optionBtn(a.n, a.d, a.r);
+    b.addEventListener("click", function () {
+      showResult({ headline:a.hd, desc:a.desc, fx:a.fx, minutes:a.m });
+    });
+    body.appendChild(b);
+  });
+}
 function openInteraction(it) {
+  if (it.id.indexOf("snowman") === 0) return openSnowman(it);
+  if (it.id.indexOf("shop") === 0) return openShop(it);
+  if (it.id === "wanda") return openWanda(it);
+  if (it.id === "gazebo" || it.id === "parkBench") return openPark(it);
+  if (it.id.indexOf("flyer") === 0) return openFlyer(it);
+  if (it.id === "wangxin") return openWangxin(it);
+  if (it.id === "palace") return openPalace(it);
   if (PEOPLE[it.id]) return openTalk(it);
   if (MENUS[it.id]) return openRestaurant(it);
   if (PLACES[it.id]) return openPlace(it);
@@ -4264,6 +5695,25 @@ function openInteraction(it) {
   }
 }
 }, 0); });
+</script>
+<script>
+(function(){
+  var codes={0:'晴',1:'晴间多云',2:'多云',3:'阴',45:'雾',48:'雾凇',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',56:'冻毛毛雨',57:'冻毛毛雨',61:'小雨',63:'中雨',65:'大雨',66:'冻雨',67:'冻雨',71:'小雪',73:'中雪',75:'大雪',77:'雪粒',80:'阵雨',81:'阵雨',82:'暴雨',85:'阵雪',86:'大阵雪',95:'雷阵雨',96:'雷阵雨伴冰雹',99:'雷阵雨伴冰雹'};
+  function dirs(d){var a=['北风','东北风','东风','东南风','南风','西南风','西风','西北风'];return a[Math.round(d/45)%8];}
+  function load(){
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=38.49&longitude=106.13&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m&timezone=Asia%2FShanghai')
+    .then(function(r){return r.json();}).then(function(j){
+      var c=j.current; if(!c) return;
+      var label=document.getElementById('wxLabel'),temp=document.getElementById('wxTemp'),sub=document.getElementById('wxSub'),src=document.getElementById('wxSrc');
+      if(label) label.textContent=codes[c.weather_code]||'天气';
+      if(temp) temp.textContent=Math.round(c.temperature_2m)+'°C';
+      if(sub) sub.textContent='体感 '+Math.round(c.apparent_temperature)+'°C · '+dirs(c.wind_direction_10m)+' '+Math.round(c.wind_speed_10m)+'km/h · 湿度 '+c.relative_humidity_2m+'%';
+      if(src) src.innerHTML='<b>银川西夏区实时天气</b> · '+(c.time||'').slice(11,16)+' 更新';
+    }).catch(function(){});
+  }
+  window.addEventListener('load',function(){setTimeout(load,800);});
+  setInterval(load,30*60*1000);
+})();
 </script>
 </body>
 </html>
