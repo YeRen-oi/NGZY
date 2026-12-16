@@ -2147,14 +2147,7 @@ function buildExpansion() {
          GATE_X, .09, 105.5 + i * 2.2);
   /* ---- 小吃街店面 ---- */
   var glassMat = new THREE.MeshStandardMaterial({ color:0x2c4c60, roughness:.16, metalness:.35 });
-  FLYERS.forEach(function (f) {
-  INTERACTS.push({ id:f.id, name:f.name, verb:"接" + f.name + "的传单", x:f.x, z:f.z, badge:f.name.charAt(0) });
-});
-INTERACTS.push(
-  { id:"wangxin", name:"王鑫", verb:"仰望高台上的王鑫", x:PALACE.x, z:PALACE.z - 24, badge:"鑫" },
-  { id:"palace", name:"王鑫的皇宫", verb:"回家看看", x:PALACE.x + 16, z:PALACE.z - 24, badge:"宫" }
-);
-SHOPS.forEach(function (sh) {
+  SHOPS.forEach(function (sh) {
     var g = new THREE.Group(); world.add(g);
     box(g, 12.6, 7.2, 10, 0xd8d2c6, sh.x, 3.6, sh.z, { rough:.88 });
     box(g, 13.1, .5, 10.6, 0x46525a, sh.x, 7.45, sh.z, { rough:.7 });
@@ -2972,6 +2965,13 @@ SHOPS.forEach(function (sh) {
   INTERACTS.push({ id:sh.id, name:sh.name, verb:"进" + sh.name + "点单",
                    x:sh.x, z:122.8, badge:sh.name.charAt(0) });
 });
+FLYERS.forEach(function (f) {
+  INTERACTS.push({ id:f.id, name:f.name, verb:"接" + f.name + "的传单", x:f.x, z:f.z, badge:f.name.charAt(0) });
+});
+INTERACTS.push(
+  { id:"wangxin", name:"王鑫", verb:"仰望高台上的王鑫", x:PALACE.x, z:PALACE.z - 24, badge:"鑫" },
+  { id:"palace", name:"王鑫的皇宫", verb:"回家看看", x:PALACE.x + 16, z:PALACE.z - 24, badge:"宫" }
+);
 var markerGroup = new THREE.Group(); scene.add(markerGroup);
 var markerGems = [];
 (function () {
