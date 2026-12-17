@@ -15945,8 +15945,11 @@ function updateAdvAsylum(dt, t) {
         n.path = advAsylumPath(st, advAsylumNodeAt(st, n.x, n.z), nd);
       }
     }
-    var speed = n.chasing ? 8.5 + st.keysGot * .42 : 4.1;
-    if (n.twitch > .55) speed *= 1.35;                    /* 抽搐那一下会窜一截 */
+    /* 护士速度上限 = 玩家正常行走 11 的一半（5.5）：追击就是这个数，
+       不再随钥匙加速；巡逻更慢，抽搐那一下会窜一截但也封顶 5.5 */
+    var speed = n.chasing ? 5.5 : 4.1;
+    if (n.twitch > .55) speed *= 1.35;
+    speed = Math.min(speed, 5.5);
     var moving = 0;
     if (!st.done) {
       if (n.chasing && d < 19 && advAsylumLos(st, n.x, n.z, p.x, p.z)) {
@@ -15969,7 +15972,7 @@ function updateAdvAsylum(dt, t) {
     if (Math.random() < dt * (n.chasing ? 2.6 : 1.1)) n.twitch = 1;
     n.twitch = Math.max(0, n.twitch - dt * 5.5);
     n.lunge = Math.max(0, n.lunge - dt * 2.6);
-    n.stepPh += dt * (moving ? (n.chasing ? 11 : 6) : 1.2);
+    n.stepPh += dt * (moving ? (n.chasing ? 7.5 : 6) : 1.2);   /* 步频跟上变慢的速度 */
     var m = n.mesh, tw = n.twitch;
     n.g.position.set(n.x, Math.abs(Math.sin(n.stepPh)) * .14 * moving, n.z);
     m.body.rotation.x = .1 + (n.chasing ? .14 : 0) + Math.sin(n.stepPh * .5) * .05 +
