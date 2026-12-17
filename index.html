@@ -290,6 +290,14 @@
     border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.07); color:#eaf2f7;
     font-size:13.5px; font-weight:900; }
   #settingsMsg { min-height:20px; margin-top:10px; font-size:12.5px; font-weight:800; color:#f6c453; text-align:center; }
+  .grottoLocalRow { display:flex; gap:8px; }
+  #grottoLocalBtn { flex:1; padding:11px 12px; border:0; border-radius:11px; font-size:13.5px; font-weight:900;
+    color:#1b1233; background:linear-gradient(160deg,#cdbcf7,#8a6fe8); cursor:pointer; }
+  #grottoLocalClear { flex:none; padding:11px 13px; border-radius:11px; cursor:pointer;
+    border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.07); color:#eaf2f7;
+    font-size:13px; font-weight:900; }
+  #grottoLocalName { margin-top:7px; font-size:11.5px; line-height:1.55; font-weight:700;
+    color:#9db4c6; overflow-wrap:anywhere; }
   #campusIntro { position:fixed; inset:0; z-index:34; display:none; pointer-events:auto; cursor:pointer;
     background:linear-gradient(180deg, rgba(8,20,34,.34) 0%, rgba(8,20,34,0) 34%, rgba(6,15,26,0) 68%, rgba(6,15,26,.55) 100%); }
   #campusIntro.on { display:block; }
@@ -878,6 +886,10 @@
       </div></div>
     <div class="setRow setCheck"><b>视角上下反转</b><input id="setInvert" type="checkbox" aria-label="视角上下反转"></div>
     <div class="setRow setCheck" id="setXmasRow" style="display:none"><b>圣诞音乐</b><input id="setXmasMusic" type="checkbox" checked aria-label="圣诞音乐"></div>
+    <div class="setRow"><div class="lab"><b>恐怖迷宫音乐</b><span id="grottoLocalState">合成版</span></div>
+      <div class="grottoLocalRow"><button id="grottoLocalBtn">选择本地音乐</button><button id="grottoLocalClear" style="display:none">恢复合成版</button></div>
+      <div id="grottoLocalName">没选文件时放洞穴氛围合成版；选了就循环放你的文件，水滴和心跳照样有。只在本机播放，本次打开有效。</div>
+      <input id="grottoLocalFile" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.aac,.wav,.ogg,.mp4" style="display:none" aria-label="选择本地音乐文件"></div>
     <div class="setRow"><div class="lab"><b>兑换码</b></div>
       <div class="redeemRow"><input id="redeemInput" type="text" placeholder="输入兑换码" autocomplete="off">
       <button id="redeemBtn">兑换</button></div></div>
@@ -888,7 +900,7 @@
 <div id="travel"><canvas id="travelCanvas"></canvas><div id="travelBar"></div><button id="travelSkip">跳过沿途 ›</button></div>
 <div id="advFlash"></div>
 <div id="advHurt"></div>
-<div id="grottoNow" aria-live="polite"><span class="gnNote">♪</span><span><small>正在播放 · 洞穴氛围合成版</small><b>The Grotto</b></span></div>
+<div id="grottoNow" aria-live="polite"><span class="gnNote">♪</span><span><small id="grottoNowSub">正在播放 · 洞穴氛围合成版</small><b id="grottoNowTitle">The Grotto</b></span></div>
 <div id="portalFx"><canvas id="portalCanvas"></canvas><div id="portalDest"></div><button id="portalSkip">跳过传送 ›</button></div>
 <div id="wardrobe" role="dialog" aria-label="切换角色和更换穿搭">
   <div id="wardTitle">切换角色</div>
@@ -13617,7 +13629,9 @@ function advNoise(dur, vol, freq) {
 var ADV_GROTTO = { active:false, bus:null, music:null, heartGain:null, verbIn:null,
   drones:[], timer:null, target:0, chord:0, note:0, noiseBuf:null, nowTimer:0,
   nextDrip:0, nextSwell:0, nextChime:0, nextRumble:0,
-  scare:0, proximity:0, intensity:0, heartIn:0, lastBeat:null, beats:0 };
+  scare:0, proximity:0, intensity:0, heartIn:0, lastBeat:null, beats:0,
+  localEl:null, localGain:null, localUrl:"", localName:"", localFade:0,
+  localTimer:null, localTry:0 };
 function advHorrorMazeHere() {
   var cp = CAMPUSES[S.campus];
   return !!(cp && cp.adv && cp.advDef.maze && cp.advDef.key === "horror");
@@ -13812,6 +13826,7 @@ function grottoTick() {
     if (Math.random() < .28) grottoDrip(Math.max(G.nextDrip, now + .02) + .34, .55);
     G.nextDrip += 1.7 + Math.random() * 3.6;
   }
+  if (G.localEl) return;               /* 本地文件在放：合成旋律全停，只留水滴（心跳另走） */
   while (G.nextSwell < horizon) {
     grottoSwell(Math.max(G.nextSwell, now + .02));
     G.nextSwell += 8 + Math.random() * 3;
@@ -13828,6 +13843,17 @@ function grottoTick() {
 function grottoShowNow() {
   if (!soundOn || SETTINGS.volume <= 0) return;
   var el = $("grottoNow"); if (!el) return;
+  var G = ADV_GROTTO, sub = $("grottoNowSub"), title = $("grottoNowTitle");
+  if (sub && title) {
+    if (G.localEl) {
+      sub.textContent = "正在播放 · 本地音乐";
+      var t = G.localName.replace(/\.[^.]+$/, "");
+      title.textContent = t.length > 30 ? t.slice(0, 29) + "…" : (t || "The Grotto（本地）");
+    } else {
+      sub.textContent = "正在播放 · 洞穴氛围合成版";
+      title.textContent = "The Grotto";
+    }
+  }
   el.classList.add("on");
   clearTimeout(ADV_GROTTO.nowTimer);
   ADV_GROTTO.nowTimer = setTimeout(function () { el.classList.remove("on"); }, 4600);
@@ -13849,7 +13875,8 @@ function advGrottoStart(show) {
   G.target = soundOn && !document.hidden ? 1 : 0;
   G.music.gain.cancelScheduledValues(now);
   G.music.gain.setTargetAtTime(G.target, now, 1.1);        /* 慢慢沉进洞里 */
-  grottoStartDrones();
+  if (!G.localEl) grottoStartDrones(); /* 本地文件在放就不起合成底音 */
+  grottoLocalSync();
   G.nextDrip = now + 1.1 + Math.random();
   G.nextSwell = now + .4;
   G.nextChime = now + 4.5 + Math.random() * 3;
@@ -13880,6 +13907,119 @@ function advGrottoStop() {
     try { n.stop(AC ? AC.currentTime + .85 : 0); } catch (e) {}
   });
 }
+/* ---- 恐怖迷宫本地音乐：玩家自己选文件，只在本机循环播放 ----
+   URL.createObjectURL 直读本机文件，不上传、不进游戏代码，关掉页面
+   就没了，下次打开重新选。选了文件就替代合成氛围（底音/弦乐/钟声/
+   隆隆全停），水滴和心跳照样叠加；没选或恢复合成版就用原来的。
+   声音经 WebAudio 进 masterGain，音量跟设置走（iPhone 上媒体元素
+   自己的 volume 改不动，必须走这条）；进迷宫淡入、出迷宫淡出暂停，
+   关声音或切后台也停。mp4 这类带画面的用隐藏 video 元素只放声音。 */
+var GROTTO_LOCAL_HINT = "";
+function grottoLocalUi() {
+  var G = ADV_GROTTO, st = $("grottoLocalState"), nm = $("grottoLocalName"),
+      clr = $("grottoLocalClear"), btn = $("grottoLocalBtn");
+  if (!st || !nm) return;
+  if (G.localEl) {
+    st.textContent = "本地文件";
+    nm.textContent = "已选：" + G.localName + " · 进恐怖迷宫自动循环播放，水滴和心跳照样有。只在本机播放，本次打开有效。";
+    if (clr) clr.style.display = "";
+    if (btn) btn.textContent = "换一个文件";
+  } else {
+    st.textContent = "合成版";
+    nm.textContent = GROTTO_LOCAL_HINT;
+    if (clr) clr.style.display = "none";
+    if (btn) btn.textContent = "选择本地音乐";
+  }
+}
+function grottoLocalSync() {               /* 每 100ms 对一次：该响就淡入播，不该响就淡出停 */
+  var G = ADV_GROTTO, el = G.localEl;
+  if (!el) return;
+  var want = G.active && soundOn && !document.hidden ? 1 : 0;
+  if (G.localFade < want) G.localFade = Math.min(want, G.localFade + .07);
+  else if (G.localFade > want) G.localFade = Math.max(want, G.localFade - .16);
+  if (G.localGain) G.localGain.gain.value = G.localFade;
+  else { try { el.volume = G.localFade * SETTINGS.volume; } catch (e) {} }
+  if (want && el.paused) {
+    var now = Date.now();
+    if (now - G.localTry > 800) {          /* 自动播放被拦就隔一会儿再试，别刷屏 */
+      G.localTry = now;
+      audio();
+      var pr = el.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    }
+  } else if (!want && G.localFade <= 0 && !el.paused) el.pause();
+}
+function grottoStopDrones() {
+  var G = ADV_GROTTO, nodes = G.drones; G.drones = [];
+  nodes.forEach(function (n) {
+    try { n.stop(AC ? AC.currentTime + .3 : 0); } catch (e) {}
+  });
+}
+function grottoLocalClear(msg, keepSilent) {
+  var G = ADV_GROTTO;
+  if (G.localTimer) { clearInterval(G.localTimer); G.localTimer = null; }
+  if (G.localEl) {
+    try { G.localEl.pause(); G.localEl.removeAttribute("src"); G.localEl.load(); } catch (e) {}
+    if (G.localEl.parentNode) G.localEl.parentNode.removeChild(G.localEl);
+  }
+  if (G.localGain) { try { G.localGain.disconnect(); } catch (e) {} }
+  if (G.localUrl) { try { URL.revokeObjectURL(G.localUrl); } catch (e) {} }
+  G.localEl = null; G.localGain = null; G.localUrl = ""; G.localName = "";
+  G.localFade = 0; G.localTry = 0;
+  if (!keepSilent && G.active && AC && !G.drones.length) grottoStartDrones();  /* 人还在迷宫里，合成版接上 */
+  grottoLocalUi();
+  if (msg && $("settingsMsg")) $("settingsMsg").textContent = msg;
+}
+function grottoLocalSet(file) {
+  var G = ADV_GROTTO;
+  if (!file) return false;
+  grottoLocalClear(null, true);
+  audio();                                 /* 选文件是用户手势，顺手把音频解锁 */
+  var isVideo = /^video\//.test(file.type || "") || /\.(mp4|m4v|mov)$/i.test(file.name || "");
+  var el = document.createElement(isVideo ? "video" : "audio");
+  el.loop = true; el.preload = "auto";
+  el.setAttribute("playsinline", ""); el.setAttribute("webkit-playsinline", "");
+  el.style.cssText = "position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;top:-10px;";
+  G.localUrl = URL.createObjectURL(file);
+  G.localName = file.name || "本地音乐";
+  G.localEl = el; G.localFade = 0; G.localTry = 0;
+  el.src = G.localUrl;
+  document.body.appendChild(el);
+  if (AC && masterGain && AC.createMediaElementSource) {
+    try {                                  /* 进 masterGain：音量跟设置，iPhone 也管得住 */
+      G.localGain = AC.createGain(); G.localGain.gain.value = 0;
+      AC.createMediaElementSource(el).connect(G.localGain);
+      G.localGain.connect(masterGain);
+    } catch (e) { G.localGain = null; }
+  }
+  el.addEventListener("error", function () {
+    if (ADV_GROTTO.localEl === el)
+      grottoLocalClear("这个文件放不出来，已恢复合成版，换个音频试试");
+  });
+  grottoStopDrones();                      /* 正在迷宫里选的：合成底音立刻让位 */
+  var pr = el.play();                      /* 手势里先播一下解锁；不在迷宫同步器马上会暂停 */
+  if (pr && pr.catch) pr.catch(function () {});
+  if (!G.localTimer) G.localTimer = setInterval(grottoLocalSync, 100);
+  grottoLocalSync();
+  grottoLocalUi();
+  if ($("settingsMsg")) $("settingsMsg").textContent =
+    G.active ? "本地音乐已接上，正在迷宫里循环播放" : "选好了，进恐怖迷宫自动循环播放";
+  if (G.active) grottoShowNow();
+  return true;
+}
+(function () {
+  var nm = $("grottoLocalName"), btn = $("grottoLocalBtn"),
+      input = $("grottoLocalFile"), clr = $("grottoLocalClear");
+  if (!btn || !input) return;
+  GROTTO_LOCAL_HINT = nm ? nm.textContent : "";
+  btn.addEventListener("click", function () { input.value = ""; input.click(); });
+  input.addEventListener("change", function () {
+    if (input.files && input.files[0]) grottoLocalSet(input.files[0]);
+  });
+  if (clr) clr.addEventListener("click", function () {
+    grottoLocalClear("已恢复洞穴氛围合成版"); sfx("tap");
+  });
+})();
 function advHorrorHeartbeat(amount) {            /* 被吓到了：强度拉满，余悸上再叠 */
   var G = ADV_GROTTO;
   if (!advHorrorMazeHere()) return 0;
@@ -16222,6 +16362,8 @@ window.NGZY = { S:S, ROOMS:ROOMS, CAMPUSES:CAMPUSES, goCampus:goCampus, startTra
                 ADV_GROTTO:ADV_GROTTO, advGrottoStart:advGrottoStart, advGrottoStop:advGrottoStop,
                 advHorrorHeartbeat:advHorrorHeartbeat, advHorrorHeartUpdate:advHorrorHeartUpdate,
                 advHorrorScare:advHorrorScare, advHorrorMazeHere:advHorrorMazeHere,
+                grottoLocalSet:grottoLocalSet, grottoLocalClear:grottoLocalClear,
+                grottoLocalSync:grottoLocalSync,
                 ADV_HEAVY_HORROR:ADV_HEAVY_HORROR, advHeavyHorrorLocked:advHeavyHorrorLocked };
 }, 0); });
 </script>
