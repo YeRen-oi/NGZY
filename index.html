@@ -683,6 +683,19 @@
   #advFlash { position:fixed; inset:0; z-index:4; pointer-events:none; opacity:0; transition:opacity .35s;
     background:radial-gradient(circle at 50% 52%, transparent 0 24%, rgba(2,2,12,.28) 52%, rgba(1,1,8,.82) 100%); }
   body.advHorrorMaze #advFlash { opacity:1; }
+  #grottoNow { position:fixed; z-index:25; left:50%; pointer-events:none;
+    bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,14px); opacity:0; transition:opacity .5s, transform .5s;
+    display:flex; align-items:center; gap:11px; padding:9px 18px 9px 11px; border-radius:999px;
+    color:#e6def7; background:rgba(14,11,30,.82); border:1px solid rgba(176,154,255,.38);
+    box-shadow:0 10px 30px rgba(2,0,12,.55); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    max-width:calc(100vw - 24px); white-space:nowrap; }
+  #grottoNow.on { opacity:1; transform:translate(-50%,0); }
+  #grottoNow .gnNote { width:34px; height:34px; flex:none; border-radius:50%; display:grid; place-items:center;
+    font-size:17px; color:#171129; background:radial-gradient(circle at 35% 30%, #d9ccff, #8a6fe8); }
+  #grottoNow small { display:block; font-size:10px; font-weight:800; letter-spacing:1.6px; color:#a794d8; }
+  #grottoNow b { display:block; font-size:16px; font-weight:900; letter-spacing:.6px; line-height:1.25; }
+  @media (prefers-reduced-motion: reduce) { #grottoNow { transition:opacity .2s; } }
   @media (max-width:700px) { .advStageGrid.count4 { grid-template-columns:1fr; }
     .advStageGrid.count4 .advStageCard { min-height:0; } }
   body.land .advStageGrid.count4 { grid-template-columns:repeat(4,1fr); }
@@ -875,6 +888,7 @@
 <div id="travel"><canvas id="travelCanvas"></canvas><div id="travelBar"></div><button id="travelSkip">跳过沿途 ›</button></div>
 <div id="advFlash"></div>
 <div id="advHurt"></div>
+<div id="grottoNow" aria-live="polite"><span class="gnNote">♪</span><span><small>正在播放 · 洞穴氛围合成版</small><b>The Grotto</b></span></div>
 <div id="portalFx"><canvas id="portalCanvas"></canvas><div id="portalDest"></div><button id="portalSkip">跳过传送 ›</button></div>
 <div id="wardrobe" role="dialog" aria-label="切换角色和更换穿搭">
   <div id="wardTitle">切换角色</div>
@@ -6408,6 +6422,7 @@ function doDynamic(it) {
   if (it.dyn === "portal" && typeof usePortal === "function") return usePortal(it);
   if (it.dyn === "wardrobe" && typeof openWardrobe === "function") return openWardrobe(it.tab);
   if (it.dyn === "advPuzzle" && typeof advPuzzleInteract === "function") return advPuzzleInteract(it);
+  if (it.dyn === "advLocked" && typeof advHeavyHorrorLocked === "function") return advHeavyHorrorLocked();
 }
 
 /* ============================== 多校区 + 车站出行 ==============================
@@ -11199,6 +11214,10 @@ function xScheduleEighth(e, t) {
 }
 function xmasMusicTick() {
   if (!XMAS.on || !AC || !masterGain) return;
+  if (typeof ADV_GROTTO !== "undefined" && ADV_GROTTO.active) {
+    if (XMAS.musicGain) XMAS.musicGain.gain.value = 0;   /* 恐怖迷宫里只留 The Grotto */
+    return;
+  }
   if (!XMAS.musicGain) {
     XMAS.musicGain = AC.createGain(); XMAS.musicGain.connect(masterGain);
     XMAS.nextEighth = 0;
@@ -12046,6 +12065,160 @@ function advShowSettlement(result) {
   });
 }
 $("advLevelClose").addEventListener("click", advLevelBack);
+/* ---- 重恐（预留入口，先封锁） ----
+   恐怖门外侧同弧线的下一个门位：灰暗的石门钉着交叉木板、贴着封条、
+   锁链交叉锁着一把大锁，走近提示「尚未开放」，按互动只会哗啦晃一下
+   锁链，进不去（门心也有碰撞）。它故意不进 ADV_MODES，所以选关、
+   进度、小地图模式列表都不受影响；等内容想好了再开放：给它写
+   build/enter/update 三个函数、往 ADV_STAGES 加 heavyHorror 关卡、
+   把这条定义补齐 cx/bounds/spawn 挪进 ADV_MODES，并删掉封锁门即可。 */
+var ADV_HEAVY_HORROR = { id:"advHeavyHorror", key:"heavyHorror", name:"重恐",
+  title:"重恐 · 敬请期待", locked:true, color:0x554a6e, bg:"#1c1826" };
+function advSealTex(vertical) {
+  return canvasTex(vertical ? 192 : 768, vertical ? 768 : 128, function (g, W, H) {
+    g.fillStyle = "#d6c69e"; g.fillRect(0, 0, W, H);
+    var r = advRng(vertical ? 777 : 888);
+    for (var i = 0; i < 260; i++) {                      /* 旧纸污渍 */
+      g.fillStyle = i % 3 ? "rgba(140,116,72,.20)" : "rgba(90,72,44,.16)";
+      g.beginPath(); g.arc(r() * W, r() * H, 3 + r() * 17, 0, 7); g.fill();
+    }
+    g.strokeStyle = "rgba(158,44,36,.85)"; g.lineWidth = 5;
+    g.strokeRect(12, 12, W - 24, H - 24);
+    g.lineWidth = 2; g.strokeRect(24, 24, W - 48, H - 48);
+    g.fillStyle = "#2a2118"; g.textAlign = "center"; g.textBaseline = "middle";
+    if (vertical) {
+      g.font = "900 112px 'Songti SC','SimSun','PingFang SC',serif";
+      "重恐封印".split("").forEach(function (ch, k) { g.fillText(ch, W / 2, 108 + k * 138); });
+      g.strokeStyle = "rgba(168,38,30,.92)"; g.lineWidth = 6;   /* 朱红封字章 */
+      g.beginPath(); g.arc(W / 2, H - 82, 52, 0, 7); g.stroke();
+      g.fillStyle = "rgba(168,38,30,.92)";
+      g.font = "900 64px 'Songti SC','SimSun','PingFang SC',serif";
+      g.fillText("封", W / 2, H - 80);
+    } else {
+      g.font = "900 72px 'Songti SC','SimSun','PingFang SC',serif";
+      g.fillText("尚 未 开 放", W / 2, H / 2 + 2);
+      g.fillStyle = "rgba(168,38,30,.9)";
+      [64, W - 64].forEach(function (x) {
+        g.beginPath(); g.arc(x, H / 2, 34, 0, 7); g.fill();
+        g.fillStyle = "#e8dcc0"; g.font = "900 38px 'Songti SC','SimSun',serif";
+        g.fillText("封", x, H / 2 + 2); g.fillStyle = "rgba(168,38,30,.9)";
+      });
+    }
+  });
+}
+function advChain(parent, x1, y1, x2, y2, z, sag) {
+  var len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(4, Math.round(len / .42));
+  var iron = new THREE.MeshStandardMaterial({ color:0x35313e, roughness:.48, metalness:.72 });
+  var geo = new THREE.TorusGeometry(.18, .05, 6, 12);
+  var ang = Math.atan2(y2 - y1, x2 - x1);
+  for (var i = 0; i <= n; i++) {
+    var t = i / n, link = new THREE.Mesh(geo, iron);
+    link.position.set(x1 + (x2 - x1) * t,
+      y1 + (y2 - y1) * t - (sag || 0) * 4 * t * (1 - t), z);
+    link.rotation.z = ang;
+    if (i % 2) link.rotation.x = Math.PI / 2;           /* 链环一正一侧 */
+    link.castShadow = true;
+    parent.add(link);
+  }
+}
+function buildAdvHeavyHorrorGate(cp) {
+  var def = ADV_HEAVY_HORROR;
+  var a = -1.36 - 2.72 / (ADV_MODES.length - 1);         /* 恐怖门外侧下一个门位 */
+  var x = Math.sin(a) * 47, z = 8 - Math.cos(a) * 47;
+  var ry = Math.atan2(-x, 8 - z + 6);
+  aFlat(cp, 7, 30, new THREE.MeshStandardMaterial({ color:0x353040, roughness:.95,
+    transparent:true, opacity:.4 }), Math.sin(a) * 31, .05, 8 - Math.cos(a) * 31, -a);
+  var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; cp.grp.add(g);
+  cyl(g, 4.6, 5.2, .35, 0x2e2a38, 0, .18, .6, { seg:28, rough:.92 });
+  cyl(g, 3.7, 4.0, .3, 0x383344, 0, .5, .6, { seg:28, rough:.92 });
+  [-1, 1].forEach(function (sgn) {                       /* 暗石柱，一根微微歪了 */
+    var pillar = box(g, 1.0, 7.6, 1.0, 0x3a3548, sgn * 3.9, 3.8, 0, { rough:.92 });
+    if (sgn < 0) pillar.rotation.z = .028;
+    box(g, 1.5, .7, 1.5, 0x2e2a38, sgn * 3.9, .35, 0, { rough:.92 });
+    box(g, 1.4, .55, 1.4, 0x2e2a38, sgn * 3.9, 7.85, 0, { rough:.92 });
+  });
+  var cryMat = new THREE.MeshStandardMaterial({ color:0x554a6e, roughness:.4,
+    emissive:0x3a2a5e, emissiveIntensity:.12, flatShading:true });
+  var cry = new THREE.Mesh(new THREE.OctahedronGeometry(.62), cryMat);
+  cry.position.set(-3.9, 8.9, 0); cry.scale.y = 1.7; cry.rotation.z = .12; g.add(cry);
+  var fallen = new THREE.Mesh(new THREE.OctahedronGeometry(.62), cryMat);
+  fallen.position.set(4.7, .55, 1.6); fallen.scale.y = 1.7;   /* 另一颗水晶掉地上了 */
+  fallen.rotation.set(1.25, .4, .5); fallen.castShadow = true; g.add(fallen);
+  var ring = new THREE.Mesh(new THREE.TorusGeometry(3.35, .24, 12, 48),
+    new THREE.MeshStandardMaterial({ color:0x2c2836, roughness:.5, metalness:.65,
+      emissive:0x2a1e44, emissiveIntensity:.18 }));
+  ring.position.y = 4.6; ring.castShadow = true; g.add(ring);
+  var disc = new THREE.Mesh(new THREE.CircleGeometry(3.2, 44),
+    new THREE.MeshBasicMaterial({ side:THREE.DoubleSide, map:canvasTex(256, 256, function (c, W, H) {
+      var gr = c.createRadialGradient(128, 128, 6, 128, 128, 128);
+      gr.addColorStop(0, "#241d33"); gr.addColorStop(.6, "#171226"); gr.addColorStop(1, "#0c0915");
+      c.fillStyle = gr; c.beginPath(); c.arc(128, 128, 128, 0, 7); c.fill();
+      c.lineCap = "round";
+      for (var i = 0; i < 18; i++) {                     /* 熄了的漩涡，只剩淡淡痕迹 */
+        c.strokeStyle = "rgba(130,105,190,.13)"; c.lineWidth = 2 + (i % 3);
+        c.beginPath(); c.arc(128, 128, 16 + i * 6.2, i * 2.4, i * 2.4 + 1.4); c.stroke();
+      }
+      var r = advRng(4243);
+      c.strokeStyle = "rgba(0,0,0,.65)"; c.lineWidth = 1.6;
+      for (i = 0; i < 9; i++) {                          /* 裂纹 */
+        var px = 128 + (r() - .5) * 60, py = 128 + (r() - .5) * 60;
+        c.beginPath(); c.moveTo(px, py);
+        for (var k = 0; k < 5; k++) { px += (r() - .5) * 62; py += (r() - .5) * 62; c.lineTo(px, py); }
+        c.stroke();
+      }
+    }) }));
+  disc.position.y = 4.6; g.add(disc);
+  [[.46, 4.7], [-.46, 4.7], [.05, 4.55]].forEach(function (pl) {   /* 交叉钉死的旧木板 */
+    var plank = box(g, 8.0, .88, .18, 0x4a3a2c, 0, pl[1], .2, { rough:.96 });
+    plank.rotation.z = pl[0];
+    [-3.55, 3.55].forEach(function (nx) {
+      var nail = sph(g, .1, 0x2c2830, nx * Math.cos(pl[0]), pl[1] + nx * Math.sin(pl[0]), .34,
+        { rough:.45, cast:false });
+      nail.scale.z = .55;
+    });
+  });
+  var seal = new THREE.Group(); g.add(seal);             /* 封条 + 锁链，互动时一起晃 */
+  var stripMat = new THREE.MeshStandardMaterial({ map:advSealTex(false), roughness:.9 });
+  [[.52, 5.15], [-.52, 5.15]].forEach(function (st) {
+    var strip = box(seal, 5.9, .74, .05, 0, 0, st[1], .38, { material:stripMat });
+    strip.rotation.z = st[0];
+  });
+  box(seal, 1.15, 5.5, .05, 0, 0, 4.65, .46,
+    { material:new THREE.MeshStandardMaterial({ map:advSealTex(true), roughness:.9 }) });
+  advChain(seal, -3.9, 7.3, 3.9, 2.1, .62, .25);
+  advChain(seal, 3.9, 7.3, -3.9, 2.1, .62, .25);
+  advChain(seal, -3.9, 5.9, 3.9, 5.9, .68, .8);         /* 中间垂着的一道 */
+  var lock = new THREE.Group(); lock.position.set(0, 4.15, .85); lock.rotation.z = -.06;
+  seal.add(lock);
+  var shackle = new THREE.Mesh(new THREE.TorusGeometry(.44, .095, 8, 20, Math.PI),
+    new THREE.MeshStandardMaterial({ color:0x4a4654, roughness:.38, metalness:.8 }));
+  shackle.position.y = .62; shackle.castShadow = true; lock.add(shackle);
+  box(lock, 1.2, 1.32, .4, 0x6e5a3a, 0, 0, 0, { metal:.62, rough:.46 });
+  box(lock, 1.34, .2, .44, 0x55452c, 0, .62, 0, { metal:.62, rough:.46 });
+  cyl(lock, .17, .17, .08, 0x17131f, 0, .14, .22, { seg:14, rx:Math.PI / 2, cast:false });
+  box(lock, .13, .38, .08, 0x17131f, 0, -.14, .22, { cast:false });
+  [[-3.2, 2.2, .8], [3.0, 2.6, .55], [-2.2, 3.2, .45]].forEach(function (rb) {   /* 碎石 */
+    var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rb[2], 0),
+      new THREE.MeshStandardMaterial({ color:0x403a4e, roughness:.95, flatShading:true }));
+    rock.position.set(rb[0], rb[2] * .55, rb[1]); rock.rotation.set(.4, rb[0], .2);
+    rock.castShadow = true; rock.receiveShadow = true; g.add(rock);
+  });
+  var glow = xGlow(g, 0, 4.6, .5, 8.5, 0x5a4390, .1);   /* 只剩一口气的紫光 */
+  aSign(g, 0, 9.6, 0, 0, 8.4, def.title, def.bg, "锁链封着 · 尚未开放");
+  aCircle(cp, x, z, 3.5);                                /* 门心挡住，走不进去 */
+  cp.advPortals.push({ x:x, z:z, color:def.color, name:def.name, locked:true });
+  cp.interacts.push({ id:"adv:locked:heavyHorror", dyn:"advLocked", name:def.title,
+    verb:"尚未开放", x:cp.cx + Math.sin(a) * 40.5, z:8 - Math.cos(a) * 40.5, badge:"锁" });
+  ADV.st.heavyGate = { g:g, seal:seal, lock:lock, glow:glow, shake:0, x:x, z:z, angle:a };
+}
+function advHeavyHorrorLocked() {
+  var hg = ADV.st.heavyGate;
+  if (hg) hg.shake = 1;
+  advNoise(.38, .07, 2600);                              /* 锁链哗啦一声 */
+  tone(1568, 0, .14, "triangle", .05); tone(1175, .05, .18, "triangle", .045);
+  tone(2093, .11, .12, "triangle", .032); tone(64, 0, .5, "sine", .13);
+  toast("重恐 · 尚未开放", "锁链和封条还封着，门后一点动静都没有……大概吧。想好内容再开门", 3000);
+}
 /* ---- 冒险大厅：彩色广场 + 六个入口弧形排开 ---- */
 function buildAdvHall(cp) {
   aFlat(cp, 340, 340, aGroundTex("#7ec8e8", ["rgba(255,255,255,.35)", "rgba(90,160,210,.4)"], 8), 0, -3.2, 0);
@@ -12086,6 +12259,7 @@ function buildAdvHall(cp) {
     aEgg(cp.grp, x + Math.cos(a) * 6.4, 0, z + Math.sin(a) * 6.4 + 2.5, 1.05, def.color)
       .rotation.y = ry;
   });
+  buildAdvHeavyHorrorGate(cp);                           /* 恐怖门旁边封锁着的重恐 */
   /* 返回校园门在南边 */
   aPortal(cp.grp, 0, 56, Math.PI, 0xf0c030, "返回校园", "回你的校门口", "#6e5410");
   cp.advPortals.push({ x:0, z:56, color:0xf0c030, name:"返回校园" });
@@ -12114,6 +12288,18 @@ function updateAdvHall(dt, t) {
   if (ADV.st.hallCrystal) {
     ADV.st.hallCrystal.rotation.y = t * .8;
     ADV.st.hallCrystal.position.y = 7.4 + Math.sin(t * 1.6) * .45;
+  }
+  var hg = ADV.st.heavyGate;
+  if (hg) {
+    hg.glow.material.opacity = .08 + (Math.sin(t * 1.3) + 1) * .035;   /* 封印后微弱喘气 */
+    if (hg.shake > 0) {                                  /* 推过之后锁链晃一会儿 */
+      hg.shake = Math.max(0, hg.shake - dt * 1.5);
+      hg.seal.position.x = Math.sin(t * 46) * .09 * hg.shake;
+      hg.seal.position.y = Math.abs(Math.sin(t * 38)) * .06 * hg.shake;
+      hg.lock.rotation.z = -.06 + Math.sin(t * 42) * .17 * hg.shake;
+    } else {
+      hg.seal.position.x = 0; hg.seal.position.y = 0; hg.lock.rotation.z = -.06;
+    }
   }
 }
 /* 每张小地图共用：南边返回大厅门 */
@@ -13415,6 +13601,350 @@ function advNoise(dur, vol, freq) {
   src.connect(filter); filter.connect(g); g.connect(masterGain || AC.destination);
   src.start();
 }
+
+/* ---- 恐怖迷宫音频：The Grotto 洞穴氛围 + 惊吓心跳 ----
+   背景音乐是按 The Grotto 那种洞穴阴森氛围做的 WebAudio 原创合成版，
+   不用任何音频文件或外链：低沉持续音（D 底音压着降 E 的不协和）、
+   洞顶滴水、远处钟声回响（卷积混响）、缓慢不协和弦乐涌浪、洞口风声
+   和偶尔的地底隆隆声。只在恐怖迷宫里响，进图淡入、出图淡出，
+   全部走 masterGain，音量跟设置的「声音大小」和声音开关走；
+   圣诞期间进迷宫会先把《铃儿响叮当》压掉，出来自动恢复。
+   心跳：每次被吓到（鬼影闪现 / 幽灵抓到人）强度拉满，咚咚声又大又快
+   （约 124 拍/分），随后按指数衰减，几秒内越来越小、越来越慢，
+   约 8 秒平和到消失；没平复又被吓一次会在余悸上叠得更猛。
+   幽灵逼近时另有一层微弱的心跳底（原来的距离提示），和惊吓心跳
+   共用一个节拍器，不会两颗心乱跳。 */
+var ADV_GROTTO = { active:false, bus:null, music:null, heartGain:null, verbIn:null,
+  drones:[], timer:null, target:0, chord:0, note:0, noiseBuf:null, nowTimer:0,
+  nextDrip:0, nextSwell:0, nextChime:0, nextRumble:0,
+  scare:0, proximity:0, intensity:0, heartIn:0, lastBeat:null, beats:0 };
+function advHorrorMazeHere() {
+  var cp = CAMPUSES[S.campus];
+  return !!(cp && cp.adv && cp.advDef.maze && cp.advDef.key === "horror");
+}
+function grottoNoiseBuf() {
+  var G = ADV_GROTTO;
+  if (!G.noiseBuf) {
+    var n = AC.sampleRate * 2, buf = AC.createBuffer(1, n, AC.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    G.noiseBuf = buf;
+  }
+  return G.noiseBuf;
+}
+function grottoEnsureBus() {
+  var G = ADV_GROTTO;
+  if (!audio() || !masterGain) return false;
+  if (G.bus) return true;
+  G.bus = AC.createGain();
+  if (AC.createDynamicsCompressor) {            /* 心跳最猛时也不爆音 */
+    var comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 4;
+    comp.attack.value = .004; comp.release.value = .28;
+    G.bus.connect(comp); comp.connect(masterGain);
+  } else G.bus.connect(masterGain);
+  G.music = AC.createGain(); G.music.gain.value = 0; G.music.connect(G.bus);
+  G.heartGain = AC.createGain(); G.heartGain.connect(G.bus);
+  try {                                          /* 洞穴混响：3 秒多衰减噪声脉冲 */
+    var len = Math.floor(AC.sampleRate * 3.2);
+    var buf = AC.createBuffer(2, len, AC.sampleRate);
+    for (var c = 0; c < 2; c++) {
+      var d = buf.getChannelData(c), last = 0;
+      for (var i = 0; i < len; i++) {
+        last = last * .72 + (Math.random() * 2 - 1) * .28;   /* 闷一点，像石壁 */
+        d[i] = last * Math.pow(1 - i / len, 2.4);
+      }
+    }
+    var verb = AC.createConvolver(); verb.buffer = buf;
+    var wet = AC.createGain(); wet.gain.value = .6;
+    G.verbIn = AC.createGain();
+    G.verbIn.connect(verb); verb.connect(wet); wet.connect(G.music);
+  } catch (e) { G.verbIn = null; }
+  return true;
+}
+function grottoOut(node, wet, pan) {             /* 干声进音乐总线，再按比例送洞穴混响 */
+  var G = ADV_GROTTO, head = node;
+  if (pan && AC.createStereoPanner) {
+    head = AC.createStereoPanner(); head.pan.value = clamp(pan, -.85, .85);
+    node.connect(head);
+  }
+  head.connect(G.music);
+  if (wet && G.verbIn) {
+    var wg = AC.createGain(); wg.gain.value = wet;
+    head.connect(wg); wg.connect(G.verbIn);
+  }
+}
+function grottoLfo(freq, amount, param) {
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = "sine"; o.frequency.value = freq; g.gain.value = amount;
+  o.connect(g); g.connect(param); o.start();
+  ADV_GROTTO.drones.push(o);
+}
+function grottoStartDrones() {
+  var G = ADV_GROTTO;
+  var lp = AC.createBiquadFilter(); lp.type = "lowpass";
+  lp.frequency.value = 210; lp.Q.value = .7;
+  var dg = AC.createGain(); dg.gain.value = .88;
+  lp.connect(dg); grottoOut(dg, .16, 0);
+  [[36.71, "sine", .09, 0], [55, "sine", .064, 4], [73.42, "triangle", .036, -5],
+   [110, "sine", .021, 3], [146.83, "triangle", .010, -7],
+   [155.56, "sine", .007, 6]].forEach(function (v) {   /* D 底音 + 一丝降 E 顶着 */
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = v[1]; o.frequency.value = v[0]; o.detune.value = v[3];
+    g.gain.value = v[2];
+    o.connect(g); g.connect(lp); o.start();
+    G.drones.push(o);
+  });
+  grottoLfo(.07, 55, lp.frequency);              /* 底音慢慢呼吸 */
+  grottoLfo(.11, .12, dg.gain);
+  var wind = AC.createBufferSource();            /* 洞口风声 */
+  wind.buffer = grottoNoiseBuf(); wind.loop = true;
+  var bp = AC.createBiquadFilter(); bp.type = "bandpass";
+  bp.frequency.value = 330; bp.Q.value = .55;
+  var wg = AC.createGain(); wg.gain.value = .015;
+  wind.connect(bp); bp.connect(wg); grottoOut(wg, .35, 0);
+  wind.start(); G.drones.push(wind);
+  grottoLfo(.05, 140, bp.frequency);
+  grottoLfo(.09, .006, wg.gain);
+}
+function grottoDrip(t, scale) {                  /* 洞顶滴水，带长长回声 */
+  var pan = (Math.random() * 2 - 1) * .75;
+  var base = 620 + Math.random() * 520, vol = .115 * (scale || 1);
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(base * 1.7, t);
+  o.frequency.exponentialRampToValueAtTime(base, t + .07);
+  o.frequency.exponentialRampToValueAtTime(base * .82, t + .2);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + .008);
+  g.gain.exponentialRampToValueAtTime(.0001, t + .34);
+  o.connect(g); grottoOut(g, .9, pan);
+  o.start(t); o.stop(t + .42);
+  var src = AC.createBufferSource(); src.buffer = grottoNoiseBuf();
+  var bp = AC.createBiquadFilter(); bp.type = "bandpass";
+  bp.frequency.value = base * 2.4; bp.Q.value = 7;
+  var ng = AC.createGain();
+  ng.gain.setValueAtTime(vol * .35, t);
+  ng.gain.exponentialRampToValueAtTime(.0001, t + .06);
+  src.connect(bp); bp.connect(ng); grottoOut(ng, .5, pan);
+  src.start(t, Math.random() * 1.5); src.stop(t + .1);
+}
+function grottoSwell(t) {                        /* 缓慢不协和弦乐涌浪 */
+  var G = ADV_GROTTO;
+  var chords = [[38, 45, 53, 57], [38, 45, 51, 56], [36, 43, 51, 55],
+                [39, 46, 53, 58], [37, 44, 51, 56]];
+  var chord = chords[G.chord++ % chords.length], dur = 9.5;
+  var lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = .6;
+  lp.frequency.setValueAtTime(420, t);
+  lp.frequency.linearRampToValueAtTime(880, t + 3.6);
+  lp.frequency.linearRampToValueAtTime(380, t + dur);
+  grottoOut(lp, .55, 0);
+  chord.forEach(function (midi, i) {
+    var vol = [.034, .027, .020, .015][i], g = AC.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 3.2);
+    g.gain.setValueAtTime(vol, t + dur - 3.6);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    g.connect(lp);
+    [-6, 6].forEach(function (cents) {          /* 双琴微失谐 */
+      var o = AC.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
+      o.detune.value = cents;
+      o.connect(g); o.start(t); o.stop(t + dur + .1);
+    });
+  });
+}
+function grottoChime(t) {                        /* 远处不知谁敲的钟 */
+  var G = ADV_GROTTO;
+  var notes = [74, 70, 75, 69, 72, 67, 74, 63];
+  var midi = notes[G.note++ % notes.length];
+  var f = 440 * Math.pow(2, (midi - 69) / 12);
+  var pan = (Math.random() * 2 - 1) * .6;
+  [[f, .04, 3.8], [f * 2.76, .010, 1.6], [f * 5.4, .004, .7]].forEach(function (v) {
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = "sine"; o.frequency.value = v[0];
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v[1], t + .012);
+    g.gain.exponentialRampToValueAtTime(.0001, t + v[2]);
+    o.connect(g); grottoOut(g, .95, pan);
+    o.start(t); o.stop(t + v[2] + .1);
+  });
+}
+function grottoRumble(t) {                       /* 地底隆隆，石壁在响 */
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(36, t);
+  o.frequency.exponentialRampToValueAtTime(27, t + 2.6);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(.085, t + .9);
+  g.gain.linearRampToValueAtTime(0, t + 3.4);
+  o.connect(g); grottoOut(g, .2, 0);
+  o.start(t); o.stop(t + 3.6);
+  var src = AC.createBufferSource(); src.buffer = grottoNoiseBuf(); src.loop = true;
+  var lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 95;
+  var ng = AC.createGain();
+  ng.gain.setValueAtTime(0, t);
+  ng.gain.linearRampToValueAtTime(.055, t + 1.1);
+  ng.gain.linearRampToValueAtTime(0, t + 3.4);
+  src.connect(lp); lp.connect(ng); grottoOut(ng, .25, 0);
+  src.start(t); src.stop(t + 3.6);
+}
+function grottoTick() {
+  var G = ADV_GROTTO;
+  if (!G.active) return;
+  if (!advHorrorMazeHere()) { advGrottoStop(); return; }   /* 兜底：不在迷宫绝不响 */
+  if (!AC) return;
+  var now = AC.currentTime;
+  var target = soundOn && !document.hidden ? 1 : 0;
+  if (G.target !== target) {
+    G.target = target;
+    G.music.gain.cancelScheduledValues(now);
+    G.music.gain.setTargetAtTime(target, now, .35);
+  }
+  if (!target) return;
+  ["nextDrip", "nextSwell", "nextChime", "nextRumble"].forEach(function (k) {
+    if (G[k] < now - .25) G[k] = now + .15 + Math.random() * .6;   /* 切回来别补一串 */
+  });
+  var horizon = now + .4;
+  while (G.nextDrip < horizon) {
+    grottoDrip(Math.max(G.nextDrip, now + .02));
+    if (Math.random() < .28) grottoDrip(Math.max(G.nextDrip, now + .02) + .34, .55);
+    G.nextDrip += 1.7 + Math.random() * 3.6;
+  }
+  while (G.nextSwell < horizon) {
+    grottoSwell(Math.max(G.nextSwell, now + .02));
+    G.nextSwell += 8 + Math.random() * 3;
+  }
+  while (G.nextChime < horizon) {
+    grottoChime(Math.max(G.nextChime, now + .02));
+    G.nextChime += 7 + Math.random() * 7;
+  }
+  while (G.nextRumble < horizon) {
+    grottoRumble(Math.max(G.nextRumble, now + .02));
+    G.nextRumble += 15 + Math.random() * 12;
+  }
+}
+function grottoShowNow() {
+  if (!soundOn || SETTINGS.volume <= 0) return;
+  var el = $("grottoNow"); if (!el) return;
+  el.classList.add("on");
+  clearTimeout(ADV_GROTTO.nowTimer);
+  ADV_GROTTO.nowTimer = setTimeout(function () { el.classList.remove("on"); }, 4600);
+}
+function advGrottoStart(show) {
+  var G = ADV_GROTTO;
+  if (!advHorrorMazeHere()) return false;
+  if (G.active) {                                /* 结算后重开同一关：心跳清零，曲名再亮一次 */
+    G.scare = 0; G.heartIn = 0;
+    if (show !== false) grottoShowNow();
+    return true;
+  }
+  if (!grottoEnsureBus()) return false;
+  audio();
+  G.active = true; G.scare = 0; G.proximity = 0; G.intensity = 0; G.heartIn = 0;
+  var now = AC.currentTime;
+  G.heartGain.gain.cancelScheduledValues(now);
+  G.heartGain.gain.setTargetAtTime(1, now, .05);
+  G.target = soundOn && !document.hidden ? 1 : 0;
+  G.music.gain.cancelScheduledValues(now);
+  G.music.gain.setTargetAtTime(G.target, now, 1.1);        /* 慢慢沉进洞里 */
+  grottoStartDrones();
+  G.nextDrip = now + 1.1 + Math.random();
+  G.nextSwell = now + .4;
+  G.nextChime = now + 4.5 + Math.random() * 3;
+  G.nextRumble = now + 11 + Math.random() * 7;
+  if (!G.timer) G.timer = setInterval(grottoTick, 120);
+  grottoTick();
+  if (show !== false) grottoShowNow();
+  return true;
+}
+function advGrottoStop() {
+  var G = ADV_GROTTO;
+  clearTimeout(G.nowTimer);
+  var el = $("grottoNow"); if (el) el.classList.remove("on");
+  G.scare = 0; G.proximity = 0; G.intensity = 0; G.heartIn = 0;
+  if (!G.active) return;
+  G.active = false; G.target = 0;
+  if (G.timer) { clearInterval(G.timer); G.timer = null; }
+  if (AC && G.music) {
+    var now = AC.currentTime;
+    G.music.gain.cancelScheduledValues(now);
+    G.music.gain.setValueAtTime(G.music.gain.value, now);
+    G.music.gain.linearRampToValueAtTime(0, now + .65);
+    G.heartGain.gain.cancelScheduledValues(now);
+    G.heartGain.gain.setTargetAtTime(0, now, .04);
+  }
+  var nodes = G.drones; G.drones = [];
+  nodes.forEach(function (n) {
+    try { n.stop(AC ? AC.currentTime + .85 : 0); } catch (e) {}
+  });
+}
+function advHorrorHeartbeat(amount) {            /* 被吓到了：强度拉满，余悸上再叠 */
+  var G = ADV_GROTTO;
+  if (!advHorrorMazeHere()) return 0;
+  if (!G.active) advGrottoStart(false);
+  G.scare = Math.min(1.3, G.scare * .45 + (amount == null ? 1 : amount));
+  G.heartIn = Math.min(G.heartIn || .12, .12);   /* 尖叫声一落，心跳就砸下来 */
+  return G.scare;
+}
+function grottoThump(t, vol, f0, f1, dur) {
+  var G = ADV_GROTTO;
+  var o = AC.createOscillator(), g = AC.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(f0, t);
+  o.frequency.exponentialRampToValueAtTime(f1, t + dur * .75);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + .012);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(G.heartGain);
+  o.start(t); o.stop(t + dur + .05);
+  var h = AC.createOscillator(), hg = AC.createGain();   /* 一点泛音，手机喇叭也听得见 */
+  h.type = "triangle";
+  h.frequency.setValueAtTime(f0 * 2, t);
+  h.frequency.exponentialRampToValueAtTime(f1 * 2, t + dur * .6);
+  hg.gain.setValueAtTime(0, t);
+  hg.gain.linearRampToValueAtTime(vol * .2, t + .01);
+  hg.gain.exponentialRampToValueAtTime(.0001, t + dur * .7);
+  h.connect(hg); hg.connect(G.heartGain);
+  h.start(t); h.stop(t + dur);
+  var src = AC.createBufferSource(); src.buffer = grottoNoiseBuf();
+  var lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 230;
+  var ng = AC.createGain();
+  ng.gain.setValueAtTime(vol * .16, t);
+  ng.gain.exponentialRampToValueAtTime(.0001, t + .07);
+  src.connect(lp); lp.connect(ng); ng.connect(G.heartGain);
+  src.start(t, Math.random() * 1.5); src.stop(t + .1);
+}
+function grottoBeat(I) {
+  var G = ADV_GROTTO;
+  if (!soundOn || !AC || !G.heartGain) return null;
+  var bpm = 58 + 66 * Math.min(I, 1.2);
+  var vol = Math.min(.84, .72 * Math.pow(I, 1.18));
+  var t = AC.currentTime + .01;
+  grottoThump(t, vol, 118, 52, .24);             /* 咚 */
+  grottoThump(t + clamp(60 / bpm * .34, .16, .27), vol * .72, 102, 47, .28);   /* 咚 */
+  G.lastBeat = { intensity:I, bpm:bpm, volume:vol, at:t };
+  G.beats++;
+  return G.lastBeat;
+}
+function advHorrorHeartUpdate(dt, ghostD, done) {
+  var G = ADV_GROTTO;
+  if (!G.active) return 0;
+  G.scare *= Math.exp(-dt / (done ? .8 : 2.6));  /* 由大到平和，约 8 秒消失 */
+  if (G.scare < .032) G.scare = 0;
+  G.proximity = done || ghostD == null ? 0 : clamp((20 - ghostD) / 17, 0, 1) * .42;
+  var I = G.intensity = Math.max(G.scare, G.proximity);
+  if (I < .045) { G.heartIn = 0; return I; }
+  G.heartIn -= dt;
+  if (G.heartIn <= 0) {
+    var interval = 60 / (58 + 66 * Math.min(I, 1.2));
+    grottoBeat(I);
+    G.heartIn += interval;
+    if (G.heartIn <= 0) G.heartIn = interval;
+  }
+  return I;
+}
 function buildAdvMazeMap(cp) {
   if (ADV.st.mazes[cp.id]) return;
   var def = cp.advDef, maze = advGenerateMaze(def.seed);
@@ -13614,7 +14144,9 @@ function enterAdvMaze() {
     st.ghost.x = st.finishX; st.ghost.z = st.finishZ; st.ghost.path = []; st.ghost.cd = 4;
     st.ghost.g.visible = true; st.apparition.visible = false;
     ADV.taskText = "手电照路 · 先找死胡同里的金钥匙";
+    advGrottoStart(true);                        /* The Grotto 淡入 + 曲名牌 */
   } else {
+    advGrottoStop();
     advArmFinish(def.key, function () { return advMazeResult(st); });
     ADV.taskText = def.key === "combat" ? "穿过迷宫到东北角终点门 · 小怪会追你"
       : "穿过迷宫到东北角终点门 · 物资能回血";
@@ -13689,6 +14221,7 @@ function advHorrorScare(st) {
   advNoise(.7, .1, 1800);
   tone(1244, 0, .55, "sawtooth", .055); tone(1175, .03, .65, "sawtooth", .05);
   tone(58, 0, 1.1, "sine", .16);
+  advHorrorHeartbeat(1);                         /* 被吓到了：心跳由大到平和 */
   var el = $("advHurt"); el.style.opacity = .38;
   setTimeout(function () { el.style.opacity = 0; }, 180);
 }
@@ -13764,22 +14297,17 @@ function updateAdvMaze(dt, t) {
   if (!st.done) advMazeMove(st, gh, dt, st.hasKey ? 6.7 : 5.7);
   gh.g.position.set(gh.x, .55 + Math.sin(t * 2.3) * .38, gh.z);
   var ghostD = Math.hypot(p.x - gh.x, p.z - gh.z);
-  if (ghostD < 20 && !st.done) {
-    st.heartT -= dt;
-    if (st.heartT <= 0) {
-      st.heartT = ghostD < 10 ? .55 : .9;
-      tone(54, 0, .16, "sine", .15); tone(48, .16, .2, "sine", .11);
-    }
-  }
   if (ghostD < 2.7 && gh.cd <= 0 && advMazeLos(cp, gh.x, gh.z, p.x, p.z)) {
     gh.cd = 6; st.flicker = 1.2;
     advNoise(.8, .11, 1500); tone(1318, 0, .6, "sawtooth", .06);
     advHurt(13, "幽灵");
+    advHorrorHeartbeat(1.12);                    /* 被它抓到，心跳砸得最猛 */
     var far = advMazeCenter(0, 0);
     if (Math.hypot(p.x - far.x, p.z - far.z) < 45) far = advMazeCenter(ADV_MAZE.cols - 1, ADV_MAZE.rows - 1);
     gh.x = far.x; gh.z = far.z; gh.path = [];
     toast("它抓到你了！", "幽灵散开了，但还会再找过来", 1800);
   }
+  advHorrorHeartUpdate(dt, Math.hypot(p.x - gh.x, p.z - gh.z), st.done);
   if (!st.done) {
     st.scareT -= dt; st.stepT -= dt; st.voiceT -= dt;
     if (st.scareT <= 0) { st.scareT = 15 + Math.random() * 12; advHorrorScare(st); }
@@ -15162,6 +15690,7 @@ function advPlacePlayer(id) {
   document.body.classList.toggle("advCombat", canFight);
   document.body.classList.toggle("advHorrorMaze", !!(adv && cp.advDef.maze && cp.advDef.key === "horror"));
   document.body.classList.toggle("advCrate", id === "advPuzzleCrates");
+  if (!advHorrorMazeHere()) advGrottoStop();     /* The Grotto 只留在恐怖迷宫里 */
   if (ADV.flashlight) ADV.flashlight.visible = false;
   if (ADV.sword) ADV.sword.visible = canFight;
   if (adv) {
@@ -15177,6 +15706,7 @@ function advPlacePlayer(id) {
   updateSky(); updateHUD(); updatePrompt();
 }
 function advLeave() {
+  advGrottoStop();
   document.body.classList.remove("advOn", "advCombat", "advHorrorMaze", "advCrate");
   if (ADV.sword) ADV.sword.visible = false;
   if (ADV.flashlight) ADV.flashlight.visible = false;
@@ -15688,7 +16218,11 @@ window.NGZY = { S:S, ROOMS:ROOMS, CAMPUSES:CAMPUSES, goCampus:goCampus, startTra
                 advShowSettlement:advShowSettlement, advStageCfg:advStageCfg,
                 advMazePath:advMazePath, advMazeBfs:advMazeBfs, advCanAttack:advCanAttack,
                 advResetCrates:advResetCrates, advPuzzleInteract:advPuzzleInteract,
-                advGroundHeight:advGroundHeight, advDynamicInteracts:advDynamicInteracts };
+                advGroundHeight:advGroundHeight, advDynamicInteracts:advDynamicInteracts,
+                ADV_GROTTO:ADV_GROTTO, advGrottoStart:advGrottoStart, advGrottoStop:advGrottoStop,
+                advHorrorHeartbeat:advHorrorHeartbeat, advHorrorHeartUpdate:advHorrorHeartUpdate,
+                advHorrorScare:advHorrorScare, advHorrorMazeHere:advHorrorMazeHere,
+                ADV_HEAVY_HORROR:ADV_HEAVY_HORROR, advHeavyHorrorLocked:advHeavyHorrorLocked };
 }, 0); });
 </script>
 <script>(function(){function upd(){fetch('https://api.open-meteo.com/v1/forecast?latitude=38.49&longitude=106.13&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m').then(r=>r.json()).then(d=>{var c=d.current;var codes={0:'晴',1:'晴间多云',2:'多云',3:'阴',45:'雾',48:'雾',51:'小雨',53:'小雨',55:'小雨',61:'小雨',63:'中雨',65:'大雨',71:'小雪',73:'中雪',75:'大雪',77:'雪',80:'阵雨',81:'阵雨',82:'暴雨',85:'阵雪',86:'阵雪',95:'雷阵雨'};var l=document.getElementById('wxLabel'),t=document.getElementById('wxTemp'),u=document.getElementById('wxSub'),src=document.getElementById('wxSrc');if(l)l.textContent=codes[c.weather_code]||'多云';if(t)t.textContent=Math.round(c.temperature_2m)+'℃';if(u)u.textContent='体感'+Math.round(c.apparent_temperature)+'℃ · 湿度'+c.relative_humidity_2m+'% · 风速'+Math.round(c.wind_speed_10m)+'km/h';if(src)src.textContent='银川西夏区实时天气';}).catch(function(){});}upd();setInterval(upd,1800000);})();</script></body>
