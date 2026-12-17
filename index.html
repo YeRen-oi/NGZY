@@ -590,6 +590,119 @@
     #attackBtn { bottom:116px; width:74px; height:74px; }
   }
   body.land #advHud { top:calc(var(--lt) + 112px); left:var(--ll); width:172px; padding:7px 10px 8px; }
+
+  /* 关卡选择 / 终点结算 */
+  #advLevel { position:fixed; inset:0; z-index:38; display:none; align-items:center; justify-content:center;
+    padding:18px 18px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:radial-gradient(circle at 50% 38%, rgba(58,42,110,.42), rgba(5,10,24,.76) 68%);
+    backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
+  #advLevel.on { display:flex; }
+  #advLevelCard { --adv-accent:#5cc8ff; position:relative; width:min(880px,100%); max-height:100%; overflow-y:auto;
+    touch-action:pan-y; border-radius:24px; padding:24px; color:#eef5fa;
+    background:linear-gradient(165deg,rgba(31,28,72,.97),rgba(11,22,44,.98) 62%);
+    border:1px solid rgba(255,255,255,.18); box-shadow:0 28px 80px rgba(2,5,20,.62), inset 0 1px 0 rgba(255,255,255,.14); }
+  #advLevelCard::before { content:""; position:absolute; left:24px; right:24px; top:0; height:4px; border-radius:0 0 6px 6px;
+    background:var(--adv-accent); box-shadow:0 3px 18px var(--adv-accent); }
+  #advLevelClose { position:absolute; right:16px; top:16px; width:38px; height:38px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:#dbe8f1;
+    font-size:20px; line-height:1; display:grid; place-items:center; }
+  #advLevelKicker { color:var(--adv-accent); font-size:12px; font-weight:900; letter-spacing:2px; }
+  #advLevelTitle { margin:5px 48px 0 0; font-size:30px; line-height:1.15; font-weight:900; letter-spacing:1px; }
+  #advLevelSub { margin-top:7px; color:#aebfdc; font-size:13.5px; font-weight:700; line-height:1.55; }
+  .advStageGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:13px; margin-top:20px; }
+  .advStageCard { position:relative; min-height:202px; text-align:left; color:#eef5fa; border-radius:19px;
+    border:1.5px solid rgba(255,255,255,.15); background:linear-gradient(175deg,rgba(255,255,255,.11),rgba(255,255,255,.045));
+    padding:17px 16px 15px; display:flex; flex-direction:column; overflow:hidden; }
+  .advStageCard::after { content:attr(data-no); position:absolute; right:8px; bottom:-18px; font-size:96px; line-height:1;
+    font-weight:900; color:rgba(255,255,255,.055); pointer-events:none; }
+  .advStageCard:hover { border-color:var(--adv-accent); }
+  .advStageCard:active { transform:scale(.98); }
+  .advStageCard.cleared { border-color:rgba(246,196,83,.72); background:linear-gradient(175deg,rgba(246,196,83,.17),rgba(255,255,255,.05)); }
+  .advStageTop { display:flex; align-items:center; gap:8px; }
+  .advStageNo { font-size:13px; font-weight:900; color:#fff; background:var(--adv-accent); color:#101a2c;
+    border-radius:999px; padding:4px 10px; }
+  .advStageState { margin-left:auto; font-size:11px; font-weight:900; color:#9fb6c6; }
+  .advStageCard.cleared .advStageState { color:#f6c453; }
+  .advStageName { margin-top:16px; font-size:21px; font-weight:900; line-height:1.25; }
+  .advStageDesc { margin-top:7px; font-size:13px; font-weight:700; line-height:1.55; color:#c7d4e6; }
+  .advStageDetail { margin-top:5px; font-size:11.5px; font-weight:700; line-height:1.5; color:#8fa5c2; }
+  .advStageReward { margin-top:auto; padding-top:14px; color:#f6c453; font-size:13px; font-weight:900; }
+  #advLevelFoot { display:flex; gap:10px; margin-top:18px; }
+  .advLevelBtn { flex:1; min-height:52px; border-radius:14px; padding:12px 14px; font-size:15px; font-weight:900;
+    border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.08); color:#eaf2f7; }
+  .advLevelBtn:active { transform:scale(.98); }
+  .advLevelBtn.primary { flex:1.35; border:0; color:#2a1c05;
+    background:linear-gradient(160deg,#f8cd66,#e79a2b); box-shadow:0 9px 24px rgba(231,154,43,.32); }
+  .advResultPrize { margin-top:20px; text-align:center; border-radius:20px; padding:20px 16px 18px;
+    background:radial-gradient(circle at 50% 0,rgba(246,196,83,.24),rgba(255,255,255,.055) 68%);
+    border:1px solid rgba(246,196,83,.38); }
+  .advResultPrize small { display:block; color:#c7d4e6; font-size:12px; font-weight:900; letter-spacing:2px; }
+  .advResultPrize b { display:block; margin-top:3px; color:#f6c453; font-size:46px; line-height:1.1; font-weight:900;
+    font-variant-numeric:tabular-nums; }
+  .advResultPrize span { display:block; margin-top:5px; color:#aebfdc; font-size:13px; font-weight:700; line-height:1.55; }
+  .advProgressDots { display:flex; justify-content:center; gap:9px; margin-top:16px; }
+  .advProgressDots i { width:38px; height:38px; border-radius:50%; display:grid; place-items:center; font-style:normal;
+    font-size:13px; font-weight:900; color:#8fa5c2; border:1.5px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); }
+  .advProgressDots i.done { color:#2a1c05; border-color:#f6c453; background:linear-gradient(160deg,#f8cd66,#e79a2b); }
+  .advProgressDots i.now { box-shadow:0 0 0 3px rgba(255,255,255,.18); }
+  @media (max-width:700px) {
+    #advLevel { align-items:flex-end; padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    #advLevelCard { border-radius:22px; padding:19px 16px 16px; }
+    #advLevelTitle { font-size:24px; }
+    .advStageGrid { grid-template-columns:1fr; gap:9px; margin-top:15px; }
+    .advStageCard { min-height:0; padding:13px 14px; }
+    .advStageCard::after { font-size:72px; bottom:-14px; }
+    .advStageName { margin-top:9px; font-size:18px; }
+    .advStageDesc { margin-top:3px; font-size:12.5px; }
+    .advStageReward { padding-top:8px; }
+    #advLevelFoot { flex-wrap:wrap; margin-top:13px; }
+    .advLevelBtn { min-width:calc(50% - 5px); min-height:50px; }
+    .advLevelBtn.primary { flex-basis:100%; }
+    .advResultPrize b { font-size:40px; }
+  }
+  body.land #advLevel { align-items:center; padding:8px calc(var(--lr) + 4px) 8px calc(var(--ll) + 4px); }
+  body.land #advLevelCard { width:min(900px,100%); padding:16px 19px 17px; border-radius:20px; }
+  body.land #advLevelTitle { font-size:23px; margin-top:2px; }
+  body.land #advLevelSub { margin-top:3px; font-size:12px; }
+  body.land .advStageGrid { grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  body.land .advStageCard { min-height:158px; padding:12px 13px; }
+  body.land .advStageName { margin-top:10px; font-size:18px; }
+  body.land .advStageDesc { font-size:12px; }
+  body.land #advLevelFoot { flex-wrap:nowrap; margin-top:12px; }
+  body.land .advLevelBtn { min-width:0; min-height:46px; padding:9px 12px; }
+  body.land .advLevelBtn.primary { flex-basis:auto; }
+  body.land .advResultPrize { margin-top:12px; padding:13px 14px 11px; }
+  body.land .advResultPrize b { font-size:36px; }
+  body.land .advProgressDots { margin-top:10px; }
+  .advStageGrid.count4 { grid-template-columns:repeat(4,1fr); }
+  .advStageGrid.count4 .advStageCard { min-height:216px; padding:15px 13px 13px; }
+  .advStageGrid.count4 .advStageName { font-size:19px; }
+  .advStageBest { margin-top:4px; font-size:11.5px; font-weight:900; color:#5ce8ff; font-variant-numeric:tabular-nums; }
+  .advResultTime { color:#fff !important; font-size:15px !important; font-weight:900 !important; }
+  .advResultTime b { display:inline; font-size:15px; color:#5ce8ff; }
+  #advFlash { position:fixed; inset:0; z-index:4; pointer-events:none; opacity:0; transition:opacity .35s;
+    background:radial-gradient(circle at 50% 52%, transparent 0 24%, rgba(2,2,12,.28) 52%, rgba(1,1,8,.82) 100%); }
+  body.advHorrorMaze #advFlash { opacity:1; }
+  @media (max-width:700px) { .advStageGrid.count4 { grid-template-columns:1fr; }
+    .advStageGrid.count4 .advStageCard { min-height:0; } }
+  body.land .advStageGrid.count4 { grid-template-columns:repeat(4,1fr); }
+  body.land .advStageGrid.count4 .advStageCard { min-height:164px; padding:11px 11px; }
+  body.land .advStageGrid.count4 .advStageName { font-size:17px; }
+  .advStageGrid.count5 { grid-template-columns:repeat(3,1fr); }
+  .advStageGrid.count5 .advStageCard { min-height:178px; }
+  @media (max-width:700px) { .advStageGrid.count5 { grid-template-columns:1fr; }
+    .advStageGrid.count5 .advStageCard { min-height:0; } }
+  body.land .advStageGrid.count5 { grid-template-columns:repeat(5,1fr); }
+  body.land .advStageGrid.count5 .advStageCard { min-height:168px; padding:10px; }
+  body.land .advStageGrid.count5 .advStageName { font-size:16px; }
+  body.land .advStageGrid.count5 .advStageDesc { font-size:11.5px; }
+  #advResetBtn { position:absolute; right:16px; bottom:calc(188px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:none; pointer-events:auto; border:1.5px solid rgba(246,196,83,.75); border-radius:999px;
+    padding:11px 17px; background:rgba(13,26,40,.88); color:#f6c453; font-size:13.5px; font-weight:900;
+    box-shadow:0 8px 22px rgba(6,16,28,.35); }
+  body.advCrate #advResetBtn { display:block; }
+  #advResetBtn:active { transform:scale(.96); }
+  body.land #advResetBtn { right:var(--lr); bottom:calc(var(--lb) + 158px); padding:9px 14px; }
 </style>
 </head>
 <body>
@@ -652,6 +765,7 @@
     </button>
   </div>
 
+  <button id="advResetBtn">重置箱子</button>
   <div id="toast" class="plate"></div>
   <div id="placeName"></div>
   <div id="crosshair"></div>
@@ -684,7 +798,7 @@
     <span><span class="t">点击画面锁定鼠标转视角</span>
     <span class="d" style="display:block">移动鼠标就能四处看，不用按住 · <b>Esc</b> 释放鼠标</span></span>
   </div>
-  <div id="deskHint"><b>WASD</b> 移动 · 点击画面锁定鼠标转视角 · <b>E</b> 交互 · <b>M</b> 大地图 · <b>V</b> 视角 · <b>Shift</b> 奔跑 · <b>空格</b> 跳 · <b>Esc</b> 释放</div>
+  <div id="deskHint"><b>WASD</b> 移动 · 点击画面锁定鼠标转视角 · <b>E</b> 交互 · <b>左键</b> 攻击 · <b>M</b> 大地图 · <b>V</b> 视角 · <b>Shift</b> 奔跑 · <b>空格</b> 跳 · <b>Esc</b> 释放</div>
 </div>
 
 <div id="start">
@@ -759,6 +873,7 @@
   </div>
 </div>
 <div id="travel"><canvas id="travelCanvas"></canvas><div id="travelBar"></div><button id="travelSkip">跳过沿途 ›</button></div>
+<div id="advFlash"></div>
 <div id="advHurt"></div>
 <div id="portalFx"><canvas id="portalCanvas"></canvas><div id="portalDest"></div><button id="portalSkip">跳过传送 ›</button></div>
 <div id="wardrobe" role="dialog" aria-label="切换角色和更换穿搭">
@@ -767,6 +882,16 @@
   <div id="wardTabs"></div>
   <div id="wardGrid"></div>
   <div id="wardFoot"><button id="wardCancel">取消</button><button id="wardSave">确认保存</button></div>
+</div>
+<div id="advLevel" role="dialog" aria-modal="true" aria-label="冒险关卡选择和结算">
+  <div id="advLevelCard">
+    <button id="advLevelClose" aria-label="关闭">×</button>
+    <div id="advLevelKicker">冒险模式</div>
+    <h2 id="advLevelTitle">选择关卡</h2>
+    <div id="advLevelSub"></div>
+    <div id="advLevelBody"></div>
+    <div id="advLevelFoot"></div>
+  </div>
 </div>
 <div id="fade"></div>
 </div>
@@ -4967,7 +5092,10 @@ document.addEventListener("keydown", function (e) {
     return;
   }
   if (S.modalOpen) {
-    if (k === "escape") closeSheet();
+    if (k === "escape") {
+      if (typeof ADV !== "undefined" && ADV.levelMenu && typeof advLevelBack === "function") advLevelBack();
+      else closeSheet();
+    }
     return;
   }
   keys[k] = true;
@@ -5090,22 +5218,36 @@ document.addEventListener("mousemove", function (e) {
 (function () {
   var el = renderer.domElement;
   el.addEventListener("pointerdown", function (e) {
-    if (pointerLocked) return;               /* 锁定中视角归 mousemove，别叠加 */
-    if (e.pointerType === "mouse" && e.button === 0 && S.started && !S.modalOpen && !S.mapOpen)
+    if (pointerLocked) {
+      /* 锁定中左键挥剑，视角仍归 mousemove，互不打架 */
+      if (e.pointerType === "mouse" && e.button === 0 && S.started && !S.modalOpen && !S.mapOpen &&
+          typeof advAttack === "function") advAttack();
+      return;
+    }
+    var mouseLeft = e.pointerType === "mouse" && e.button === 0;
+    if (mouseLeft && S.started && !S.modalOpen && !S.mapOpen)
       requestMouseLock();
     /* 同时记下拖动：锁定成功会在 pointerlockchange 里清掉，
-       锁不了就直接按住拖动转视角，一次按压也不浪费 */
-    lookDrag = { id:e.pointerId, x:e.clientX, y:e.clientY };
+       锁不了就直接按住拖动转视角；没拖动的轻点算一次攻击 */
+    lookDrag = { id:e.pointerId, x:e.clientX, y:e.clientY, moved:0,
+                 attackTap:mouseLeft && !canPointerLock() };
     try { el.setPointerCapture(e.pointerId); } catch (err) {}
   });
   el.addEventListener("pointermove", function (e) {
     if (pointerLocked || !lookDrag || e.pointerId !== lookDrag.id ||
         !S.started || S.modalOpen || S.mapOpen) return;
     var d = mapDelta(e.clientX - lookDrag.x, e.clientY - lookDrag.y);
+    lookDrag.moved += Math.hypot(d.x, d.y);
     lookDrag.x = e.clientX; lookDrag.y = e.clientY;
     lookDelta(d.x, d.y, .0052, .0042);
   });
-  function end(e) { if (lookDrag && e.pointerId === lookDrag.id) lookDrag = null; }
+  function end(e) {
+    if (!lookDrag || e.pointerId !== lookDrag.id) return;
+    var tap = lookDrag.attackTap && lookDrag.moved < 7;
+    lookDrag = null;
+    if (tap && S.started && !S.modalOpen && !S.mapOpen && typeof advAttack === "function")
+      advAttack();
+  }
   el.addEventListener("pointerup", end);
   el.addEventListener("pointercancel", end);
 })();
@@ -5178,6 +5320,7 @@ function collides(x, z, r) {
       s3 = cp.circles[i3];
       if (Math.hypot(x - s3.x, z - s3.z) < s3.r + r - .12) return true;
     }
+    if (typeof advDynamicCollides === "function" && advDynamicCollides(x, z, r)) return true;
     return false;
   }
   if (x < BOUND.xW || x > BOUND.x || z < BOUND.zN || z > BOUND.zS) return true;
@@ -5220,6 +5363,7 @@ function updatePlayer(dt, t) {
   if (!S.bike && S.stamina < 14) speed *= .68;
   if (!S.bike && S.hunger < 12) speed *= .82;
   if (typeof ADV !== "undefined" && ADV.boost > 0) speed *= 1.58;   /* 竞速加速带 */
+  if (typeof advSpeedFactor === "function") speed *= advSpeedFactor();
   var fx = Math.sin(S.yaw), fz = Math.cos(S.yaw);
   var rx = -Math.cos(S.yaw), rz = Math.sin(S.yaw);
   var wantX = (fx * iy + rx * ix) * speed;
@@ -5254,12 +5398,12 @@ function updatePlayer(dt, t) {
   if (S.bike) {
     S.bikeDist += sp * dt;
     var bfx = Math.sin(S.facing), bfz = Math.cos(S.facing);
-    S.bike.grp.position.set(S.x, 0, S.z);
+    S.bike.grp.position.set(S.x, S.y, S.z);
     S.bike.grp.rotation.y = S.facing;
     S.bike.x = S.x; S.bike.z = S.z; S.bike.ry = S.facing;
     S.bike.wheels.forEach(function (w) { w.rotation.x = S.bikeDist / .64; });
     if (S.bike.cranks) S.bike.cranks.rotation.x = S.bikeDist * 1.55;
-    player.grp.position.set(S.x - bfx * .28, .46, S.z - bfz * .28);
+    player.grp.position.set(S.x - bfx * .28, .46 + S.y, S.z - bfz * .28);
   } else player.grp.position.set(S.x, S.y, S.z);
   player.grp.rotation.y = S.facing;
   animateChar(player, S.phase, clamp(S.moveAmt, 0, 1.1), t);
@@ -6254,6 +6398,7 @@ function dynamicInteracts() {
       list.push({ id:"dyn:bike" + b.idx, dyn:"bike", bike:b, name:"共享自行车",
                   verb:"骑共享自行车", x:b.x, z:b.z, badge:"车" });
     });
+  if (typeof advDynamicInteracts === "function") list = list.concat(advDynamicInteracts());
   return list;
 }
 function doDynamic(it) {
@@ -6262,6 +6407,7 @@ function doDynamic(it) {
   if (it.dyn === "job") return advanceJob();
   if (it.dyn === "portal" && typeof usePortal === "function") return usePortal(it);
   if (it.dyn === "wardrobe" && typeof openWardrobe === "function") return openWardrobe(it.tab);
+  if (it.dyn === "advPuzzle" && typeof advPuzzleInteract === "function") return advPuzzleInteract(it);
 }
 
 /* ============================== 多校区 + 车站出行 ==============================
@@ -7957,7 +8103,10 @@ function updatePrompt() {
 function tryInteract() {
   if (!S.started || S.modalOpen) return;
   var it = S.nearIt || (S.nearId ? interactById(S.nearId) : null);
-  if (!it) { toast("附近没有可互动的地点", "走近发光的金色光圈试试", 1600); return; }
+  if (!it) {
+    if (typeof advCanAttack === "function" && advCanAttack()) return advAttack();
+    toast("附近没有可互动的地点", "走近发光的金色光圈试试", 1600); return;
+  }
   if (it.dyn) return doDynamic(it);
   sfx("open");
   openInteraction(it);
@@ -11221,8 +11370,9 @@ setInterval(function () {
 
 /* ============================== 冒险模式（大厅 + 六个入口） ==============================
    三校区校门旁各有一座发光传送门，进冒险大厅；大厅里六个类型入口
-   （恐怖 / 生存 / 跑酷 / 打怪 / 竞速 / 解谜），每个入口一张可玩的小地图雏形，
-   地图里有返回大厅的传送门，大厅有返回原校区校门的传送门。所有传送都带
+   （恐怖 / 生存 / 跑酷 / 打怪 / 竞速 / 解谜），每种 3 关：进门先选关卡或从头开始，
+   完成目标后金色终点传送门点亮，走进去结算，可下一关、选关或回大厅。
+   地图里也有返回大厅的传送门，大厅有返回原校区校门的传送门。所有传送都带
    约 2 秒的光圈粒子星空隧道动画，可跳过。奖励直接进校园余额 S.money，
    等级/经验/血条本次打开期间共用。
 
@@ -11236,30 +11386,149 @@ setInterval(function () {
 var ADV = { built:false, returnCampus:"main", hp:100, maxHp:100, level:1, xp:0,
             earned:0, portals:[], st:{}, attackCd:0, swing:0, hurtCd:0, boost:0,
             taskText:"", taskDist:"冒险", hudSub:"", teleport:null, hudClock:0,
-            sword:null, coins:[], burst:null };
+            sword:null, coins:[], burst:null, stage:{}, progress:{}, finishPortals:{},
+            levelMenu:null, lastResult:null };
 var ADV_MODES = [
-  { id:"advHorror", key:"horror", name:"恐怖", title:"恐怖 · 午夜走廊", sub:"找钥匙 · 开门逃出去",
-    color:0x8a5cff, bg:"#35245e", cx:3600, bounds:{ x1:-46, x2:46, z1:-58, z2:52 },
-    spawn:{ x:0, z:42, yaw:Math.PI }, build:buildAdvHorror, enter:enterAdvHorror, update:updateAdvHorror },
-  { id:"advSurvival", key:"survival", name:"生存", title:"生存 · 流星岛", sub:"躲流星 · 捡物资",
-    color:0xff8a3d, bg:"#7a3c14", cx:4000, bounds:{ x1:-58, x2:58, z1:-58, z2:58 },
-    spawn:{ x:0, z:46, yaw:Math.PI }, build:buildAdvSurvival, enter:enterAdvSurvival, update:updateAdvSurvival },
-  { id:"advParkour", key:"parkour", name:"跑酷", title:"跑酷 · 云端跳台", sub:"跳到终点 · 计时",
-    color:0x3dc8ff, bg:"#14506e", cx:4400, bounds:{ x1:-44, x2:44, z1:-122, z2:58 },
+  { id:"advHorror", key:"horror", name:"恐怖", title:"恐怖 · 午夜走廊", sub:"4关 · 含午夜大迷宫",
+    color:0x8a5cff, bg:"#35245e", cx:3600, bounds:{ x1:-60, x2:60, z1:-74, z2:66 },
+    spawn:{ x:0, z:54, yaw:Math.PI }, build:buildAdvHorror, enter:enterAdvHorror, update:updateAdvHorror },
+  { id:"advSurvival", key:"survival", name:"生存", title:"生存 · 流星岛", sub:"4关 · 含荒岛大迷宫",
+    color:0xff8a3d, bg:"#7a3c14", cx:4000, bounds:{ x1:-74, x2:74, z1:-74, z2:74 },
+    spawn:{ x:0, z:58, yaw:Math.PI }, build:buildAdvSurvival, enter:enterAdvSurvival, update:updateAdvSurvival },
+  { id:"advParkour", key:"parkour", name:"跑酷", title:"跑酷 · 云端跳台", sub:"3关 · 跳台越来越长",
+    color:0x3dc8ff, bg:"#14506e", cx:4400, bounds:{ x1:-48, x2:48, z1:-200, z2:58 },
     spawn:{ x:0, z:40, yaw:Math.PI }, build:buildAdvParkour, enter:enterAdvParkour, update:updateAdvParkour },
-  { id:"advCombat", key:"combat", name:"打怪", title:"打怪 · 史莱姆草原", sub:"挥剑打怪 · 挑战Boss",
-    color:0xff4d6a, bg:"#6e1f30", cx:4800, bounds:{ x1:-78, x2:78, z1:-92, z2:74 },
-    spawn:{ x:0, z:60, yaw:Math.PI }, build:buildAdvCombat, enter:enterAdvCombat, update:updateAdvCombat },
-  { id:"advRace", key:"race", name:"竞速", title:"竞速 · 彩虹赛道", sub:"绕圈两圈 · 计时",
-    color:0xffd23d, bg:"#6e5410", cx:5200, bounds:{ x1:-76, x2:76, z1:-66, z2:66 },
-    spawn:{ x:-7, z:38, yaw:Math.PI / 2 }, build:buildAdvRace, enter:enterAdvRace, update:updateAdvRace },
-  { id:"advPuzzle", key:"puzzle", name:"解谜", title:"解谜 · 四色机关", sub:"按顺序踩机关",
-    color:0x3ddc97, bg:"#14503a", cx:5600, bounds:{ x1:-48, x2:48, z1:-60, z2:52 },
-    spawn:{ x:0, z:40, yaw:Math.PI }, build:buildAdvPuzzle, enter:enterAdvPuzzle, update:updateAdvPuzzle }
+  { id:"advCombat", key:"combat", name:"打怪", title:"打怪 · 史莱姆草原", sub:"4关 · 含史莱姆大迷宫",
+    color:0xff4d6a, bg:"#6e1f30", cx:4800, bounds:{ x1:-96, x2:96, z1:-112, z2:88 },
+    spawn:{ x:0, z:74, yaw:Math.PI }, build:buildAdvCombat, enter:enterAdvCombat, update:updateAdvCombat },
+  { id:"advRace", key:"race", name:"竞速", title:"竞速 · 彩虹赛道", sub:"4关 · 含单车长赛道",
+    color:0xffd23d, bg:"#6e5410", cx:5200, bounds:{ x1:-98, x2:98, z1:-84, z2:84 },
+    spawn:{ x:-8, z:50, yaw:Math.PI / 2 }, build:buildAdvRace, enter:enterAdvRace, update:updateAdvRace },
+  { id:"advPuzzle", key:"puzzle", name:"解谜", title:"解谜 · 星星神殿", sub:"5关 · 拾取放置和推箱子",
+    color:0x3ddc97, bg:"#14503a", cx:5600, bounds:{ x1:-64, x2:64, z1:-78, z2:68 },
+    spawn:{ x:0, z:52, yaw:Math.PI }, build:buildAdvPuzzle, enter:enterAdvPuzzle, update:updateAdvPuzzle }
 ];
+
+/* 六种模式各 3 关起步。地图只建一份，enter() 按这里的配置开关钥匙/跳台/小怪/
+   路障/机关并调整数值，所以选关、下一关和重玩都不用重建场景。
+   所有关卡从一开始都解锁、可以直选；progress 记本次打开的通关和迷宫最佳时间。
+   恐怖 / 生存 / 打怪另各有一关独立地图的大迷宫（mapId）。 */
+var ADV_STAGES = {
+  horror: [
+    { name:"午夜走廊", desc:"找 1 把金钥匙，开铁门拿宝箱", detail:"3 只幽灵 · 慢速巡逻",
+      keys:1, ghosts:3, ghostSpeed:.34, hurt:9, reward:180, xp:46 },
+    { name:"双钥回廊", desc:"东西走廊各藏 1 把钥匙", detail:"4 只幽灵 · 巡逻加快",
+      keys:2, ghosts:4, ghostSpeed:.44, hurt:12, reward:300, xp:68 },
+    { name:"三钥禁区", desc:"集齐 3 把钥匙才能开铁门", detail:"5 只幽灵 · 碰一下更疼",
+      keys:3, ghosts:5, ghostSpeed:.54, hurt:15, reward:460, xp:96 },
+    { name:"午夜大迷宫", desc:"手电照路，找钥匙开终点门", detail:"15×13 高墙迷宫 · 计时挑战",
+      mapId:"advHorrorMaze", maze:true, reward:760, minReward:400, xp:140 } ],
+  survival: [
+    { name:"流星初落", desc:"在流星岛活过 45 秒", detail:"红圈较慢 · 物资很多",
+      duration:45, supplies:8, spawn:1.3, minSpawn:.72, warn:1.15, hurt:12,
+      reward:90, perSupply:22, xp:38 },
+    { name:"流星雨夜", desc:"活过 60 秒，物资算奖金", detail:"流星更密 · 预警变短",
+      duration:60, supplies:7, spawn:1.12, minSpawn:.48, warn:1.0, hurt:16,
+      reward:140, perSupply:28, xp:58 },
+    { name:"陨石风暴", desc:"撑满 80 秒冲进终点门", detail:"后半双星齐落 · 物资更少",
+      duration:80, supplies:6, spawn:1.05, minSpawn:.55, warn:.9, hurt:20,
+      reward:220, perSupply:34, xp:86, volley:2 },
+    { name:"荒岛大迷宫", desc:"捡物资、打小怪，冲出高墙迷宫", detail:"15×13 迷宫 · 小怪巡逻追击 · 计时",
+      mapId:"advSurvivalMaze", maze:true, reward:700, minReward:370, xp:132 } ],
+  parkour: [
+    { name:"云端起跳", desc:"11 座跳台到终点宝箱", detail:"台面最宽 · 2 个检查点",
+      finish:10, width:8.4, reward:240, minReward:100, xp:44 },
+    { name:"彩虹长桥", desc:"17 座跳台，一路爬高", detail:"台面变窄 · 计时算奖",
+      finish:16, width:7.1, reward:360, minReward:150, xp:68 },
+    { name:"星云绝壁", desc:"23 座跳台冲上最高岛", detail:"最长最窄 · 掉落扣奖",
+      finish:22, width:6.0, reward:540, minReward:220, xp:100 } ],
+  combat: [
+    { name:"史莱姆草原", desc:"打倒 4 只小怪，破盾挑战大王", detail:"10 只小怪 · Boss 280 血",
+      quota:4, slimes:8, mushrooms:2, spiky:0, hpMul:1, dmgMul:1, speedMul:1,
+      bossHp:280, bossDmg:16, bossCoins:220, reward:170, xp:52 },
+    { name:"蘑菇军团", desc:"打倒 7 只小怪再战史莱姆大王", detail:"20 只小怪 · Boss 430 血",
+      quota:7, slimes:12, mushrooms:6, spiky:2, hpMul:1.22, dmgMul:1.18, speedMul:1.1,
+      bossHp:430, bossDmg:20, bossCoins:340, reward:280, xp:78 },
+    { name:"刺蛋王座", desc:"打倒 10 只小怪，决战强化大王", detail:"28 只小怪 · Boss 580 血",
+      quota:10, slimes:14, mushrooms:8, spiky:6, hpMul:1.48, dmgMul:1.38, speedMul:1.22,
+      bossHp:580, bossDmg:24, bossCoins:500, reward:430, xp:112 },
+    { name:"史莱姆大迷宫", desc:"穿过高墙迷宫，杀到终点传送门", detail:"15×13 迷宫 · 10只小怪追击 · 计时",
+      mapId:"advCombatMaze", maze:true, reward:800, minReward:420, xp:150 } ],
+  race: [
+    { name:"彩虹一圈", desc:"跟着金色光柱跑完 1 圈", detail:"赛道干净 · 加速带全开",
+      laps:1, obstacles:0, reverse:false, reward:230, minReward:100, xp:44 },
+    { name:"路障双圈", desc:"绕开草垛和锥桶跑 2 圈", detail:"6 处路障 · 计时算奖",
+      laps:2, obstacles:6, reverse:false, reward:380, minReward:160, xp:70 },
+    { name:"逆行三圈", desc:"反方向跑 3 圈到终点门", detail:"12 处路障 · 逆时针赛道",
+      laps:3, obstacles:12, reverse:true, reward:620, minReward:240, xp:104 },
+    { name:"单车长赛道", desc:"骑共享单车穿过 8 个检查点", detail:"弯道上下坡 · 窄桥路障 · 计时",
+      mapId:"advRaceBike", timed:true, reward:840, minReward:430, xp:152 } ],
+  puzzle: [
+    { name:"三星机关", desc:"按顺序点亮 3 个机关", detail:"红 · 蓝 · 绿",
+      plates:3, reward:190, xp:46 },
+    { name:"五星庭院", desc:"顺序每局重排，点亮 5 个机关", detail:"加入金星和紫星",
+      plates:5, reward:320, xp:72 },
+    { name:"六星神殿", desc:"跑遍庭院点亮全部 6 个机关", detail:"踩错全部熄灭",
+      plates:6, reward:480, xp:104 },
+    { name:"五核祭坛", desc:"捡 5 件宝物，放进对应颜色的祭坛槽", detail:"一次只能拿一件 · 大庭院找宝",
+      mapId:"advPuzzleRelics", reward:640, xp:132 },
+    { name:"推箱子神殿", desc:"推 3 个箱子到光圈，站上箱子拿高处钥匙", detail:"箱子可推可站 · 推错一键重置",
+      mapId:"advPuzzleCrates", reward:780, xp:154 } ]
+};
+ADV_MODES.forEach(function (def) {
+  ADV.stage[def.key] = 1;
+  ADV.progress[def.key] = {
+    cleared:ADV_STAGES[def.key].map(function () { return false; }),
+    bestTimes:ADV_STAGES[def.key].map(function () { return null; }) };
+});
+function advStageCount(key) { return ADV_STAGES[key].length; }
+function advStageNo(key) { return clamp(ADV.stage[key] || 1, 1, advStageCount(key)); }
+function advBaseMode(key) {
+  return ADV_MODES.filter(function (d) { return d.key === key; })[0];
+}
+function advStageCfg(key) { return ADV_STAGES[key][advStageNo(key) - 1]; }
+function advModeTitle(def) {
+  return def.key === "hall" ? def.title
+    : def.name + " 第" + advStageNo(def.key) + "关 · " + advStageCfg(def.key).name;
+}
+function advClearedCount(key) {
+  return ADV.progress[key].cleared.filter(Boolean).length;
+}
 var ADV_HALL = { id:"advHall", key:"hall", name:"冒险大厅", title:"冒险大厅", sub:"六个入口随便挑",
   color:0x5cc8ff, bg:"#173a5e", cx:3200, bounds:{ x1:-66, x2:66, z1:-60, z2:64 },
   spawn:{ x:0, z:38, yaw:Math.PI }, build:buildAdvHall, enter:enterAdvHall, update:updateAdvHall };
+/* 大迷宫独立地图：不进大厅入口弧，只从对应模式的选关界面进。 */
+var ADV_MAZES = [
+  { id:"advHorrorMaze", key:"horror", name:"恐怖", title:"恐怖 · 午夜大迷宫",
+    sub:"手电照路 · 找钥匙开终点门", color:0x8a5cff, bg:"#35245e", cx:6000, maze:true,
+    seed:20261224, bounds:{ x1:-70, x2:70, z1:-65, z2:70 },
+    spawn:{ x:-59.5, z:60.5, yaw:Math.PI }, build:buildAdvMazeMap,
+    enter:enterAdvMaze, update:updateAdvMaze },
+  { id:"advSurvivalMaze", key:"survival", name:"生存", title:"生存 · 荒岛大迷宫",
+    sub:"捡物资 · 小怪巡逻追击", color:0xff8a3d, bg:"#7a3c14", cx:6400, maze:true,
+    seed:20261225, bounds:{ x1:-70, x2:70, z1:-65, z2:70 },
+    spawn:{ x:-59.5, z:60.5, yaw:Math.PI }, build:buildAdvMazeMap,
+    enter:enterAdvMaze, update:updateAdvMaze },
+  { id:"advCombatMaze", key:"combat", name:"打怪", title:"打怪 · 史莱姆大迷宫",
+    sub:"小怪巡逻追击 · 杀到终点门", color:0xff4d6a, bg:"#6e1f30", cx:6800, maze:true,
+    seed:20261226, bounds:{ x1:-70, x2:70, z1:-65, z2:70 },
+    spawn:{ x:-59.5, z:60.5, yaw:Math.PI }, build:buildAdvMazeMap,
+    enter:enterAdvMaze, update:updateAdvMaze }
+];
+var ADV_EXTRA = [
+  { id:"advPuzzleRelics", key:"puzzle", name:"解谜", title:"解谜 · 五核祭坛",
+    sub:"捡宝物放进对应祭坛槽", color:0x3ddc97, bg:"#14503a", cx:7200, extra:true,
+    bounds:{ x1:-84, x2:84, z1:-80, z2:80 }, spawn:{ x:0, z:68, yaw:Math.PI },
+    build:buildAdvPuzzleRelics, enter:enterAdvPuzzleRelics, update:updateAdvPuzzleRelics },
+  { id:"advPuzzleCrates", key:"puzzle", name:"解谜", title:"解谜 · 推箱子神殿",
+    sub:"推箱子到光圈 · 站箱子拿钥匙", color:0x3ddc97, bg:"#14503a", cx:7600, extra:true,
+    bounds:{ x1:-82, x2:82, z1:-78, z2:78 }, spawn:{ x:0, z:66, yaw:Math.PI },
+    build:buildAdvPuzzleCrates, enter:enterAdvPuzzleCrates, update:updateAdvPuzzleCrates },
+  { id:"advRaceBike", key:"race", name:"竞速", title:"竞速 · 单车长赛道",
+    sub:"骑共享单车 · 窄桥和路障", color:0xffd23d, bg:"#6e5410", cx:8000, extra:true,
+    bounds:{ x1:-130, x2:130, z1:-112, z2:114 }, spawn:{ x:-108, z:88, yaw:Math.PI / 2 },
+    build:buildAdvRaceBike, enter:enterAdvRaceBike, update:updateAdvRaceBike }
+];
 function advRegister(def) {
   var cp = { id:def.id, name:def.title, cx:def.cx, cz:0, ry:0, spawn:def.spawn, sub:def.sub,
              adv:true, advDef:def, bounds:def.bounds,
@@ -11274,6 +11543,8 @@ function advRegister(def) {
 }
 advRegister(ADV_HALL);
 ADV_MODES.forEach(advRegister);
+ADV_MAZES.forEach(advRegister);
+ADV_EXTRA.forEach(advRegister);
 function advIsAdv(id) { var cp = CAMPUSES[id || S.campus]; return !!(cp && cp.adv); }
 function advLocal() { var cp = CAMPUSES[S.campus]; return { x:S.x - cp.cx, z:S.z - cp.cz }; }
 function advDist(x, z) { var p = advLocal(); return Math.hypot(p.x - x, p.z - z); }
@@ -11561,7 +11832,7 @@ function advDropCoins(wx, wz, total, count) {
 function advRefreshHud() {
   if (!advIsAdv()) return;
   var cp = CAMPUSES[S.campus];
-  $("advTitle").textContent = cp.advDef.title;
+  $("advTitle").textContent = advModeTitle(cp.advDef);
   $("advSub").textContent = ADV.hudSub || cp.advDef.sub;
   $("advHpFill").style.width = clamp(ADV.hp / ADV.maxHp * 100, 0, 100) + "%";
   $("advHpNum").textContent = Math.ceil(ADV.hp) + "/" + ADV.maxHp;
@@ -11569,6 +11840,212 @@ function advRefreshHud() {
   $("advXpFill").style.width = clamp(ADV.xp / advXpNext() * 100, 0, 100) + "%";
   $("advEarned").textContent = "冒险赚 ¥" + ADV.earned;
 }
+/* ---- 终点传送门 / 选关 / 结算（六个模式共用） ----
+   终点门一开始就在地图里但漩涡是暗的；模式 update 完成目标时调
+   advCompleteStage() 点亮它，玩家走进门里才发奖、记通关、弹结算。 */
+function aFinishPortal(cp, x, z, ry, y) {
+  var g = aPortal(cp.grp, x, z, ry || 0, 0xf0c030, "终点传送门", "完成目标后走进来", "#6e5410");
+  g.position.y = y || 0;
+  var f = { key:cp.advDef.key, mapId:cp.id, g:g, rec:ADV.portals[ADV.portals.length - 1],
+            x:x, z:z, y:y || 0, active:false, claimed:false, result:null, arm:0 };
+  ADV.finishPortals[cp.id] = f;
+  cp.advPortals.push({ x:x, z:z, color:0xf0c030, name:"终点", finish:f });
+  advFinishGlow(f, false);
+  return f;
+}
+function advFinishGlow(f, on) {
+  f.rec.disc.material.opacity = on ? .96 : .16;
+  f.rec.pts.visible = on;
+  f.rec.ring.material.emissiveIntensity = on ? .95 : .12;
+  f.rec.rune.visible = on;
+}
+function advFinishFor(key) {
+  var f = ADV.finishPortals[S.campus];
+  if (f && f.key === key) return f;
+  var ids = Object.keys(ADV.finishPortals);
+  for (var i = 0; i < ids.length; i++)
+    if (ADV.finishPortals[ids[i]].key === key) return ADV.finishPortals[ids[i]];
+  return null;
+}
+function advMoveFinish(key, x, z, y) {
+  var f = advFinishFor(key); if (!f) return;
+  f.x = x; f.z = z; f.y = y || 0;
+  f.g.position.set(x, f.y, z);
+}
+function advResetFinish(key) {
+  var f = advFinishFor(key); if (!f) return;
+  f.active = false; f.claimed = false; f.result = null; f.arm = 0;
+  advFinishGlow(f, false);
+}
+function advArmFinish(key, result) {
+  var f = advFinishFor(key); if (!f) return;
+  f.active = true; f.claimed = false; f.result = result; f.arm = 0;
+  advFinishGlow(f, true);
+}
+function advCompleteStage(key, result) {
+  var f = advFinishFor(key);
+  if (!f || f.active || f.claimed) return;
+  var cp = CAMPUSES[S.campus];
+  f.active = true; f.result = result; f.arm = .75;
+  advFinishGlow(f, true);
+  ADV.taskText = result.task || "终点传送门亮了 · 走进去结算";
+  ADV.taskDist = "终点";
+  ADV.hudSub = result.hud || "金色终点门已开启";
+  advBurst(cp.cx + f.x, f.y + 4.4, f.z, 0xf0c030, 76);
+  sfx("great");
+  toast(result.headline || "目标完成！", result.toast || "金色终点传送门亮了，走进去结算", 3400);
+  advRefreshHud();
+}
+function advCheckFinish(dt) {
+  if (ADV.levelMenu || ADV.teleport || !advIsAdv()) return;
+  var mapDef = CAMPUSES[S.campus].advDef, def = advBaseMode(mapDef.key), f = ADV.finishPortals[S.campus];
+  if (!f || !f.active) return;
+  if (f.arm > 0) { f.arm -= dt; return; }
+  if (advDist(f.x, f.z) > 3.5 || Math.abs(S.y - f.y) > 3.2) return;
+  f.active = false; f.claimed = true;
+  var n = advStageNo(def.key), cfg = advStageCfg(def.key);
+  var raw = typeof f.result === "function" ? f.result() : f.result;
+  var result = { def:def, stage:n, cfg:cfg, reward:raw.reward, xp:raw.xp || cfg.xp,
+                 detail:raw.detail || cfg.desc, time:raw.time };
+  ADV.progress[def.key].cleared[n - 1] = true;
+  if (result.time != null) {
+    result.previousBest = ADV.progress[def.key].bestTimes[n - 1];
+    result.isBest = result.previousBest == null || result.time < result.previousBest;
+    if (result.isBest) ADV.progress[def.key].bestTimes[n - 1] = result.time;
+    result.bestTime = ADV.progress[def.key].bestTimes[n - 1];
+  }
+  ADV.lastResult = result;
+  advBurst(S.x, S.y + 2.6, S.z, 0xf0c030, 84);
+  advReward(result.reward, result.xp);
+  sfx("great");
+  advShowSettlement(result);
+}
+function advLevelShell(def, kicker, title, sub) {
+  S.modalOpen = true;
+  keys = {}; runHeld = false; joyVec.x = 0; joyVec.y = 0;
+  exitMouseLock(); updateLockHint();
+  $("prompt").classList.remove("on");
+  var card = $("advLevelCard");
+  card.style.setProperty("--adv-accent",
+    "#" + ("000000" + def.color.toString(16)).slice(-6));
+  $("advLevelKicker").textContent = kicker;
+  $("advLevelTitle").textContent = title;
+  $("advLevelSub").textContent = sub;
+  $("advLevelBody").innerHTML = "";
+  $("advLevelFoot").innerHTML = "";
+  $("advLevel").classList.add("on");
+  card.scrollTop = 0;
+  return $("advLevelBody");
+}
+function advCloseLevelMenu() {
+  ADV.levelMenu = null;
+  $("advLevel").classList.remove("on");
+  S.modalOpen = false;
+  updateHUD(); updatePrompt(); updateLockHint();
+}
+function advLevelBack() {
+  var m = ADV.levelMenu; if (!m) return;
+  sfx("tap");
+  if (m.type === "select" && m.origin === "result" && ADV.lastResult)
+    advShowSettlement(ADV.lastResult);
+  else advCloseLevelMenu();
+}
+function advLevelBtn(text, primary, fn) {
+  var b = h("button", "advLevelBtn" + (primary ? " primary" : ""), text);
+  b.addEventListener("click", fn);
+  $("advLevelFoot").appendChild(b);
+  return b;
+}
+function advStartStage(def, n) {
+  ADV.stage[def.key] = clamp(n, 1, advStageCount(def.key));
+  var cfg = advStageCfg(def.key);
+  advCloseLevelMenu();
+  advTeleport(cfg.mapId || def.id);
+}
+function advStageRewardText(def, cfg) {
+  if (cfg.maze || cfg.timed || def.key === "parkour" || def.key === "race") return "最高奖励 ¥" + cfg.reward;
+  if (def.key === "survival") return "奖励 ¥" + cfg.reward + " + 物资奖金";
+  if (def.key === "combat") return "奖励 ¥" + cfg.reward + " + Boss 金币";
+  return "通关奖励 ¥" + cfg.reward;
+}
+function openAdvLevelSelect(def, origin) {
+  if (ADV.teleport || ADV.wardrobe) return;
+  ADV.levelMenu = { type:"select", def:def, origin:origin || "hall" };
+  var done = advClearedCount(def.key);
+  var body = advLevelShell(def, "冒险模式 · " + def.name, def.name + " · 选择关卡",
+    def.title + "　已通关 " + done + "/" + advStageCount(def.key) +
+    " · 全部已解锁，可以直接挑一关");
+  var grid = h("div", "advStageGrid" +
+    (advStageCount(def.key) > 3 ? " count" + advStageCount(def.key) : ""));
+  ADV_STAGES[def.key].forEach(function (cfg, i) {
+    var cleared = ADV.progress[def.key].cleared[i];
+    var card = h("button", "advStageCard" + (cleared ? " cleared" : ""));
+    card.setAttribute("data-no", i + 1);
+    card.setAttribute("aria-label", "第" + (i + 1) + "关 " + cfg.name +
+      (cleared ? "，已通关" : "，已解锁"));
+    var top = h("div", "advStageTop");
+    top.appendChild(h("span", "advStageNo", "第" + (i + 1) + "关"));
+    top.appendChild(h("span", "advStageState", cleared ? "✓ 已通关" : "已解锁"));
+    card.appendChild(top);
+    card.appendChild(h("div", "advStageName", cfg.name));
+    card.appendChild(h("div", "advStageDesc", cfg.desc));
+    card.appendChild(h("div", "advStageDetail", cfg.detail + " · 终点有传送门"));
+    card.appendChild(h("div", "advStageReward", advStageRewardText(def, cfg)));
+    if (cfg.maze || cfg.timed)
+      card.appendChild(h("div", "advStageBest",
+        ADV.progress[def.key].bestTimes[i] == null ? "最佳时间 · 还没纪录"
+          : "最佳时间 " + advFmtTime(ADV.progress[def.key].bestTimes[i])));
+    card.addEventListener("click", function () { advStartStage(def, i + 1); });
+    grid.appendChild(card);
+  });
+  body.appendChild(grid);
+  advLevelBtn(origin === "result" ? "返回结算" : "先不玩了", false, advLevelBack);
+  advLevelBtn("从头开始 · 第1关", true, function () { advStartStage(def, 1); });
+  sfx("open");
+}
+function advShowSettlement(result) {
+  var def = result.def, n = result.stage, total = advStageCount(def.key), last = n >= total;
+  var all = advClearedCount(def.key) >= total;
+  ADV.levelMenu = { type:"result", def:def, result:result };
+  var body = advLevelShell(def, def.name + " · 第" + n + "关 · " + result.cfg.name,
+    last ? (all ? def.name + "全部通关！" : "第" + total + "关完成！") : "第" + n + "关完成！",
+    last ? (all ? total + " 关全打完了，可以重玩任意一关刷奖励，或回大厅换个模式。"
+                : "最后一关打完了，前面没通关的关卡还能回去补。")
+         : "终点传送门结算完毕，下一关难度会再上一个台阶。");
+  var prize = h("div", "advResultPrize");
+  prize.appendChild(h("small", null, "本关奖励"));
+  prize.appendChild(h("b", null, "+¥" + result.reward));
+  prize.appendChild(h("span", null, result.detail + " · 经验 +" + result.xp +
+    " · 余额 ¥" + Math.round(S.money)));
+  if (result.time != null) {
+    var timeLine = h("span", "advResultTime");
+    timeLine.appendChild(document.createTextNode("本次闯关 "));
+    timeLine.appendChild(h("b", null, advFmtTime(result.time)));
+    timeLine.appendChild(document.createTextNode(result.isBest
+      ? (result.previousBest == null ? " · 第一个纪录" : " · 新纪录！快了 " +
+          (result.previousBest - result.time).toFixed(1) + " 秒")
+      : " · 最佳 " + advFmtTime(result.bestTime) + "，还差 " +
+          (result.time - result.bestTime).toFixed(1) + " 秒"));
+    prize.appendChild(timeLine);
+  }
+  body.appendChild(prize);
+  var dots = h("div", "advProgressDots");
+  ADV.progress[def.key].cleared.forEach(function (cleared, i) {
+    dots.appendChild(h("i", (cleared ? "done" : "") + (i === n - 1 ? " now" : ""),
+      cleared ? "✓" : String(i + 1)));
+  });
+  body.appendChild(dots);
+  if (!last)
+    advLevelBtn("下一关 · " + ADV_STAGES[def.key][n].name, true,
+      function () { advStartStage(def, n + 1); });
+  else
+    advLevelBtn("重玩第" + total + "关", true, function () { advStartStage(def, total); });
+  advLevelBtn("选择关卡", false, function () { openAdvLevelSelect(def, "result"); });
+  advLevelBtn("返回大厅", false, function () {
+    advCloseLevelMenu(); advTeleport("advHall");
+  });
+}
+$("advLevelClose").addEventListener("click", advLevelBack);
 /* ---- 冒险大厅：彩色广场 + 六个入口弧形排开 ---- */
 function buildAdvHall(cp) {
   aFlat(cp, 340, 340, aGroundTex("#7ec8e8", ["rgba(255,255,255,.35)", "rgba(90,160,210,.4)"], 8), 0, -3.2, 0);
@@ -11605,7 +12082,7 @@ function buildAdvHall(cp) {
     aPortal(cp.grp, x, z, ry, def.color, def.name, def.sub, def.bg);
     cp.advPortals.push({ x:x, z:z, color:def.color, name:def.name });
     advPortalInteract(cp.interacts, "adv:to:" + def.key, def.title,
-      "进入「" + def.name + "」", cp.cx + Math.sin(a) * 40.5, 8 - Math.cos(a) * 40.5, def.id);
+      "选择「" + def.name + "」关卡", cp.cx + Math.sin(a) * 40.5, 8 - Math.cos(a) * 40.5, def.id);
     aEgg(cp.grp, x + Math.cos(a) * 6.4, 0, z + Math.sin(a) * 6.4 + 2.5, 1.05, def.color)
       .rotation.y = ry;
   });
@@ -11649,8 +12126,8 @@ function aReturnPortal(cp, x, z, ry) {
 }
 /* ---- 恐怖 · 午夜走廊：找钥匙 → 开铁门 → 宝箱 ---- */
 function buildAdvHorror(cp) {
-  var st = ADV.st.horror = { ghosts:[], lamps:[] };
-  aFlat(cp, 96, 114, aGroundTex("#2c2c3c", ["rgba(70,70,96,.7)", "rgba(24,24,38,.8)", "rgba(96,84,120,.35)"], 18), 0, 0, -3);
+  var st = ADV.st.horror = { ghosts:[], lamps:[], keys:[] };
+  aFlat(cp, 128, 150, aGroundTex("#2c2c3c", ["rgba(70,70,96,.7)", "rgba(24,24,38,.8)", "rgba(96,84,120,.35)"], 22), 0, 0, -4);
   var wallMat = new THREE.MeshStandardMaterial({ map:(function () {
     var t = canvasTex(256, 256, function (g, W, H) {
       g.fillStyle = "#3c3a52"; g.fillRect(0, 0, W, H);
@@ -11673,14 +12150,14 @@ function buildAdvHorror(cp) {
     aSolid(cp, x, z, w, d);
     return m;
   }
-  wall(0, -59, 96, 2); wall(-47, -3, 2, 114); wall(47, -3, 2, 114);
-  wall(-26, 53, 44, 2); wall(26, 53, 44, 2);
-  /* 三道走廊墙，缺口左右交替；最北是上锁的铁门 */
-  wall(-16, 24, 60, 2); wall(38, 24, 16, 2);             /* 缺口在东 x14..30 */
-  wall(-38, 2, 16, 2); wall(16, 2, 60, 2);               /* 缺口在西 x-30..-14 */
-  wall(-18, -20, 56, 2); wall(36, -20, 20, 2);           /* 缺口在东 x10..26 */
-  wall(-26, -40, 40, 2); wall(26, -40, 40, 2);
-  var door = new THREE.Group(); door.position.set(0, 0, -40); cp.grp.add(door);
+  wall(0, -75, 128, 2); wall(-61, -4, 2, 146); wall(61, -4, 2, 146);
+  wall(-34, 67, 56, 2); wall(34, 67, 56, 2);
+  /* 三道长走廊墙，缺口左右交替；最北是上锁的铁门 */
+  wall(-22, 32, 76, 2); wall(50, 32, 20, 2);             /* 缺口在东 x16..40 */
+  wall(-50, 4, 20, 2); wall(22, 4, 76, 2);               /* 缺口在西 x-40..-16 */
+  wall(-24, -24, 72, 2); wall(48, -24, 24, 2);           /* 缺口在东 x12..36 */
+  wall(-33, -50, 54, 2); wall(33, -50, 54, 2);
+  var door = new THREE.Group(); door.position.set(0, 0, -50); cp.grp.add(door);
   for (var i = -4; i <= 4; i++)
     cyl(door, .13, .13, 7.2, 0x39465e, i * 1.25, 3.6, 0, { seg:8, metal:.7, rough:.35 });
   [1.2, 3.8, 6.6].forEach(function (y) {
@@ -11690,22 +12167,29 @@ function buildAdvHorror(cp) {
   var shackle = new THREE.Mesh(new THREE.TorusGeometry(.55, .12, 8, 18, Math.PI),
     mat(0xb9c6d4, .3, .7));
   shackle.position.set(0, 4.3, .35); door.add(shackle);
-  st.door = door; st.doorSolid = aSolid(cp, 0, -40, 12, 2);
-  aSign(cp.grp, 0, 9.2, -40, 0, 9, "上锁的铁门", "#241a42", "需要金钥匙");
-  /* 金钥匙在西边走廊尽头 */
-  var key = new THREE.Group(); key.position.set(-38, 1.7, -9); cp.grp.add(key);
-  var bow = new THREE.Mesh(new THREE.TorusGeometry(.62, .14, 10, 24), mat(0xf0c030, .25, .7));
-  bow.position.x = -1.15; key.add(bow);
-  var shaft = cyl(key, .13, .13, 2.3, 0xf0c030, .2, 0, 0, { seg:10, metal:.7, rough:.25 });
-  shaft.rotation.z = Math.PI / 2;
-  box(key, .16, .75, .16, 0xf0c030, 1.05, -.38, 0, { metal:.7, rough:.25 });
-  box(key, .16, .55, .16, 0xf0c030, 1.42, -.28, 0, { metal:.7, rough:.25 });
-  xGlow(key, 0, 0, 0, 5.4, 0xffd94d, .7);
-  st.key = key;
-  st.chest = aChest(cp.grp, 0, -50, 0);
-  aCircle(cp, 0, -50, 1.6);
+  st.door = door; st.doorSolid = aSolid(cp, 0, -50, 12, 2);
+  aSign(cp.grp, 0, 9.2, -50, 0, 9, "上锁的铁门", "#241a42", "需要金钥匙");
+  /* 三把金钥匙：第1关只亮西边那把，第2关加东边，第3关再加北边回廊 */
+  [[-52, -10, "西边走廊"], [52, 18, "东边走廊"], [-52, -37, "北边回廊"]].forEach(function (kp) {
+    var key = new THREE.Group(); key.position.set(kp[0], 1.7, kp[1]); cp.grp.add(key);
+    var bow = new THREE.Mesh(new THREE.TorusGeometry(.62, .14, 10, 24), mat(0xf0c030, .25, .7));
+    bow.position.x = -1.15; key.add(bow);
+    var shaft = cyl(key, .13, .13, 2.3, 0xf0c030, .2, 0, 0, { seg:10, metal:.7, rough:.25 });
+    shaft.rotation.z = Math.PI / 2;
+    box(key, .16, .75, .16, 0xf0c030, 1.05, -.38, 0, { metal:.7, rough:.25 });
+    box(key, .16, .55, .16, 0xf0c030, 1.42, -.28, 0, { metal:.7, rough:.25 });
+    xGlow(key, 0, 0, 0, 5.4, 0xffd94d, .7);
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(.35, .8, 9, 10, 1, true),
+      new THREE.MeshBasicMaterial({ color:0xffd94d, transparent:true, opacity:.14,
+        depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending }));
+    beam.position.y = 3.4; key.add(beam);
+    st.keys.push({ g:key, x:kp[0], z:kp[1], where:kp[2], got:false, active:false });
+  });
+  st.key = st.keys[0].g;
+  st.chest = aChest(cp.grp, 0, -63, 0);
+  aCircle(cp, 0, -63, 1.6);
   /* 幽灵巡逻 + 闪烁壁灯 + 木箱蜡烛 */
-  [[0, 13, 30, 0], [0, -30, 26, 2.2], [-8, 36, 20, 4.1]].forEach(function (gp) {
+  [[0, 18, 42, 0], [0, -37, 38, 2.2], [-10, 48, 30, 4.1], [0, -10, 40, 1.2], [8, -37, 44, 5.3]].forEach(function (gp) {
     var g = new THREE.Group(); cp.grp.add(g);
     var gm = new THREE.MeshStandardMaterial({ color:0xdce8ff, roughness:.4, transparent:true,
       opacity:.82, emissive:0x6a7ac0, emissiveIntensity:.5 });
@@ -11724,7 +12208,7 @@ function buildAdvHorror(cp) {
     st.ghosts.push({ g:g, cx:gp[0], z:gp[1], range:gp[2], ph:gp[3], x:gp[0] });
   });
   var r = advRng(6060);
-  [[-40, 36], [40, 36], [-40, 13], [40, 13], [-40, -9], [40, -9], [-40, -30], [40, -30], [0, -52]]
+  [[-54, 48], [54, 48], [-54, 18], [54, 18], [-54, -10], [54, -10], [-54, -37], [54, -37], [0, -67]]
     .forEach(function (p, i) {
       cyl(cp.grp, .09, .13, 3.6, 0x2c2844, p[0], 1.8, p[1], { seg:8, metal:.5 });
       var flame = sph(cp.grp, .3, 0, p[0], 3.95, p[1], { cast:false, sy:1.5,
@@ -11732,10 +12216,13 @@ function buildAdvHorror(cp) {
       var glow = xGlow(cp.grp, p[0], 3.95, p[1], 6.5, 0xff9a3d, .55);
       st.lamps.push({ flame:flame, glow:glow, ph:i * 2.7 });
     });
-  for (i = 0; i < 22; i++) {
-    var x = (r() - .5) * 82, z = -52 + r() * 98;
-    if (Math.abs(z - 24) < 4 || Math.abs(z - 2) < 4 || Math.abs(z + 20) < 4 ||
-        Math.abs(z + 40) < 5 || Math.hypot(x, z - 42) < 9) continue;
+  for (i = 0; i < 34; i++) {
+    var x = (r() - .5) * 108, z = -68 + r() * 128;
+    if (Math.abs(z - 32) < 4 || Math.abs(z - 4) < 4 || Math.abs(z + 24) < 4 ||
+        Math.abs(z + 50) < 5 || Math.hypot(x, z - 54) < 10 ||
+        Math.hypot(x + 52, z + 10) < 8 || Math.hypot(x - 52, z - 18) < 8 ||
+        Math.hypot(x + 52, z + 37) < 8 || Math.hypot(x - 20, z + 63) < 10 ||
+        Math.hypot(x, z + 63) < 8) continue;
     if (i % 3 === 2) aRock(cp, x, z, .8 + r() * .6, 0x45425e);
     else {
       box(cp.grp, 2.0, 2.0, 2.0, 0x5a4630, x, 1.0, z, { rough:.92, ry:r() * 1.2 });
@@ -11743,87 +12230,108 @@ function buildAdvHorror(cp) {
       aCircle(cp, x, z, 1.5);
     }
   }
-  aSign(cp.grp, 0, 8.6, 50, Math.PI, 11, "午夜走廊", "#241a42", "钥匙在西边走廊尽头 · 躲开幽灵");
-  aReturnPortal(cp, 10, 47, Math.PI);
+  aSign(cp.grp, 0, 8.6, 64, Math.PI, 12, "午夜走廊", "#241a42", "跟着金光找钥匙 · 躲开幽灵");
+  aFinishPortal(cp, 20, -63, -Math.PI / 2);
+  aReturnPortal(cp, 13, 60, Math.PI);
 }
 function enterAdvHorror() {
-  var st = ADV.st.horror, cp = CAMPUSES.advHorror;
-  st.hasKey = false; st.opened = false; st.done = false; st.doorY = 0;
-  st.key.visible = true; st.door.position.y = 0; st.chest.lid.rotation.x = 0;
+  var st = ADV.st.horror, cp = CAMPUSES.advHorror, cfg = advStageCfg("horror");
+  st.cfg = cfg; st.keysGot = 0; st.opened = false; st.done = false; st.doorY = 0;
+  st.keys.forEach(function (k, i) {
+    k.active = i < cfg.keys; k.got = false; k.g.visible = k.active;
+  });
+  st.ghosts.forEach(function (gh, i) { gh.g.visible = i < cfg.ghosts; });
+  st.door.position.y = 0; st.chest.lid.rotation.x = 0;
   if (cp.solids.indexOf(st.doorSolid) < 0) cp.solids.push(st.doorSolid);
-  ADV.taskText = "去西边走廊尽头找金钥匙";
-  ADV.taskDist = "恐怖"; ADV.hudSub = "幽灵碰到会掉血 · 灯下最安全";
+  advResetFinish("horror");
+  ADV.taskText = cfg.keys === 1 ? "去西边走廊尽头找金钥匙"
+    : "集齐 " + cfg.keys + " 把金钥匙 · 金光柱就是钥匙";
+  ADV.taskDist = "钥匙 0/" + cfg.keys;
+  ADV.hudSub = cfg.ghosts + " 只幽灵巡逻 · 碰到会掉血";
 }
 function updateAdvHorror(dt, t) {
-  var st = ADV.st.horror, cp = CAMPUSES.advHorror;
-  st.key.rotation.y = t * 2.2;
-  st.key.position.y = 1.7 + Math.sin(t * 2.6) * .25;
+  var st = ADV.st.horror, cp = CAMPUSES.advHorror, cfg = st.cfg || advStageCfg("horror");
+  st.keys.forEach(function (k, i) {
+    if (!k.active || k.got) return;
+    k.g.rotation.y = t * 2.2 + i;
+    k.g.position.y = 1.7 + Math.sin(t * 2.6 + i * 1.7) * .25;
+  });
   st.lamps.forEach(function (L) {
     var f = .72 + Math.sin(t * 11 + L.ph) * .18 + (Math.sin(t * 2.3 + L.ph * 3) > .93 ? -.5 : 0);
     L.glow.material.opacity = .55 * Math.max(.15, f);
     L.flame.scale.y = 1.5 * Math.max(.4, f);
   });
   st.ghosts.forEach(function (gh) {
-    var x = gh.cx + Math.sin(t * .34 + gh.ph) * gh.range;
-    var dir = Math.cos(t * .34 + gh.ph) >= 0 ? 1 : -1;
+    if (!gh.g.visible) return;
+    var x = gh.cx + Math.sin(t * cfg.ghostSpeed + gh.ph) * gh.range;
+    var dir = Math.cos(t * cfg.ghostSpeed + gh.ph) >= 0 ? 1 : -1;
     gh.x = x;
     gh.g.position.set(x, .5 + Math.sin(t * 2.1 + gh.ph) * .35, gh.z);
     gh.g.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-    if (advDist(x, gh.z) < 2.4) advHurt(9, "幽灵");
+    if (advDist(x, gh.z) < 2.4) advHurt(cfg.hurt, "幽灵");
   });
-  if (!st.hasKey && advDist(-38, -9) < 2.8) {
-    st.hasKey = true; st.key.visible = false;
+  st.keys.forEach(function (k) {
+    if (!k.active || k.got || advDist(k.x, k.z) >= 2.9) return;
+    k.got = true; k.g.visible = false; st.keysGot++;
     sfx("great"); advBurst(S.x, 2.2, S.z, 0xffd94d, 36);
-    ADV.taskText = "拿到钥匙了 · 去开最北边的铁门";
-    toast("金钥匙到手", "走廊尽头的铁门在等你，小心幽灵", 2600);
-  }
-  if (st.hasKey && !st.opened && advDist(0, -40) < 5.2) {
+    ADV.taskDist = "钥匙 " + st.keysGot + "/" + cfg.keys;
+    if (st.keysGot >= cfg.keys) {
+      ADV.taskText = "钥匙集齐了 · 去开最北边的铁门";
+      toast("金钥匙全部到手", "走廊尽头的铁门在等你，小心幽灵", 2600);
+    } else {
+      ADV.taskText = "还差 " + (cfg.keys - st.keysGot) + " 把钥匙 · 看金光柱";
+      toast(k.where + "的钥匙到手", "已经 " + st.keysGot + "/" + cfg.keys + " 把", 2200);
+    }
+  });
+  if (st.keysGot >= cfg.keys && !st.opened && advDist(0, -50) < 5.2) {
     st.opened = true;
     var i = cp.solids.indexOf(st.doorSolid);
     if (i >= 0) cp.solids.splice(i, 1);
     tone(90, 0, .5, "sawtooth", .08); tone(65, .12, .7, "sawtooth", .07); sfx("great");
-    ADV.taskText = "铁门开了 · 宝箱就在里面";
-    toast("咔哒——铁门升起来了", "宝箱归你了", 2400);
+    ADV.taskText = "铁门开了 · 打开宝箱";
+    ADV.taskDist = "宝箱";
+    toast("咔哒——铁门升起来了", "宝箱就在里面，终点门在宝箱东边", 2400);
   }
   if (st.opened && st.door.position.y < 7.4) st.door.position.y = Math.min(7.4, st.door.position.y + dt * 3.2);
-  if (st.opened && !st.done && advDist(0, -50) < 3.4) {
+  if (st.opened && !st.done && advDist(0, -63) < 3.4) {
     st.done = true; st.chest.lid.rotation.x = -1.9;
-    advBurst(cp.cx, 2.4, -50, 0x8a5cff, 60);
-    advReward(180, 46); sfx("great");
-    ADV.taskText = "逃出去了！宝箱 +¥180";
-    toast("恐怖走廊通关 +¥180", "余额 ¥" + Math.round(S.money) + " · 南边传送门回大厅", 3400);
+    advBurst(cp.cx, 2.4, -63, 0x8a5cff, 60);
+    advCompleteStage("horror", { reward:cfg.reward, xp:cfg.xp,
+      headline:"宝箱打开了！", toast:"东边的金色终点传送门亮了，走进去结算",
+      task:"走进东边的金色终点传送门", hud:"宝箱已打开 · 终点门开启",
+      detail:"集齐 " + cfg.keys + " 把钥匙，躲过 " + cfg.ghosts + " 只幽灵" });
   }
 }
-/* ---- 生存 · 流星岛：60 秒躲流星捡物资 ---- */
+/* ---- 生存 · 流星岛：45/60/80 秒躲流星捡物资 ---- */
 function buildAdvSurvival(cp) {
   var st = ADV.st.survival = { supplies:[], meteors:[] };
-  aFlat(cp, 360, 360, 0x2a6d8a, 0, -2.6, 0);
-  var isle = new THREE.Mesh(new THREE.CircleGeometry(62, 48),
+  aFlat(cp, 460, 460, 0x2a6d8a, 0, -2.6, 0);
+  var isle = new THREE.Mesh(new THREE.CircleGeometry(80, 52),
     aGroundTex("#e0c088", ["rgba(200,165,105,.6)", "rgba(245,220,170,.7)"], 14));
   isle.rotation.x = -Math.PI / 2; isle.position.y = -.05; isle.receiveShadow = true; cp.grp.add(isle);
-  var grass = new THREE.Mesh(new THREE.CircleGeometry(54, 48),
+  var grass = new THREE.Mesh(new THREE.CircleGeometry(70, 52),
     aGroundTex("#57a85e", ["rgba(70,150,80,.65)", "rgba(140,210,130,.55)", "rgba(240,220,150,.3)"], 16));
   grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true; cp.grp.add(grass);
   var r = advRng(8181);
-  for (var i = 0; i < 34; i++) {
-    var a = r() * Math.PI * 2, d = 34 + r() * 20;
+  for (var i = 0; i < 52; i++) {
+    var a = r() * Math.PI * 2, d = 42 + r() * 28;
     var x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (Math.hypot(x, z - 46) < 12) continue;
+    if (Math.hypot(x, z - 58) < 13 || Math.hypot(x, z + 62) < 12) continue;
     if (i % 4 === 3) aRock(cp, x, z, .9 + r() * .9);
     else aTree(cp, x, z, 1.0 + r() * .8, i % 5 ? 0x3f8a4c : 0xe08a4c, 0x6ec47e);
   }
-  [[-16, 30, .5], [18, 24, -0.4]].forEach(function (tp) {   /* 帐篷营地 */
+  [[-24, 40, .5], [26, 32, -0.4], [-42, -18, .9]].forEach(function (tp) {   /* 帐篷营地 */
     var g = new THREE.Group(); g.position.set(tp[0], 0, tp[1]); g.rotation.y = tp[2]; cp.grp.add(g);
     var tent = prism(g, 7, 6, 3.6, 0xe07a3d, 0, 0, 0, false);
     box(g, 2.0, 2.6, .2, 0x4a2c1c, 0, 1.3, 3.05, { rough:.9 });
     aCircle(cp, tp[0], tp[1], 3.6);
   });
-  cyl(cp.grp, 2.2, 2.6, .5, 0x6a7076, 0, .25, 34, { seg:18, rough:.9 });        /* 篝火 */
+  cyl(cp.grp, 2.2, 2.6, .5, 0x6a7076, 0, .25, 44, { seg:18, rough:.9 });        /* 篝火 */
   var fire = new THREE.Mesh(new THREE.ConeGeometry(1.25, 3.0, 12),
     new THREE.MeshBasicMaterial({ color:0xff8a3d, transparent:true, opacity:.9 }));
-  fire.position.set(0, 2.0, 34); cp.grp.add(fire);
-  xGlow(cp.grp, 0, 2.4, 34, 9, 0xff9a3d, .6);
-  st.fire = fire; aCircle(cp, 0, 34, 2.6);
+  fire.position.set(0, 2.0, 44); cp.grp.add(fire);
+  xGlow(cp.grp, 0, 2.4, 44, 9, 0xff9a3d, .6);
+  st.fire = fire; aCircle(cp, 0, 44, 2.6);
   for (i = 0; i < 8; i++) {                              /* 物资箱 */
     var sg = new THREE.Group(); cp.grp.add(sg);
     box(sg, 1.9, 1.4, 1.9, 0x3f7d5a, 0, .7, 0, { rough:.8 });
@@ -11837,7 +12345,7 @@ function buildAdvSurvival(cp) {
     beam.position.y = 4; sg.add(beam);
     st.supplies.push({ g:sg, x:0, z:0, active:false, ph:i * 1.4 });
   }
-  for (i = 0; i < 12; i++) {                             /* 流星池：红圈预警 → 砸下来 */
+  for (i = 0; i < 16; i++) {                             /* 流星池：红圈预警 → 砸下来 */
     var ring = new THREE.Mesh(new THREE.RingGeometry(3.4, 4.1, 32),
       new THREE.MeshBasicMaterial({ color:0xff3d3d, transparent:true, opacity:.85,
         side:THREE.DoubleSide, depthWrite:false }));
@@ -11852,12 +12360,13 @@ function buildAdvSurvival(cp) {
     rock.visible = false; rock.castShadow = true; cp.grp.add(rock);
     st.meteors.push({ ring:ring, fill:fill, rock:rock, state:"idle", t:0, x:0, z:0 });
   }
-  aSign(cp.grp, 0, 8.4, 52, Math.PI, 12, "流星岛", "#7a3c14", "活过 60 秒 · 物资捡得越多奖越多");
-  aReturnPortal(cp, 11, 50, Math.PI);
+  aSign(cp.grp, 0, 8.4, 66, Math.PI, 13, "流星岛", "#7a3c14", "活到最后 · 北边终点门结算");
+  aFinishPortal(cp, 0, -62, 0);
+  aReturnPortal(cp, 14, 64, Math.PI);
 }
 function advPlaceSupply(s2) {
   for (var i = 0; i < 30; i++) {
-    var a = Math.random() * Math.PI * 2, d = 8 + Math.random() * 40;
+    var a = Math.random() * Math.PI * 2, d = 10 + Math.random() * 54;
     var x = Math.cos(a) * d, z = Math.sin(a) * d;
     if (advDist(x, z) < 9) continue;
     s2.x = x; s2.z = z; s2.active = true;
@@ -11866,17 +12375,36 @@ function advPlaceSupply(s2) {
   }
 }
 function enterAdvSurvival() {
-  var st = ADV.st.survival;
-  st.timeLeft = 60; st.got = 0; st.done = false; st.spawnT = 1.2;
+  var st = ADV.st.survival, cfg = advStageCfg("survival");
+  st.cfg = cfg; st.timeLeft = cfg.duration; st.got = 0; st.done = false; st.spawnT = 1.2;
   st.meteors.forEach(function (m) {
     m.state = "idle"; m.ring.visible = m.fill.visible = m.rock.visible = false;
+    m.rock.scale.setScalar(1);
   });
-  st.supplies.forEach(advPlaceSupply);
-  ADV.taskText = "活过 60 秒 · 红圈来了就跑";
-  ADV.taskDist = "60.0"; ADV.hudSub = "物资 0 · 捡一个回一点血";
+  st.supplies.forEach(function (s2, i) {
+    s2.active = false; s2.g.visible = false;
+    if (i < cfg.supplies) advPlaceSupply(s2);
+  });
+  advResetFinish("survival");
+  ADV.taskText = "活过 " + cfg.duration + " 秒 · 红圈来了就跑";
+  ADV.taskDist = cfg.duration.toFixed(1) + "s";
+  ADV.hudSub = "物资 0 · 捡一个回一点血 · 北边是终点门";
+}
+function advSpawnMeteor(cfg) {
+  var st = ADV.st.survival, m = null;
+  st.meteors.forEach(function (x2) { if (x2.state === "idle" && !m) m = x2; });
+  if (!m) return;
+  var p = advLocal();
+  m.x = clamp(p.x + (Math.random() - .5) * 34, -68, 68);
+  m.z = clamp(p.z + (Math.random() - .5) * 34, -68, 68);
+  m.state = "warn"; m.t = cfg.warn; m.warnTotal = cfg.warn;
+  m.ring.position.set(m.x, .12, m.z); m.fill.position.set(m.x, .1, m.z);
+  m.ring.visible = m.fill.visible = true;
+  m.rock.visible = true; m.rock.scale.setScalar(1);
+  m.rock.position.set(m.x + 7, 30, m.z - 5);
 }
 function updateAdvSurvival(dt, t) {
-  var st = ADV.st.survival, cp = CAMPUSES.advSurvival;
+  var st = ADV.st.survival, cp = CAMPUSES.advSurvival, cfg = st.cfg || advStageCfg("survival");
   st.fire.scale.y = 1 + Math.sin(t * 9) * .16;
   st.fire.rotation.y = t * 2.4;
   if (st.done) return;
@@ -11895,25 +12423,17 @@ function updateAdvSurvival(dt, t) {
     }
   });
   st.spawnT -= dt;
-  var elapsed = 60 - st.timeLeft;
-  if (st.spawnT <= 0) {                                  /* 越往后砸得越密 */
-    st.spawnT = Math.max(.42, 1.25 - elapsed * .014);
-    var m = null;
-    st.meteors.forEach(function (x2) { if (x2.state === "idle" && !m) m = x2; });
-    if (m) {
-      var p = advLocal();
-      m.x = clamp(p.x + (Math.random() - .5) * 30, -52, 52);
-      m.z = clamp(p.z + (Math.random() - .5) * 30, -52, 52);
-      m.state = "warn"; m.t = 1.05;
-      m.ring.position.set(m.x, .12, m.z); m.fill.position.set(m.x, .1, m.z);
-      m.ring.visible = m.fill.visible = true;
-      m.rock.visible = true; m.rock.position.set(m.x + 7, 30, m.z - 5);
-    }
+  var elapsed = cfg.duration - st.timeLeft;
+  if (st.spawnT <= 0) {                                  /* 越往后砸得越密，第3关后半双星齐落 */
+    st.spawnT = Math.max(cfg.minSpawn,
+      cfg.spawn - (cfg.spawn - cfg.minSpawn) * elapsed / cfg.duration);
+    var count = cfg.volley && elapsed > cfg.duration * .38 ? cfg.volley : 1;
+    for (var vi = 0; vi < count; vi++) advSpawnMeteor(cfg);
   }
   st.meteors.forEach(function (m) {
     if (m.state === "warn") {
       m.t -= dt;
-      var u = 1 - Math.max(0, m.t) / 1.05;
+      var u = 1 - Math.max(0, m.t) / (m.warnTotal || 1.05);
       m.ring.scale.setScalar(1.25 - u * .25);
       m.fill.material.opacity = .12 + u * .3;
       m.rock.position.set(m.x + 7 * (1 - u), 30 * (1 - u * u) + 1.2, m.z - 5 * (1 - u));
@@ -11923,7 +12443,7 @@ function updateAdvSurvival(dt, t) {
         m.ring.visible = m.fill.visible = false;
         advBurst(cp.cx + m.x, 1.6, m.z, 0xff7a2e, 44);
         tone(70, 0, .35, "sawtooth", .1); tone(52, .04, .45, "sine", .14);
-        if (advDist(m.x, m.z) < 4.4) advHurt(16, "流星");
+        if (advDist(m.x, m.z) < 4.4) advHurt(cfg.hurt, "流星");
       }
     } else if (m.state === "boom") {
       m.t -= dt;
@@ -11933,21 +12453,23 @@ function updateAdvSurvival(dt, t) {
   });
   if (st.timeLeft <= 0 && !st.done) {
     st.done = true;
-    var prize = 80 + st.got * 25;
-    advReward(prize, 30 + st.got * 6); sfx("great");
-    ADV.taskText = "活下来了！物资 " + st.got + " 个 +¥" + prize;
-    ADV.taskDist = "通关";
-    toast("流星岛生存成功 +¥" + prize,
-      "捡了 " + st.got + " 个物资 · 余额 ¥" + Math.round(S.money) + " · 回大厅再挑一个", 3600);
+    st.meteors.forEach(function (m) {
+      m.state = "idle"; m.ring.visible = m.fill.visible = m.rock.visible = false;
+    });
+    var prize = cfg.reward + st.got * cfg.perSupply;
+    advCompleteStage("survival", { reward:prize, xp:cfg.xp + st.got * 4,
+      headline:"活下来了！", toast:"岛北边的金色终点传送门亮了，冲进去结算",
+      task:"冲进岛北边的金色终点传送门", hud:"物资 " + st.got + " 个 · 终点门开启",
+      detail:"活过 " + cfg.duration + " 秒，捡到 " + st.got + " 个物资" });
   }
 }
 /* ---- 跑酷 · 云端跳台：跳台阶到终点计时，掉下去回检查点 ---- */
 function buildAdvParkour(cp) {
   var st = ADV.st.parkour = { platforms:[], coins:[], flags:[] };
-  aFlat(cp, 420, 420, aGroundTex("#bfe4f7", ["rgba(255,255,255,.8)", "rgba(160,210,240,.6)"], 10), 0, -7, -30);
+  aFlat(cp, 460, 460, aGroundTex("#bfe4f7", ["rgba(255,255,255,.8)", "rgba(160,210,240,.6)"], 10), 0, -7, -72);
   var r = advRng(5252);
-  for (var i = 0; i < 46; i++) {                         /* 云海 */
-    var x = (r() - .5) * 190, z = 60 - r() * 210, y = -5.5 + r() * 2.4;
+  for (var i = 0; i < 64; i++) {                         /* 云海 */
+    var x = (r() - .5) * 190, z = 62 - r() * 292, y = -5.5 + r() * 2.4;
     var g = new THREE.Group(); g.position.set(x, y, z); cp.grp.add(g);
     var cm = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:1 });
     sph(g, 4.5, 0, 0, 0, 0, { material:cm, sy:.42, cast:false });
@@ -11966,63 +12488,106 @@ function buildAdvParkour(cp) {
   }
   island(0, 42, 17, 0, 0x5cc8ff);                        /* 起点岛 */
   aSign(cp.grp, 0, 6.4, 49, Math.PI, 11, "云端跳台", "#14506e", "一路向北跳 · 掉下去回检查点");
-  var xs = [0, 6, 12, 6, 0, -6, -12, -6, 0, 7, 14, 7, 0, -7, -14, -7, 0];
-  var tops = [1, 2, 3, 2.2, 3.2, 4.2, 5.2, 4.4, 5.4, 6.4, 7.4, 6.6, 7.6, 8.6, 9.6, 10.2, 10.2];
+  /* 一共建 23 座：第1关用到第 11 座，第2关 17 座，第3关全部且台面最窄。
+     终点岛、宝箱、金拱门和终点传送门在 enter 时一起搬到本关终点。 */
+  var xs = [0, 6, 12, 6, 0, -6, -12, -6, 0, 7, 14, 7, 0, -7, -14, -7, 0,
+            7, 14, 7, 0, -7, 0];
+  var tops = [1, 2, 3, 2.2, 3.2, 4.2, 5.2, 4.4, 5.4, 6.4, 7.4, 6.6, 7.6, 8.6, 9.6, 10.2, 10.2,
+              11.0, 11.8, 10.8, 11.8, 12.6, 12.6];
   var cols = [0xff6a8a, 0xffd23d, 0x3ddc97, 0x5cc8ff, 0xb07aff, 0xff8a3d];
   xs.forEach(function (x, i) {
-    var z = 27 - i * 8.6, last = i === xs.length - 1;
-    var w = last ? 14 : Math.max(5.6, 7.6 - i * .12);
-    island(x, z, w, tops[i], cols[i % cols.length]);
-    st.platforms.push({ x:x, z:z, w:w, top:tops[i], i:i });
-    if (i % 5 === 4 || last) {                           /* 检查点 / 终点旗 */
+    var z = 27 - i * 9.4;
+    var w = (i === 10 || i === 16 || i === 22) ? 10 : 7.2;
+    var g = island(x, z, w, tops[i], cols[i % cols.length]);
+    st.platforms.push({ x:x, z:z, baseZ:z, w:w, baseW:w, top:tops[i], i:i, g:g });
+    if (i % 5 === 4) {                                   /* 检查点旗 */
       var fg = new THREE.Group(); fg.position.set(x + w / 2 - 1, tops[i], z); cp.grp.add(fg);
       cyl(fg, .07, .09, 5.4, 0xe8eef4, 0, 2.7, 0, { seg:8, metal:.5 });
-      var flagMat = new THREE.MeshStandardMaterial({ color:last ? 0xf0c030 : 0x9fb6c6,
+      var flagMat = new THREE.MeshStandardMaterial({ color:0x9fb6c6,
         roughness:.7, side:THREE.DoubleSide });
       var flag = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.4, 8, 3), flagMat);
       flag.position.set(1.25, 4.7, 0); fg.add(flag);
       sph(fg, .2, 0xf0c030, 0, 5.55, 0, { metal:.6, rough:.3 });
-      st.flags.push({ i:i, mat:flagMat, last:last });
+      st.flags.push({ i:i, mat:flagMat, g:fg });
     }
-    if (i % 2 === 0 && !last) {                          /* 沿途金币 */
+    if (i % 2 === 0 && i < 22) {                         /* 沿途金币 */
       var cg = new THREE.Group(); cg.position.set(x, tops[i] + 1.7, z); cp.grp.add(cg);
       var coin = cyl(cg, .68, .68, .14, 0xf0c030, 0, 0, 0, { seg:20, metal:.65, rough:.25 });
       coin.rotation.x = Math.PI / 2;
       xGlow(cg, 0, 0, 0, 2.8, 0xffd98a, .55);
-      st.coins.push({ g:cg, x:x, z:z, top:tops[i], active:true });
+      st.coins.push({ g:cg, x:x, z:z, top:tops[i], i:i, active:true });
     }
   });
-  var fin = st.platforms[st.platforms.length - 1];
-  st.chest = aChest(cp.grp, fin.x, fin.z - 2.5, 0);
+  var fin = st.platforms[10];
+  st.chest = aChest(cp.grp, fin.x - 5, fin.z - 1.5, 0);
   st.chest.g.position.y = fin.top;
-  var arch = new THREE.Mesh(new THREE.TorusGeometry(4.6, .3, 10, 36, Math.PI),
+  st.arch = new THREE.Mesh(new THREE.TorusGeometry(4.6, .3, 10, 36, Math.PI),
     new THREE.MeshStandardMaterial({ color:0xf0c030, roughness:.35, metalness:.5,
       emissive:0xc98a1e, emissiveIntensity:.4 }));
-  arch.position.set(fin.x, fin.top, fin.z + 3.4); cp.grp.add(arch);
-  aSign(cp.grp, fin.x, fin.top + 6.2, fin.z + 3.4, 0, 8, "终点", "#6e5410", "宝箱在前面");
+  st.arch.position.set(fin.x, fin.top, fin.z + 5.4); cp.grp.add(st.arch);
+  st.finishSign = aSign(cp.grp, fin.x, fin.top + 6.2, fin.z + 5.4, 0, 8, "终点", "#6e5410",
+    "先开宝箱 · 再进传送门");
+  aFinishPortal(cp, fin.x + 3.9, fin.z - 1.5, 0, fin.top);
   aReturnPortal(cp, -6.5, 47.5, Math.PI);
 }
 function advGroundHeight() {
+  if (S.campus === "advRaceBike" && typeof advBikeGroundHeight === "function")
+    return advBikeGroundHeight();
+  if (S.campus === "advPuzzleCrates" && ADV.st.crates) {
+    if (!S.grounded && S.vy > 0) return -10;
+    var cp0 = advLocal(), best0 = 0;
+    ADV.st.crates.platforms.forEach(function (pl) {
+      if (Math.abs(cp0.x - pl.x) <= pl.w / 2 + .25 && Math.abs(cp0.z - pl.z) <= pl.d / 2 + .25 &&
+          pl.top <= S.y + .42 && pl.top > best0) best0 = pl.top;
+    });
+    ADV.st.crates.crates.forEach(function (c) {
+      if (Math.abs(cp0.x - c.x) <= c.size / 2 + .3 && Math.abs(cp0.z - c.z) <= c.size / 2 + .3 &&
+          c.top <= S.y + .42 && c.top > best0) best0 = c.top;
+    });
+    return best0;
+  }
   if (S.campus !== "advParkour" || !ADV.st.parkour) return 0;
   var p = advLocal(), best = 0;
   if (!S.grounded && S.vy > 0) return -10;               /* 上升时不吸附台面 */
   ADV.st.parkour.platforms.forEach(function (pl) {
-    if (Math.abs(p.x - pl.x) <= pl.w / 2 + .25 && Math.abs(p.z - pl.z) <= pl.w / 2 + .25 &&
+    if (pl.g.visible && Math.abs(p.x - pl.x) <= pl.w / 2 + .25 && Math.abs(p.z - pl.z) <= pl.w / 2 + .25 &&
         pl.top <= S.y + .38 && pl.top > best) best = pl.top;
   });
   return best;
 }
 function enterAdvParkour() {
-  var st = ADV.st.parkour;
-  st.time = 0; st.done = false; st.checkpoint = -1; st.started = false; st.falls = 0;
-  st.coins.forEach(function (c) { c.active = true; c.g.visible = true; });
-  st.flags.forEach(function (f) { if (!f.last) f.mat.color.set(0x9fb6c6); });
+  var st = ADV.st.parkour, cfg = advStageCfg("parkour");
+  st.cfg = cfg; st.time = 0; st.done = false; st.checkpoint = -1; st.started = false; st.falls = 0;
+  st.platforms.forEach(function (pl) {
+    pl.g.visible = pl.i <= cfg.finish;
+    pl.z = pl.baseZ - (pl.i === cfg.finish ? 4 : 0);
+    pl.w = pl.i === cfg.finish ? 16.5 : cfg.width;
+    pl.g.position.z = pl.z;
+    pl.g.scale.x = pl.g.scale.z = pl.w / pl.baseW;
+  });
+  var fin = st.platforms[cfg.finish];
+  st.chestX = fin.x - 5; st.chestZ = fin.z - 1.5;
+  st.chest.g.position.set(st.chestX, fin.top, st.chestZ);
   st.chest.lid.rotation.x = 0;
-  ADV.taskText = "向北跳过云端台阶到终点";
+  st.arch.position.set(fin.x, fin.top, fin.z + 5.4);
+  st.finishSign.position.set(fin.x, fin.top + 6.2, fin.z + 5.4);
+  advMoveFinish("parkour", fin.x + 3.9, fin.z - 1.5, fin.top);
+  advResetFinish("parkour");
+  st.coins.forEach(function (c) {
+    c.active = c.i < cfg.finish; c.g.visible = c.active;
+  });
+  st.flags.forEach(function (f) {
+    var pl = st.platforms[f.i];
+    f.g.visible = f.i < cfg.finish;
+    f.g.position.set(pl.x + pl.w / 2 - 1, pl.top, pl.z);
+    f.mat.color.set(0x9fb6c6);
+  });
+  ADV.taskText = "向北跳过 " + (cfg.finish + 1) + " 座跳台到终点";
   ADV.taskDist = "0:00.0"; ADV.hudSub = "按住奔跑跳得更远 · 旗子是检查点";
 }
 function updateAdvParkour(dt, t) {
   var st = ADV.st.parkour, cp = CAMPUSES.advParkour, p = advLocal();
+  var cfg = st.cfg || advStageCfg("parkour"), fin = st.platforms[cfg.finish];
   if (!st.started && p.z < 36) st.started = true;
   if (st.started && !st.done) st.time += dt;
   if (!st.done) ADV.taskDist = advFmtTime(st.time);
@@ -12037,37 +12602,39 @@ function updateAdvParkour(dt, t) {
   });
   var onPlat = -1;
   st.platforms.forEach(function (pl) {
-    if (S.grounded && Math.abs(p.x - pl.x) <= pl.w / 2 + .3 &&
+    if (pl.g.visible && S.grounded && Math.abs(p.x - pl.x) <= pl.w / 2 + .3 &&
         Math.abs(p.z - pl.z) <= pl.w / 2 + .3 && Math.abs(S.y - pl.top) < .6) onPlat = pl.i;
   });
   if (onPlat >= 0) {
     st.flags.forEach(function (f) {
-      if (!f.last && onPlat >= f.i && st.checkpoint < f.i) {
+      if (f.g.visible && onPlat >= f.i && st.checkpoint < f.i) {
         st.checkpoint = f.i; f.mat.color.set(0x3ddc97);
         sfx("good"); toast("检查点！", "掉下去就从这面绿旗重来", 1600);
       }
     });
   }
   var onStart = Math.abs(p.x) <= 8.8 && p.z >= 33.2 && p.z <= 50.8;
-  if (S.grounded && S.y <= .01 && !onStart && !st.done) {   /* 掉进云海 */
-    st.falls++;
-    var pl = st.checkpoint >= 0 ? st.platforms[st.checkpoint] : null;
-    S.x = cp.cx + (pl ? pl.x : 0); S.z = pl ? pl.z : 40;
+  if (S.grounded && S.y <= .01 && !onStart) {              /* 掉进云海 */
+    if (!st.done) st.falls++;
+    var pl = st.done ? fin : (st.checkpoint >= 0 ? st.platforms[st.checkpoint] : null);
+    S.x = cp.cx + (pl ? pl.x : 0); S.z = pl ? pl.z + (st.done ? 3.5 : 0) : 40;
     S.y = pl ? pl.top : 0; S.vy = 0; S.vx = 0; S.vz = 0; S.grounded = true;
     S.yaw = Math.PI; S.facing = Math.PI; camSnap = true;
     tone(520, 0, .2, "sine", .08); tone(780, .07, .24, "sine", .08);
-    toast("掉进云里啦", pl ? "回到检查点 · 按住奔跑再跳" : "回到起点 · 按住奔跑跳得更远", 1500);
+    toast("掉进云里啦", st.done ? "云把你托回终点岛了"
+      : pl ? "回到检查点 · 按住奔跑再跳" : "回到起点 · 按住奔跑跳得更远", 1500);
+    return;
   }
-  var fin = st.platforms[st.platforms.length - 1];
-  if (!st.done && onPlat === fin.i && advDist(fin.x, fin.z - 2.5) < 4.2) {
+  if (!st.done && onPlat === fin.i && advDist(st.chestX, st.chestZ) < 3.4) {
     st.done = true; st.chest.lid.rotation.x = -1.9;
-    var prize = Math.max(80, 230 - Math.round(st.time * 1.6) - st.falls * 6);
-    advBurst(cp.cx + fin.x, fin.top + 2.6, fin.z - 2.5, 0x5cc8ff, 70);
-    advReward(prize, 42); sfx("great");
-    ADV.taskText = "跑酷通关 " + advFmtTime(st.time) + " +¥" + prize;
-    ADV.taskDist = "通关";
-    toast("云端跳台通关 +¥" + prize,
-      "用时 " + advFmtTime(st.time) + " · 掉了 " + st.falls + " 次 · 余额 ¥" + Math.round(S.money), 3600);
+    var prize = Math.max(cfg.minReward,
+      cfg.reward - Math.round(st.time * 1.35) - st.falls * 6);
+    advBurst(cp.cx + st.chestX, fin.top + 2.6, st.chestZ, 0x5cc8ff, 70);
+    advCompleteStage("parkour", { reward:prize, xp:cfg.xp,
+      headline:"终点宝箱打开了！", toast:"旁边的金色终点传送门亮了，走进去结算",
+      task:"走进终点岛的金色传送门", hud:"用时 " + advFmtTime(st.time) + " · 掉了 " + st.falls + " 次",
+      detail:(cfg.finish + 1) + " 座跳台 · 用时 " + advFmtTime(st.time) +
+        " · 掉了 " + st.falls + " 次" });
   }
 }
 /* ---- 打怪 · 史莱姆草原：挥剑 / 金币 / 经验 / Boss ---- */
@@ -12124,19 +12691,19 @@ function advMonsterMesh(kind, color, s) {
 }
 function buildAdvCombat(cp) {
   var st = ADV.st.combat = { monsters:[], kills:0 };
-  aFlat(cp, 380, 380, aGroundTex("#6ec47e", ["rgba(90,180,105,.6)", "rgba(160,225,150,.5)"], 20), 0, -.08, -8);
-  aFlat(cp, 9, 150, aGroundTex("#e0c088", ["rgba(200,165,105,.6)", "rgba(245,220,170,.7)"], 10), 0, .02, -6);
-  var pond = new THREE.Mesh(new THREE.CircleGeometry(13, 36),
+  aFlat(cp, 480, 480, aGroundTex("#6ec47e", ["rgba(90,180,105,.6)", "rgba(160,225,150,.5)"], 20), 0, -.08, -8);
+  aFlat(cp, 10, 196, aGroundTex("#e0c088", ["rgba(200,165,105,.6)", "rgba(245,220,170,.7)"], 12), 0, .02, -10);
+  var pond = new THREE.Mesh(new THREE.CircleGeometry(17, 40),
     new THREE.MeshStandardMaterial({ color:0x3dc8e8, roughness:.14, metalness:.1 }));
-  pond.rotation.x = -Math.PI / 2; pond.position.set(-46, .06, 18); pond.scale.set(1.25, .8, 1);
-  cp.grp.add(pond); aCircle(cp, -46, 18, 11);
-  var arena = new THREE.Mesh(new THREE.CircleGeometry(19, 40),
+  pond.rotation.x = -Math.PI / 2; pond.position.set(-62, .06, 24); pond.scale.set(1.25, .8, 1);
+  cp.grp.add(pond); aCircle(cp, -62, 24, 14);
+  var arena = new THREE.Mesh(new THREE.CircleGeometry(24, 44),
     aGroundTex("#c9b8a0", ["rgba(170,150,125,.7)", "rgba(230,215,190,.6)"], 10));
-  arena.rotation.x = -Math.PI / 2; arena.position.set(0, .07, -66); arena.receiveShadow = true; cp.grp.add(arena);
+  arena.rotation.x = -Math.PI / 2; arena.position.set(0, .07, -86); arena.receiveShadow = true; cp.grp.add(arena);
   for (var i = 0; i < 8; i++) {                            /* Boss 竞技场石柱 */
     var a = i / 8 * Math.PI * 2 + .39;
-    var x = Math.cos(a) * 20.5, z = -66 + Math.sin(a) * 20.5;
-    if (z > -48 && Math.abs(x) < 9) continue;
+    var x = Math.cos(a) * 25.5, z = -86 + Math.sin(a) * 25.5;
+    if (z > -64 && Math.abs(x) < 10) continue;
     cyl(cp.grp, 1.0, 1.25, 8.5, 0x9aa4b4, x, 4.25, z, { seg:12, rough:.9 });
     box(cp.grp, 2.8, .8, 2.8, 0x7d8aa0, x, 8.8, z, { rough:.9 });
     var cry = new THREE.Mesh(new THREE.OctahedronGeometry(.7),
@@ -12145,23 +12712,23 @@ function buildAdvCombat(cp) {
     cry.position.set(x, 10.2, z); cry.scale.y = 1.7; cp.grp.add(cry);
     aCircle(cp, x, z, 1.5);
   }
-  aSign(cp.grp, 0, 9.4, -88, 0, 13, "史莱姆大王", "#6e1f30", "打赢它掉一大把金币");
+  aSign(cp.grp, 0, 9.4, -110, 0, 14, "史莱姆大王", "#6e1f30", "打赢它掉一大把金币");
   var r = advRng(9999);
-  for (i = 0; i < 90; i++) {
-    var x2 = (r() - .5) * 176, z2 = -96 + r() * 180;
-    if (Math.abs(x2) < 9 && z2 > -52) continue;
-    if (Math.hypot(x2, z2 + 66) < 25 || Math.hypot(x2, z2 - 60) < 13 ||
-        Math.hypot(x2 + 46, z2 - 18) < 17) continue;
-    if (Math.abs(x2) > 74 || z2 < -88 || z2 > 70 || i % 5 === 4) {
-      if (i % 5 === 4 && Math.abs(x2) <= 74) aRock(cp, x2, z2, .8 + r() * .8);
+  for (i = 0; i < 130; i++) {
+    var x2 = (r() - .5) * 230, z2 = -122 + r() * 226;
+    if (Math.abs(x2) < 10 && z2 > -68) continue;
+    if (Math.hypot(x2, z2 + 86) < 31 || Math.hypot(x2, z2 - 74) < 14 ||
+        Math.hypot(x2 + 62, z2 - 24) < 22) continue;
+    if (Math.abs(x2) > 92 || z2 < -108 || z2 > 84 || i % 5 === 4) {
+      if (i % 5 === 4 && Math.abs(x2) <= 92) aRock(cp, x2, z2, .8 + r() * .8);
       else aPine(cp, x2, z2, 1.2 + r() * .9);
     } else aTree(cp, x2, z2, 1.0 + r() * .8, i % 6 ? 0x3f8a4c : 0xf0a8c0, 0x6ec47e);
   }
   (function () {                                           /* 野花点云 */
-    var n = 500, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    var n = 750, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
     var cols = [0xff6a8a, 0xffd23d, 0xffffff, 0xb07aff].map(function (c) { return new THREE.Color(c); });
     for (var k = 0; k < n; k++) {
-      pos[k * 3] = (r() - .5) * 160; pos[k * 3 + 1] = .45; pos[k * 3 + 2] = -92 + r() * 168;
+      pos[k * 3] = (r() - .5) * 196; pos[k * 3 + 1] = .45; pos[k * 3 + 2] = -112 + r() * 204;
       var c = cols[k % 4]; col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
     }
     var geo = new THREE.BufferGeometry();
@@ -12172,22 +12739,24 @@ function buildAdvCombat(cp) {
     pts.frustumCulled = false; cp.grp.add(pts);
   })();
   var defs = [];
-  [[-14, 38], [15, 34], [-24, 12], [22, 8], [-12, -8], [16, -14], [-34, -24], [36, -28],
-   [-18, -36], [20, -40], [-52, 42], [54, 38]].forEach(function (p, i) {
+  [[-18, 50], [19, 46], [-32, 16], [29, 10], [-15, -10], [21, -18], [-46, -30], [48, -36],
+   [-24, -48], [27, -54], [-70, 56], [72, 50], [-82, 8], [82, -24]].forEach(function (p, i) {
     defs.push({ kind:"slime", name:"史莱姆", color:[0x3ddc97, 0x5cc8ff, 0xffd23d][i % 3],
       x:p[0], z:p[1], hp:46, dmg:7, speed:5.2, coins:26, xp:14, s:1.05 });
   });
-  [[-42, -6], [44, -2], [-30, -48], [34, -52], [58, 8], [-60, -34]].forEach(function (p) {
+  [[-56, -8], [58, -4], [-40, -64], [45, -68], [76, 12], [-78, -42], [-72, -86], [72, -86]].forEach(function (p) {
     defs.push({ kind:"mushroom", name:"蘑菇怪", color:0xe04a5a, x:p[0], z:p[1],
       hp:78, dmg:11, speed:4.4, coins:44, xp:24, s:1.15 });
   });
-  [[-14, -52], [15, -54], [52, -42], [-54, -58]].forEach(function (p) {
+  [[-18, -70], [20, -72], [-70, -58], [72, -62], [-36, -84], [38, -82]].forEach(function (p) {
     defs.push({ kind:"spiky", name:"刺刺蛋", color:0x8a5cff, x:p[0], z:p[1],
       hp:105, dmg:14, speed:5.8, coins:62, xp:34, s:1.2 });
   });
-  defs.push({ kind:"slime", name:"史莱姆大王", color:0xff4d6a, x:0, z:-70, hp:360, dmg:19,
+  defs.push({ kind:"slime", name:"史莱姆大王", color:0xff4d6a, x:0, z:-90, hp:360, dmg:19,
     speed:4.8, coins:320, xp:130, s:2.9, boss:true });
+  var kindCount = {};
   defs.forEach(function (d, i) {
+    var kindIndex = kindCount[d.kind] || 0; kindCount[d.kind] = kindIndex + 1;
     var mesh = advMonsterMesh(d.kind, d.color, d.s);
     mesh.g.position.set(d.x, 0, d.z); cp.grp.add(mesh.g);
     if (d.boss) {                                          /* 王冠 */
@@ -12201,37 +12770,79 @@ function buildAdvCombat(cp) {
       sph(crown, .18, 0xff2a4a, 0, .1, .66, { metal:.4, rough:.2 });
       var sp = nameSprite("史莱姆大王", "Boss"); sp.position.y = 4.6; sp.scale.set(4.6, 1.6, 1);
       mesh.g.add(sp);
+      st.bossShield = new THREE.Mesh(new THREE.SphereGeometry(1.68, 24, 16),
+        new THREE.MeshBasicMaterial({ color:0x5cc8ff, transparent:true, opacity:.2,
+          depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending }));
+      st.bossShield.position.y = 1.25; mesh.g.add(st.bossShield);
     }
     var bar = advHpBar(mesh.g, d.boss ? 3.6 : 3.1, d.boss ? 4.6 : 2.5);
-    st.monsters.push({ d:d, g:mesh.g, body:mesh.body, bar:bar, x:d.x, z:d.z, hp:d.hp,
+    st.monsters.push({ d:d, base:d, kindIndex:kindIndex, activeStage:true,
+      g:mesh.g, body:mesh.body, bar:bar, x:d.x, z:d.z, hp:d.hp,
       alive:true, respawn:0, atkCd:0, flash:0, kx:0, kz:0, ph:i * 1.73, wanderA:i });
   });
-  aSign(cp.grp, 0, 8.4, 68, Math.PI, 13, "史莱姆草原", "#6e1f30", "攻击按钮或 J 挥剑 · 大王在北边");
-  aReturnPortal(cp, 11, 66, Math.PI);
+  aSign(cp.grp, 0, 8.4, 84, Math.PI, 14, "史莱姆草原", "#6e1f30", "先打小怪破盾 · 大王在北边");
+  aFinishPortal(cp, 0, -104, 0);
+  aReturnPortal(cp, 14, 82, Math.PI);
 }
 function enterAdvCombat() {
-  var st = ADV.st.combat;
-  st.kills = 0;
+  var st = ADV.st.combat, cfg = advStageCfg("combat");
+  st.cfg = cfg; st.kills = 0; st.minionKills = 0; st.done = false; st.shieldCd = 0;
+  var counts = { slime:cfg.slimes, mushroom:cfg.mushrooms, spiky:cfg.spiky };
   st.monsters.forEach(function (m) {
-    m.hp = m.d.hp; m.alive = true; m.x = m.d.x; m.z = m.d.z; m.kx = m.kz = 0;
-    m.g.visible = true; m.g.position.set(m.x, 0, m.z);
+    m.activeStage = !!m.base.boss || m.kindIndex < counts[m.base.kind];
+    m.d = Object.assign({}, m.base);
+    if (m.base.boss) {
+      m.d.hp = cfg.bossHp; m.d.dmg = cfg.bossDmg; m.d.coins = cfg.bossCoins;
+      m.d.xp = Math.round(cfg.xp * .55); m.d.speed = m.base.speed * (1 + (advStageNo("combat") - 1) * .1);
+    } else {
+      m.d.hp = Math.round(m.base.hp * cfg.hpMul);
+      m.d.dmg = Math.round(m.base.dmg * cfg.dmgMul);
+      m.d.speed = m.base.speed * cfg.speedMul;
+      m.d.coins = Math.round(m.base.coins * (1 + (advStageNo("combat") - 1) * .25));
+    }
+    m.hp = m.d.hp; m.alive = m.activeStage; m.x = m.d.x; m.z = m.d.z;
+    m.kx = m.kz = 0; m.respawn = 0; m.atkCd = 0;
+    m.g.visible = m.activeStage; m.g.position.set(m.x, 0, m.z);
   });
-  ADV.taskText = "打小怪捡金币 · 北边有史莱姆大王";
-  ADV.taskDist = "打怪"; ADV.hudSub = "攻击按钮 / J 挥剑 · 金币走过去捡";
+  if (st.bossShield) st.bossShield.visible = true;
+  advResetFinish("combat");
+  ADV.taskText = "打倒 " + cfg.quota + " 只小怪，破掉大王的护盾";
+  ADV.taskDist = "小怪 0/" + cfg.quota;
+  ADV.hudSub = "攻击按钮 / J 挥剑 · Boss " + cfg.bossHp + " 血";
+}
+function advCanAttack() {
+  if (!advIsAdv()) return false;
+  var def = CAMPUSES[S.campus].advDef;
+  return def.key === "combat" || !!(def.maze && def.key === "survival");
 }
 function advAttack() {
-  if (!advIsAdv() || CAMPUSES[S.campus].advDef.key !== "combat" || ADV.attackCd > 0) return;
+  if (!advCanAttack() || ADV.attackCd > 0 || S.modalOpen) return;
   ADV.attackCd = .38; ADV.swing = .3;
   tone(1250, 0, .09, "sawtooth", .035); tone(760, .03, .12, "triangle", .06);
-  var st = ADV.st.combat, cp = CAMPUSES.advCombat, p = advLocal();
+  var cp = CAMPUSES[S.campus], p = advLocal();
+  var st = cp.advDef.maze ? ADV.st.mazes[S.campus] : ADV.st.combat;
+  if (!st) return;
   var best = null, bestD = 5.0;
   st.monsters.forEach(function (m) {
     if (!m.alive) return;
     var d = Math.hypot(m.x - p.x, m.z - p.z) - (m.d.boss ? 1.8 : 0);
-    if (d < bestD) { bestD = d; best = m; }
+    if (d < bestD && (!cp.advDef.maze || advMazeLos(cp, p.x, p.z, m.x, m.z))) {
+      bestD = d; best = m;
+    }
   });
   if (!best) return;
   S.facing = Math.atan2(best.x - p.x, best.z - p.z);
+  var cfg = st.cfg || advStageCfg(cp.advDef.key);
+  if (best.d.boss && st.minionKills < cfg.quota) {
+    advBurst(cp.cx + best.x, 3.4, best.z, 0x5cc8ff, 24);
+    tone(1180, 0, .16, "sine", .09); tone(1560, .04, .2, "sine", .07);
+    if (st.shieldCd <= 0) {
+      st.shieldCd = 2.2;
+      toast("护盾挡住了！", "先打倒 " + cfg.quota + " 只小怪（已打倒 " +
+        st.minionKills + " 只）", 2000);
+    }
+    return;
+  }
   var dmg = 17 + ADV.level * 5 + Math.round(Math.random() * 9);
   best.hp -= dmg; best.flash = .16;
   var dd = Math.max(.5, Math.hypot(best.x - p.x, best.z - p.z));
@@ -12242,22 +12853,49 @@ function advAttack() {
   tone(220, 0, .12, "square", .06);
   if (best.hp <= 0) {
     best.alive = false; best.g.visible = false;
-    best.respawn = best.d.boss ? 75 : 13;
+    best.respawn = best.d.boss ? 9999 : 16;
     st.kills++;
     advBurst(cp.cx + best.x, 1.8 * best.d.s, best.z, best.d.color, best.d.boss ? 90 : 42);
     advDropCoins(cp.cx + best.x, best.z, best.d.coins, best.d.boss ? 12 : 4);
     advGainXp(best.d.xp);
     sfx(best.d.boss ? "great" : "good");
     if (best.d.boss) {
-      ADV.taskText = "打赢史莱姆大王了！金币满地";
-      toast("Boss 击破！", "¥" + best.d.coins + " 金币撒了一地，快捡 · 经验 +" + best.d.xp, 3600);
-    } else ADV.hudSub = "打倒 " + st.kills + " 只 · 金币走过去捡";
+      st.done = true;
+      advCompleteStage("combat", { reward:cfg.reward, xp:cfg.xp,
+        headline:"史莱姆大王被打赢了！",
+        toast:"先捡满地金币，再走进竞技场北边的终点传送门",
+        task:"捡完金币 · 走进北边的终点传送门",
+        hud:"Boss 金币 ¥" + cfg.bossCoins + " 已掉落 · 终点门开启",
+        detail:"打倒 " + st.minionKills + " 只小怪，击破 " + cfg.bossHp + " 血的史莱姆大王" });
+    } else if (cp.advDef.maze) {
+      best.respawn = 9999;
+      ADV.hudSub = "打倒 " + st.kills + " 只小怪 · 金币走过去捡";
+    } else {
+      st.minionKills++;
+      if (st.minionKills === cfg.quota) {
+        if (st.bossShield) st.bossShield.visible = false;
+        var boss = st.monsters[st.monsters.length - 1];
+        advBurst(cp.cx + boss.x, 3.6, boss.z, 0x5cc8ff, 80);
+        ADV.taskText = "护盾破了 · 去北边挑战史莱姆大王";
+        ADV.taskDist = "Boss";
+        toast("护盾碎了！", "史莱姆大王在北边竞技场，终点门在它身后", 2800);
+      } else if (st.minionKills < cfg.quota) {
+        ADV.taskDist = "小怪 " + st.minionKills + "/" + cfg.quota;
+      }
+      ADV.hudSub = "打倒 " + st.minionKills + " 只小怪 · 金币走过去捡";
+    }
   }
   advRefreshHud();
 }
 function updateAdvCombat(dt, t) {
   var st = ADV.st.combat, p = advLocal();
+  st.shieldCd = Math.max(0, (st.shieldCd || 0) - dt);
+  if (st.bossShield && st.bossShield.visible) {
+    st.bossShield.rotation.y = t * .8;
+    st.bossShield.material.opacity = .16 + Math.sin(t * 3.2) * .06;
+  }
   st.monsters.forEach(function (m) {
+    if (!m.activeStage) return;
     if (!m.alive) {
       m.respawn -= dt;
       if (m.respawn <= 0) {
@@ -12278,7 +12916,7 @@ function updateAdvCombat(dt, t) {
       m.x += (wx - m.x) * dt * .5; m.z += (wz - m.z) * dt * .5;
       m.g.rotation.y = Math.atan2(wx - m.x, wz - m.z);
     }
-    m.x = clamp(m.x + m.kx * dt, -74, 74); m.z = clamp(m.z + m.kz * dt, -88, 70);
+    m.x = clamp(m.x + m.kx * dt, -92, 92); m.z = clamp(m.z + m.kz * dt, -108, 84);
     m.kx *= Math.exp(-dt * 7); m.kz *= Math.exp(-dt * 7);
     if (d < (m.d.boss ? 5.2 : 3.0) && m.atkCd <= 0) {
       m.atkCd = m.d.boss ? 1.15 : .95;
@@ -12294,20 +12932,20 @@ function updateAdvCombat(dt, t) {
   });
 }
 /* ---- 竞速 · 彩虹赛道：绕圈计时、检查点、加速带 ---- */
-function advRacePoint(a) { return { x:Math.sin(a) * 52, z:Math.cos(a) * 38 }; }
+function advRacePoint(a) { return { x:Math.sin(a) * 68, z:Math.cos(a) * 50 }; }
 function buildAdvRace(cp) {
-  var st = ADV.st.race = { gates:[], pads:[], eggs:[] };
-  aFlat(cp, 380, 380, aGroundTex("#7fd0a8", ["rgba(90,190,140,.6)", "rgba(170,235,200,.5)"], 18), 0, -.08, 0);
+  var st = ADV.st.race = { gates:[], pads:[], eggs:[], obstacles:[] };
+  aFlat(cp, 480, 480, aGroundTex("#7fd0a8", ["rgba(90,190,140,.6)", "rgba(170,235,200,.5)"], 18), 0, -.08, 0);
   var rainbow = [0xff5a6a, 0xff9a3d, 0xffd23d, 0x3ddc97, 0x5cc8ff, 0xb07aff];
-  for (var i = 0; i < 72; i++) {                           /* 彩虹跑道面 */
-    var a = i / 72 * Math.PI * 2, p = advRacePoint(a);
-    var seg = new THREE.Mesh(new THREE.PlaneGeometry(11, 6.4),
+  for (var i = 0; i < 96; i++) {                           /* 彩虹跑道面 */
+    var a = i / 96 * Math.PI * 2, p = advRacePoint(a);
+    var seg = new THREE.Mesh(new THREE.PlaneGeometry(12.5, 6.2),
       new THREE.MeshStandardMaterial({ color:rainbow[Math.floor(i / 3) % 6], roughness:.82 }));
     seg.rotation.x = -Math.PI / 2;
-    seg.rotation.z = -Math.atan2(Math.cos(a) * 52, -Math.sin(a) * 38) + Math.PI / 2;
+    seg.rotation.z = -Math.atan2(Math.cos(a) * 68, -Math.sin(a) * 50) + Math.PI / 2;
     seg.position.set(p.x, .03 + i * .0004, p.z); seg.receiveShadow = true; cp.grp.add(seg);
     if (i % 2 === 0) {                                     /* 路缘轮胎 */
-      [-6.3, 6.3].forEach(function (off) {
+      [-7.1, 7.1].forEach(function (off) {
         var nx = Math.sin(a), nz = Math.cos(a);
         var tire = new THREE.Mesh(new THREE.TorusGeometry(.72, .3, 8, 16),
           mat(i % 4 ? 0xf2f4f8 : 0xe04a5a, .8));
@@ -12322,24 +12960,24 @@ function buildAdvRace(cp) {
       var sq = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.35),
         mat((k + j) % 2 ? 0x1c2733 : 0xffffff, .8));
       sq.rotation.x = -Math.PI / 2;
-      sq.position.set(-.7 + j * 1.4, .1, 38 - 4.7 + k * 1.35); cp.grp.add(sq);
+      sq.position.set(-.7 + j * 1.4, .1, 50 - 4.7 + k * 1.35); cp.grp.add(sq);
     }
   }
   [-1, 1].forEach(function (s) {                           /* 起点拱门 */
-    cyl(cp.grp, .45, .55, 10.5, 0x3a6ad8, 0, 5.25, 38 + s * 7, { seg:12, rough:.6 });
-    sph(cp.grp, .9, s > 0 ? 0xffd23d : 0xff5a6a, 0, 11.2, 38 + s * 7, { rough:.4 });
-    aCircle(cp, 0, 38 + s * 7, .9);
+    cyl(cp.grp, .45, .55, 10.5, 0x3a6ad8, 0, 5.25, 50 + s * 7.5, { seg:12, rough:.6 });
+    sph(cp.grp, .9, s > 0 ? 0xffd23d : 0xff5a6a, 0, 11.2, 50 + s * 7.5, { rough:.4 });
+    aCircle(cp, 0, 50 + s * 7.5, .9);
   });
-  var beam = box(cp.grp, 1.2, 1.6, 15.5, 0x3a6ad8, 0, 10.6, 38, { rough:.6 });
-  aSign(cp.grp, 0, 13.4, 38, -Math.PI / 2, 12, "彩虹赛道", "#1e3a6e", "向东跑 · 两圈 · 跟着光柱走");
+  var beam = box(cp.grp, 1.2, 1.6, 16.5, 0x3a6ad8, 0, 10.6, 50, { rough:.6 });
+  aSign(cp.grp, 0, 13.4, 50, -Math.PI / 2, 12, "彩虹赛道", "#1e3a6e", "跟着金色光柱跑 · 小心路障");
   for (i = 0; i < 6; i++) {                                /* 检查点光门 */
     var ga = i * Math.PI / 3, gp = advRacePoint(ga);
     var g = new THREE.Group(); g.position.set(gp.x, 0, gp.z);
-    g.rotation.y = Math.atan2(Math.cos(ga) * 52, -Math.sin(ga) * 38);
+    g.rotation.y = Math.atan2(Math.cos(ga) * 68, -Math.sin(ga) * 50);
     cp.grp.add(g);
     var ringMat = new THREE.MeshStandardMaterial({ color:0x8fa8c0, roughness:.35, metalness:.4,
       emissive:0x223244, emissiveIntensity:.3, transparent:true, opacity:.85 });
-    var ring = new THREE.Mesh(new THREE.TorusGeometry(5.2, .26, 10, 40), ringMat);
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(5.9, .26, 10, 40), ringMat);
     ring.position.y = 5.2; g.add(ring);
     var beamMat = new THREE.MeshBasicMaterial({ color:0xffd23d, transparent:true, opacity:0,
       blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide });
@@ -12358,33 +12996,74 @@ function buildAdvRace(cp) {
         });
       }), transparent:true }));
     pad.rotation.x = -Math.PI / 2;
-    pad.rotation.z = -Math.atan2(Math.cos(a) * 52, -Math.sin(a) * 38);
+    pad.rotation.z = -Math.atan2(Math.cos(a) * 68, -Math.sin(a) * 50);
     pad.position.set(p.x, .14, p.z); cp.grp.add(pad);
     st.pads.push({ x:p.x, z:p.z, cd:0 });
   });
   var r = advRng(3131);
-  for (i = 0; i < 70; i++) {
-    var x = (r() - .5) * 190, z = (r() - .5) * 150;
-    var d = Math.hypot(x / 52, z / 38);
+  for (i = 0; i < 105; i++) {
+    var x = (r() - .5) * 250, z = (r() - .5) * 205;
+    var d = Math.hypot(x / 68, z / 50);
     if (d > .78 && d < 1.3) continue;
-    if (Math.abs(x) < 16 && z > 24) continue;
+    if ((Math.abs(x) < 16 && z > 24) || Math.hypot(x - 23, z - 69) < 13 || Math.hypot(x + 18, z - 67) < 12) continue;
     aTree(cp, x, z, .9 + r() * .8, i % 5 ? 0x2f7a5c : 0xf0a8c0, 0x5cc890);
   }
   aEgg(cp.grp, 0, .8, 0, 2.4, 0xffd23d);                    /* 内场大蛋仔 */
   cyl(cp.grp, 5.4, 6.2, .8, 0xf2f4f8, 0, .4, 0, { seg:28, rough:.7 });
   aCircle(cp, 0, 0, 6.4);
   [0xff5a6a, 0x5cc8ff, 0x3ddc97].forEach(function (c, i) { /* 陪跑蛋仔 */
-    var e = aEgg(cp.grp, 0, 0, 38, 1.05, c);
+    var e = aEgg(cp.grp, 0, 0, 50, 1.05, c);
     st.eggs.push({ g:e, off:i * 2.1 + 1.2, speed:.16 + i * .018, lane:(i - 1) * 2.6 });
   });
-  aReturnPortal(cp, -14, 52, Math.PI);
+  for (i = 0; i < 12; i++) {                               /* 第2关 6 处 / 第3关 12 处路障 */
+    var oa = (i + .5) / 12 * Math.PI * 2 + .18, op = advRacePoint(oa);
+    var lane = [-3.4, 3.4, 0, 3.2, -3.2, 0][i % 6];
+    var ox = op.x + Math.sin(oa) * lane, oz = op.z + Math.cos(oa) * lane;
+    var og = new THREE.Group(); og.position.set(ox, 0, oz);
+    og.rotation.y = Math.atan2(Math.cos(oa) * 68, -Math.sin(oa) * 50); cp.grp.add(og);
+    if (i % 2 === 0) {                                     /* 草垛 */
+      var bale = cyl(og, 1.25, 1.25, 2.4, 0xe0bc6a, 0, 1.25, 0, { seg:18, rough:.95 });
+      bale.rotation.z = Math.PI / 2;
+      [-0.8, 0, .8].forEach(function (bx) {
+        var band = new THREE.Mesh(new THREE.TorusGeometry(1.27, .07, 6, 22), mat(0xb08a3d, .9));
+        band.position.set(bx, 1.25, 0); band.rotation.y = Math.PI / 2; og.add(band);
+      });
+    } else {                                               /* 三个锥桶 */
+      [-1.5, 0, 1.5].forEach(function (cx2) {
+        var cone = new THREE.Mesh(new THREE.ConeGeometry(.62, 1.7, 14),
+          new THREE.MeshStandardMaterial({ color:0xff6a2e, roughness:.7 }));
+        cone.position.set(cx2, .85, 0); cone.castShadow = true; og.add(cone);
+        cyl(og, .42, .5, .28, 0xffffff, cx2, .82, 0, { seg:14, rough:.7 });
+        box(og, 1.15, .12, 1.15, 0xd84f1e, cx2, .06, 0, { rough:.8 });
+      });
+    }
+    st.obstacles.push({ g:og, x:ox, z:oz,
+      circle:{ x:cp.cx + ox, z:oz, r:i % 2 === 0 ? 1.35 : 1.7 } });
+  }
+  aFinishPortal(cp, 23, 69, -2.35);
+  aReturnPortal(cp, -18, 67, Math.PI);
 }
 function enterAdvRace() {
-  var st = ADV.st.race;
-  st.time = 0; st.lap = 1; st.next = 1; st.done = false; st.started = false; st.best = st.best || 0;
+  var st = ADV.st.race, cp = CAMPUSES.advRace, cfg = advStageCfg("race");
+  st.cfg = cfg; st.time = 0; st.lap = 1; st.done = false; st.started = false; st.gateStep = 1;
+  st.dir = cfg.reverse ? -1 : 1;
+  st.next = cfg.reverse ? 5 : 1;
   st.pads.forEach(function (p) { p.cd = 0; });
-  ADV.taskText = "向东出发 · 绕彩虹赛道两圈";
-  ADV.taskDist = "0:00.0"; ADV.hudSub = "第 1/2 圈 · 踩蓝色加速带冲刺";
+  st.obstacles.forEach(function (o, i) {
+    var on = cfg.obstacles >= 12 || (cfg.obstacles >= 6 && i % 2 === 0);
+    o.g.visible = on;
+    var ix = cp.circles.indexOf(o.circle);
+    if (on && ix < 0) cp.circles.push(o.circle);
+    if (!on && ix >= 0) cp.circles.splice(ix, 1);
+  });
+  if (cfg.reverse) {                                       /* 逆行：站到起跑线东边朝西 */
+    S.x = cp.cx + 8; S.z = 50; S.yaw = -Math.PI / 2; S.facing = -Math.PI / 2; camSnap = true;
+  }
+  advResetFinish("race");
+  ADV.taskText = (cfg.reverse ? "向西逆行出发" : "向东出发") + " · 绕彩虹赛道 " + cfg.laps + " 圈";
+  ADV.taskDist = "0:00.0";
+  ADV.hudSub = "第 1/" + cfg.laps + " 圈 · " +
+    (cfg.obstacles ? cfg.obstacles + " 处路障 · " : "") + "踩蓝色加速带冲刺";
   advRaceGates();
 }
 function advRaceGates() {
@@ -12399,16 +13078,19 @@ function advRaceGates() {
 }
 function updateAdvRace(dt, t) {
   var st = ADV.st.race, cp = CAMPUSES.advRace, p = advLocal();
+  var cfg = st.cfg || advStageCfg("race");
   st.eggs.forEach(function (e) {
-    var a = t * e.speed + e.off, pt = advRacePoint(a);
+    var a = (cfg.reverse ? -t : t) * e.speed + e.off, pt = advRacePoint(a);
     e.g.position.set(pt.x + Math.sin(a) * e.lane, Math.abs(Math.sin(t * 8 + e.off * 5)) * .5,
       pt.z + Math.cos(a) * e.lane);
-    e.g.rotation.y = Math.atan2(Math.cos(a) * 52, -Math.sin(a) * 38);
+    e.g.rotation.y = Math.atan2(Math.cos(a) * 68, -Math.sin(a) * 50) + (cfg.reverse ? Math.PI : 0);
     e.g.rotation.z = Math.sin(t * 8 + e.off * 5) * .1;
   });
   st.gates.forEach(function (g, i) { if (i === st.next) g.ring.rotation.z = t * 1.4; });
   if (st.done) return;
-  if (!st.started && p.x > -3) { st.started = true; tone(880, 0, .18, "square", .07); }
+  if (!st.started && (cfg.reverse ? p.x < 3 : p.x > -3)) {
+    st.started = true; tone(880, 0, .18, "square", .07);
+  }
   if (st.started) st.time += dt;
   ADV.taskDist = advFmtTime(st.time);
   st.pads.forEach(function (pad) {
@@ -12421,56 +13103,62 @@ function updateAdvRace(dt, t) {
     }
   });
   var g = st.gates[st.next];
-  ADV.taskText = "冲向金色光柱 · 第 " + st.lap + "/2 圈";
+  ADV.taskText = "冲向金色光柱 · 第 " + st.lap + "/" + cfg.laps + " 圈";
   if (st.started && Math.hypot(p.x - g.x, p.z - g.z) < 7.5) {
     advBurst(cp.cx + g.x, 4, g.z, 0xffd23d, 34);
     sfx("good");
     if (st.next === 0) {
-      if (st.lap >= 2) {
+      if (st.lap >= cfg.laps) {
         st.done = true; advRaceGates();
-        var prize = Math.max(90, 300 - Math.round(st.time * 2.2));
-        advReward(prize, 44); sfx("great");
-        ADV.taskText = "竞速完成 " + advFmtTime(st.time) + " +¥" + prize;
-        ADV.taskDist = "完赛";
-        toast("冲线！+¥" + prize, "两圈用时 " + advFmtTime(st.time) + " · 余额 ¥" +
-          Math.round(S.money) + " · 传送门在起点西南", 3800);
+        var prize = Math.max(cfg.minReward, cfg.reward - Math.round(st.time * 1.5));
+        advCompleteStage("race", { reward:prize, xp:cfg.xp,
+          headline:"冲线了！", toast:"起点东南的金色终点传送门亮了，跑进去结算",
+          task:"跑进起点东南的金色终点传送门",
+          hud:cfg.laps + " 圈用时 " + advFmtTime(st.time) + " · 终点门开启",
+          detail:(cfg.reverse ? "逆行 " : "") + cfg.laps + " 圈 · 用时 " + advFmtTime(st.time) +
+            (cfg.obstacles ? " · 绕过 " + cfg.obstacles + " 处路障" : "") });
         return;
       }
-      st.lap = 2; st.next = 1;
-      toast("最后一圈！", "已用 " + advFmtTime(st.time), 1700);
-    } else st.next = (st.next + 1) % 6;
-    ADV.hudSub = "第 " + st.lap + "/2 圈 · 检查点 " + (st.next || 6) + "/6";
+      st.lap++; st.gateStep = 1; st.next = cfg.reverse ? 5 : 1;
+      toast(st.lap >= cfg.laps ? "最后一圈！" : "第 " + st.lap + " 圈！",
+        "已用 " + advFmtTime(st.time), 1700);
+    } else {
+      st.next = (st.next + st.dir + 6) % 6; st.gateStep++;
+    }
+    ADV.hudSub = "第 " + st.lap + "/" + cfg.laps + " 圈 · 检查点 " + st.gateStep + "/6";
     advRaceGates();
   }
 }
 /* ---- 解谜 · 星星庭院：按顺序踩机关开门拿宝箱 ---- */
 function buildAdvPuzzle(cp) {
   var st = ADV.st.puzzle = { plates:[] };
-  aFlat(cp, 340, 340, aGroundTex("#8fd0b8", ["rgba(110,200,165,.6)", "rgba(190,240,215,.5)"], 16), 0, -.08, 0);
-  var court = new THREE.Mesh(new THREE.CircleGeometry(38, 44),
+  aFlat(cp, 460, 460, aGroundTex("#8fd0b8", ["rgba(110,200,165,.6)", "rgba(190,240,215,.5)"], 16), 0, -.08, 0);
+  var court = new THREE.Mesh(new THREE.CircleGeometry(52, 50),
     aGroundTex("#e8dfca", ["rgba(200,185,150,.55)", "rgba(250,242,220,.7)"], 14));
   court.rotation.x = -Math.PI / 2; court.position.set(0, .04, 2); court.receiveShadow = true; cp.grp.add(court);
-  [16, 26, 36].forEach(function (rr, i) {
+  [22, 36, 49].forEach(function (rr, i) {
     var ring = new THREE.Mesh(new THREE.RingGeometry(rr - .5, rr, 48),
       new THREE.MeshBasicMaterial({ color:[0xb07aff, 0xf0c030, 0x3ddc97][i], transparent:true, opacity:.75 }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(0, .1, 2); cp.grp.add(ring);
   });
-  for (var i = 0; i < 20; i++) {                           /* 树篱围墙 */
-    var a = i / 20 * Math.PI * 2;
-    var x = Math.cos(a) * 44, z = 2 + Math.sin(a) * 44;
-    if (z < -34 && Math.abs(x) < 13) continue;
+  for (var i = 0; i < 26; i++) {                           /* 树篱围墙 */
+    var a = i / 26 * Math.PI * 2;
+    var x = Math.cos(a) * 59, z = 2 + Math.sin(a) * 59;
+    if (z < -44 && Math.abs(x) < 18) continue;
     sph(cp.grp, 3.4, 0x2f7a5c, x, 2.2, z, { sy:1.15, rough:.95 });
     sph(cp.grp, 2.4, 0x3f9a6c, x + 1.2, 4.2, z - .6, { rough:.95 });
     aCircle(cp, x, z, 3.6);
   }
-  [[-30, 34], [30, 34], [-36, -16], [36, -16], [-20, -34], [20, -34]].forEach(function (p, i) {
+  [[-42, 46], [42, 46], [-50, -20], [50, -20], [-28, -44], [28, -44], [-48, 18], [48, 18]].forEach(function (p, i) {
     aTree(cp, p[0], p[1], 1.25, i % 2 ? 0xf0a8c0 : 0x8a5cff, 0xb07aff);
   });
   var defs = [
-    { id:"red", name:"红", color:0xff4d6a, x:-19, z:-14 },
-    { id:"blue", name:"蓝", color:0x3a9ad8, x:19, z:-14 },
-    { id:"green", name:"绿", color:0x2fbf71, x:-19, z:18 },
-    { id:"gold", name:"金", color:0xf0b020, x:19, z:18 }
+    { id:"red", name:"红", color:0xff4d6a, x:-27, z:-20 },
+    { id:"blue", name:"蓝", color:0x3a9ad8, x:27, z:-20 },
+    { id:"green", name:"绿", color:0x2fbf71, x:-27, z:25 },
+    { id:"gold", name:"金", color:0xf0b020, x:27, z:25 },
+    { id:"purple", name:"紫", color:0x8a5cff, x:0, z:-36 },
+    { id:"orange", name:"橙", color:0xff7a2e, x:0, z:42 }
   ];
   defs.forEach(function (d) {
     var g = new THREE.Group(); g.position.set(d.x, 0, d.z); cp.grp.add(g);
@@ -12494,14 +13182,14 @@ function buildAdvPuzzle(cp) {
   cyl(cp.grp, 3.2, 3.8, .7, 0xf2f4f8, 0, .35, 2, { seg:24, rough:.7 });
   aCircle(cp, 0, 2, 3.8);
   [-1, 1].forEach(function (s) {                           /* 神殿大门 */
-    box(cp.grp, 15, 11, 2.2, 0xd8cfbc, s * 12.5, 5.5, -40, { rough:.9 });
-    cyl(cp.grp, 1.1, 1.35, 13, 0xf0e8da, s * 5.6, 6.5, -40, { seg:14, rough:.8 });
-    sph(cp.grp, 1.15, 0xf0c030, s * 5.6, 13.8, -40, { metal:.55, rough:.3 });
-    aSolid(cp, s * 12.5, -40, 15, 2.6);
+    box(cp.grp, 22, 12, 2.4, 0xd8cfbc, s * 16, 6, -53, { rough:.9 });
+    cyl(cp.grp, 1.15, 1.4, 14, 0xf0e8da, s * 6.2, 7, -53, { seg:14, rough:.8 });
+    sph(cp.grp, 1.2, 0xf0c030, s * 6.2, 14.8, -53, { metal:.55, rough:.3 });
+    aSolid(cp, s * 16, -53, 22, 2.8);
   });
-  box(cp.grp, 42, 2.0, 3.2, 0x6a4a9e, 0, 12.2, -40, { rough:.7 });
-  prism(cp.grp, 44, 4.4, 3.2, 0x4a3570, 0, 13.2, -40);
-  st.door = new THREE.Group(); st.door.position.set(0, 0, -40); cp.grp.add(st.door);
+  box(cp.grp, 58, 2.0, 3.4, 0x6a4a9e, 0, 13.2, -53, { rough:.7 });
+  prism(cp.grp, 60, 4.6, 3.4, 0x4a3570, 0, 14.2, -53);
+  st.door = new THREE.Group(); st.door.position.set(0, 0, -53); cp.grp.add(st.door);
   var doorMat = new THREE.MeshStandardMaterial({ color:0x6a4a9e, roughness:.45, metalness:.35,
     emissive:0x2a1a50, emissiveIntensity:.5 });
   box(st.door, 9.6, 10.6, .8, 0, 0, 5.3, 0, { material:doorMat });
@@ -12516,22 +13204,29 @@ function buildAdvPuzzle(cp) {
     new THREE.MeshStandardMaterial({ color:0xf0c030, roughness:.2, metalness:.5,
       emissive:0xc98a1e, emissiveIntensity:.65, flatShading:true }));
   bigStar.position.set(0, 5.2, .8); bigStar.scale.y = 1.7; st.door.add(bigStar);
-  st.doorSolid = aSolid(cp, 0, -40, 10, 2.4);
-  aFlat(cp, 26, 18, aGroundTex("#4a3570", ["rgba(120,90,200,.6)", "rgba(240,192,48,.35)"], 8), 0, .06, -49);
-  [[-11, -52], [11, -52], [-11, -44], [11, -44]].forEach(function (p) {
+  st.doorSolid = aSolid(cp, 0, -53, 10.5, 2.6);
+  aFlat(cp, 38, 24, aGroundTex("#4a3570", ["rgba(120,90,200,.6)", "rgba(240,192,48,.35)"], 8), 0, .06, -65);
+  [[-15, -70], [15, -70], [-15, -59], [15, -59]].forEach(function (p) {
     var cry = new THREE.Mesh(new THREE.OctahedronGeometry(1.3),
       new THREE.MeshStandardMaterial({ color:0xb07aff, roughness:.15, emissive:0x6a3ad8,
         emissiveIntensity:.8, flatShading:true }));
     cry.position.set(p[0], 3.2, p[1]); cry.scale.y = 2.2; cp.grp.add(cry);
     aCircle(cp, p[0], p[1], 1.4);
   });
-  st.chest = aChest(cp.grp, 0, -50, 0);
-  aSign(cp.grp, 0, 8.6, 44, Math.PI, 13, "星星庭院", "#3a2a6e", "按左上提示的顺序踩机关");
-  aReturnPortal(cp, 12, 42, Math.PI);
+  st.chest = aChest(cp.grp, 0, -66, 0);
+  aSign(cp.grp, 0, 8.6, 60, Math.PI, 14, "星星庭院", "#3a2a6e", "按左上提示的顺序踩机关");
+  aFinishPortal(cp, 24, -66, -Math.PI / 2);
+  aReturnPortal(cp, 16, 58, Math.PI);
 }
 function enterAdvPuzzle() {
-  var st = ADV.st.puzzle, cp = CAMPUSES.advPuzzle;
-  st.order = st.plates.slice();
+  var st = ADV.st.puzzle, cp = CAMPUSES.advPuzzle, cfg = advStageCfg("puzzle");
+  st.cfg = cfg;
+  st.plates.forEach(function (pl, i) {
+    pl.active = i < cfg.plates; pl.g.visible = pl.active;
+    pl.lit = false; pl.inside = false; pl.plate.position.y = .62;
+    pl.plateMat.emissiveIntensity = .12; pl.beamMat.opacity = .1;
+  });
+  st.order = st.plates.filter(function (pl) { return pl.active; });
   for (var i = st.order.length - 1; i > 0; i--) {
     var j = Math.floor(Math.random() * (i + 1)), tmp = st.order[i];
     st.order[i] = st.order[j]; st.order[j] = tmp;
@@ -12539,22 +13234,21 @@ function enterAdvPuzzle() {
   st.step = 0; st.open = false; st.done = false;
   st.door.position.y = 0; st.chest.lid.rotation.x = 0;
   if (cp.solids.indexOf(st.doorSolid) < 0) cp.solids.push(st.doorSolid);
-  st.plates.forEach(function (p) {
-    p.lit = false; p.inside = false; p.plate.position.y = .62;
-    p.plateMat.emissiveIntensity = .12; p.beamMat.opacity = .1;
-  });
+  advResetFinish("puzzle");
   advPuzzleText();
-  ADV.taskDist = "解谜";
+  ADV.taskDist = "机关 0/" + cfg.plates;
 }
 function advPuzzleText() {
   var st = ADV.st.puzzle;
   var seq = st.order.map(function (p, i) { return (i < st.step ? "✓" : "") + p.d.name; }).join(" → ");
-  ADV.taskText = st.open ? "大门开了 · 去拿宝箱" : "按顺序踩：" + seq;
-  ADV.hudSub = st.open ? "宝箱在北边神殿里" : "踩错会全部熄灭重来";
+  ADV.taskText = st.open ? "大门开了 · 去神殿打开宝箱" : "按顺序踩：" + seq;
+  ADV.hudSub = st.open ? "宝箱在北边神殿里 · 终点门在宝箱东边" : "踩错会全部熄灭重来";
+  if (!st.open) ADV.taskDist = "机关 " + st.step + "/" + st.order.length;
 }
 function updateAdvPuzzle(dt, t) {
   var st = ADV.st.puzzle, cp = CAMPUSES.advPuzzle, p = advLocal();
   st.plates.forEach(function (pl, i) {
+    if (!pl.active) return;
     pl.star.rotation.y = t * 1.6 + i;
     pl.star.position.y = 5.4 + Math.sin(t * 2.2 + i * 1.7) * .45;
     var inside = Math.hypot(p.x - pl.d.x, p.z - pl.d.z) < 3.7;
@@ -12586,13 +13280,1252 @@ function updateAdvPuzzle(dt, t) {
     pl.inside = inside;
   });
   if (st.open && st.door.position.y > -10.8) st.door.position.y = Math.max(-10.8, st.door.position.y - dt * 4.5);
-  if (st.open && !st.done && advDist(0, -50) < 4) {
+  if (st.open && !st.done && advDist(0, -66) < 4) {
     st.done = true; st.chest.lid.rotation.x = -1.9;
-    advBurst(cp.cx, 3, -50, 0xb07aff, 76);
-    advReward(220, 50); sfx("great");
-    ADV.taskText = "星星庭院解开 +¥220"; ADV.taskDist = "通关";
-    toast("宝箱打开 +¥220", "余额 ¥" + Math.round(S.money) + " · 传送门在南边", 3400);
+    var cfg = st.cfg || advStageCfg("puzzle");
+    advBurst(cp.cx, 3, -66, 0xb07aff, 76);
+    advCompleteStage("puzzle", { reward:cfg.reward, xp:cfg.xp,
+      headline:"神殿宝箱打开了！", toast:"东边的金色终点传送门亮了，走进去结算",
+      task:"走进神殿东边的金色终点传送门", hud:cfg.plates + " 个机关全对 · 终点门开启",
+      detail:"按顺序点亮 " + cfg.plates + " 个星星机关" });
   }
+}
+/* ---- 大迷宫（恐怖 / 生存 / 打怪各一关） ----
+   15×13 递归回溯生成再多开几个环路：生成算法本身保证每格可达，
+   小怪和幽灵用格子 BFS 寻路，不会穿墙。计时从进图开始，终点门
+   结算时和本次打开的最佳时间对比。 */
+ADV.st.mazes = {};
+ADV.st.extraBuilt = {};
+var ADV_MAZE = { cols:15, rows:13, cell:8.5, cz:-4, wallH:11 };
+function advMazeCenter(c, r) {
+  return { x:(c - (ADV_MAZE.cols - 1) / 2) * ADV_MAZE.cell,
+           z:ADV_MAZE.cz + (r - (ADV_MAZE.rows - 1) / 2) * ADV_MAZE.cell };
+}
+function advMazeCellAt(x, z) {
+  return { c:clamp(Math.round(x / ADV_MAZE.cell + (ADV_MAZE.cols - 1) / 2), 0, ADV_MAZE.cols - 1),
+           r:clamp(Math.round((z - ADV_MAZE.cz) / ADV_MAZE.cell + (ADV_MAZE.rows - 1) / 2), 0, ADV_MAZE.rows - 1) };
+}
+function advGenerateMaze(seed) {
+  var cols = ADV_MAZE.cols, rows = ADV_MAZE.rows, rng = advRng(seed), cells = [];
+  for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++)
+    cells.push({ c:c, r:r, n:true, e:true, s:true, w:true, seen:false });
+  function at(c, r) { return c < 0 || r < 0 || c >= cols || r >= rows ? null : cells[r * cols + c]; }
+  var stack = [at(0, rows - 1)]; stack[0].seen = true;
+  var dirs = [[0, -1, "n", "s"], [1, 0, "e", "w"], [0, 1, "s", "n"], [-1, 0, "w", "e"]];
+  while (stack.length) {
+    var cur = stack[stack.length - 1], options = [];
+    dirs.forEach(function (d) {
+      var next = at(cur.c + d[0], cur.r + d[1]);
+      if (next && !next.seen) options.push([d, next]);
+    });
+    if (!options.length) { stack.pop(); continue; }
+    var pick2 = options[Math.floor(rng() * options.length) % options.length];
+    cur[pick2[0][2]] = false; pick2[1][pick2[0][3]] = false;
+    pick2[1].seen = true; stack.push(pick2[1]);
+  }
+  for (var i = 0; i < 90; i++) {                         /* 多开环路，岔路更多也不容易堵死 */
+    var cell = cells[Math.floor(rng() * cells.length) % cells.length];
+    var d2 = dirs[Math.floor(rng() * 4) % 4], nb = at(cell.c + d2[0], cell.r + d2[1]);
+    if (nb && cell[d2[2]] && rng() < .42) { cell[d2[2]] = false; nb[d2[3]] = false; }
+  }
+  at(0, rows - 1).s = false;                             /* 南边入口 */
+  return { cells:cells, at:at, cols:cols, rows:rows };
+}
+function advMazeNeighbors(maze, cell) {
+  var out = [];
+  if (!cell.n && maze.at(cell.c, cell.r - 1)) out.push(maze.at(cell.c, cell.r - 1));
+  if (!cell.e && maze.at(cell.c + 1, cell.r)) out.push(maze.at(cell.c + 1, cell.r));
+  if (!cell.s && maze.at(cell.c, cell.r + 1)) out.push(maze.at(cell.c, cell.r + 1));
+  if (!cell.w && maze.at(cell.c - 1, cell.r)) out.push(maze.at(cell.c - 1, cell.r));
+  return out;
+}
+function advMazeBfs(maze, start) {
+  var dist = {}, parent = {}, queue = [maze.at(start.c, start.r)];
+  dist[start.c + "," + start.r] = 0;
+  for (var i = 0; i < queue.length; i++) {
+    var cur = queue[i];
+    advMazeNeighbors(maze, cur).forEach(function (nb) {
+      var k = nb.c + "," + nb.r;
+      if (dist[k] != null) return;
+      dist[k] = dist[cur.c + "," + cur.r] + 1;
+      parent[k] = cur; queue.push(nb);
+    });
+  }
+  return { dist:dist, parent:parent };
+}
+function advMazePath(maze, start, goal) {
+  var bfs = advMazeBfs(maze, start), k = goal.c + "," + goal.r;
+  if (bfs.dist[k] == null) return [];
+  var path = [maze.at(goal.c, goal.r)];
+  while (bfs.parent[k]) {
+    var p = bfs.parent[k]; path.unshift(p); k = p.c + "," + p.r;
+  }
+  return path;
+}
+function advMazeWallTex(theme) {
+  var t = canvasTex(256, 256, function (g, W, H) {
+    g.fillStyle = theme.wall; g.fillRect(0, 0, W, H);
+    var r = advRng(7171);
+    for (var y = 0; y < 6; y++) for (var x = 0; x < 3; x++) {
+      g.fillStyle = (x + y) % 2 ? theme.wall2 : theme.wall3;
+      g.fillRect(x * 86 + (y % 2) * 43 - 43, y * 43, 80, 37);
+    }
+    for (var i = 0; i < 700; i++) {
+      g.fillStyle = i % 3 ? "rgba(0,0,0,.18)" : "rgba(255,255,255,.10)";
+      g.fillRect(r() * W, r() * H, 3 + r() * 8, 2 + r() * 4);
+    }
+    g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 2;
+    for (i = 0; i < 12; i++) {
+      var sx = r() * W, sy = r() * H;
+      g.beginPath(); g.moveTo(sx, sy);
+      g.lineTo(sx + (r() - .5) * 50, sy + 24 + r() * 46); g.stroke();
+    }
+    g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(0, H - 22, W, 22);
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return new THREE.MeshStandardMaterial({ map:t, roughness:.96 });
+}
+function advGhostMesh(s, opacity) {
+  var g = new THREE.Group(); g.scale.setScalar(s || 1);
+  var gm = new THREE.MeshStandardMaterial({ color:0xdce8ff, roughness:.4, transparent:true,
+    opacity:opacity == null ? .86 : opacity, emissive:0x6a7ac0, emissiveIntensity:.65 });
+  sph(g, 1.05, 0, 0, 2.7, 0, { material:gm, sy:1.16, cast:false });
+  var skirt = new THREE.Mesh(new THREE.ConeGeometry(1.18, 2.4, 18, 1, true),
+    new THREE.MeshStandardMaterial({ color:0xc8d4f2, transparent:true, opacity:.58,
+      side:THREE.DoubleSide, emissive:0x5a6ab0, emissiveIntensity:.5 }));
+  skirt.position.y = 1.4; skirt.rotation.x = Math.PI; g.add(skirt);
+  [-1, 1].forEach(function (sgn) {
+    sph(g, .16, 0x0d0820, sgn * .37, 2.98, .94, { sy:1.65, sz:.4, cast:false });
+    var arm = sph(g, .2, 0, sgn * 1.18, 2.55, .3, { material:gm, sy:1.8, cast:false });
+    arm.rotation.z = sgn * .9;
+  });
+  sph(g, .2, 0x0d0820, 0, 2.38, 1.0, { sy:1.7, sz:.4, cast:false });
+  xGlow(g, 0, 2.5, 0, 6.2, 0x8a9aff, .48);
+  return g;
+}
+function advNoise(dur, vol, freq) {
+  if (!soundOn || !audio()) return;
+  var n = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, n, AC.sampleRate);
+  var data = buf.getChannelData(0);
+  for (var i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  var src = AC.createBufferSource(); src.buffer = buf;
+  var filter = AC.createBiquadFilter(); filter.type = "bandpass";
+  filter.frequency.value = freq || 420; filter.Q.value = .7;
+  var g = AC.createGain(); g.gain.value = vol || .06;
+  src.connect(filter); filter.connect(g); g.connect(masterGain || AC.destination);
+  src.start();
+}
+function buildAdvMazeMap(cp) {
+  if (ADV.st.mazes[cp.id]) return;
+  var def = cp.advDef, maze = advGenerateMaze(def.seed);
+  var st = ADV.st.mazes[cp.id] = { def:def, cp:cp, maze:maze, monsters:[], supplies:[],
+    torches:[], time:0, kills:0, got:0, hasKey:false, done:false,
+    start:{ c:0, r:ADV_MAZE.rows - 1 }, finish:{ c:ADV_MAZE.cols - 1, r:0 } };
+  var theme = def.key === "horror"
+    ? { floor:"#262336", flecks:["rgba(78,70,110,.7)", "rgba(16,14,30,.8)", "rgba(130,100,190,.25)"],
+        wall:"#38344e", wall2:"#423c5c", wall3:"#302b46", trim:0x211c36, outside:0x1c1930 }
+    : def.key === "survival"
+    ? { floor:"#c9a876", flecks:["rgba(180,145,95,.65)", "rgba(240,215,170,.65)", "rgba(105,150,90,.35)"],
+        wall:"#7a5c42", wall2:"#8a6a4c", wall3:"#6a4e38", trim:0x4e3826, outside:0x2a6d8a }
+    : { floor:"#79b978", flecks:["rgba(90,170,100,.6)", "rgba(170,225,160,.5)", "rgba(240,215,170,.3)"],
+        wall:"#c3a98e", wall2:"#d2bca2", wall3:"#b1987c", trim:0x7a4a3a, outside:0x6ec47e };
+  aFlat(cp, 420, 420, theme.outside, 0, -2.4, 0);
+  aFlat(cp, ADV_MAZE.cols * ADV_MAZE.cell + 18, ADV_MAZE.rows * ADV_MAZE.cell + 30,
+    aGroundTex(theme.floor, theme.flecks, 22), 0, 0, 2);
+  /* 高墙：实例化渲染，碰撞逐段登记 */
+  var segments = [], cell = ADV_MAZE.cell, thick = 1.25;
+  for (var r = 0; r <= ADV_MAZE.rows; r++) for (var c = 0; c < ADV_MAZE.cols; c++) {
+    var has = r === 0 ? maze.at(c, 0).n : r === ADV_MAZE.rows ? maze.at(c, r - 1).s : maze.at(c, r).n;
+    if (!has) continue;
+    segments.push({ x:advMazeCenter(c, 0).x,
+      z:ADV_MAZE.cz - ADV_MAZE.rows * cell / 2 + r * cell, w:cell + thick, d:thick });
+  }
+  for (c = 0; c <= ADV_MAZE.cols; c++) for (r = 0; r < ADV_MAZE.rows; r++) {
+    var has2 = c === 0 ? maze.at(0, r).w : c === ADV_MAZE.cols ? maze.at(c - 1, r).e : maze.at(c, r).w;
+    if (!has2) continue;
+    segments.push({ x:-ADV_MAZE.cols * cell / 2 + c * cell,
+      z:advMazeCenter(0, r).z, w:thick, d:cell + thick });
+  }
+  var wallMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
+    advMazeWallTex(theme), segments.length);
+  var trimMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshStandardMaterial({ color:theme.trim, roughness:.9 }), segments.length);
+  var mtx = new THREE.Matrix4(), quat = new THREE.Quaternion();
+  var postKeys = {}, posts = [];
+  segments.forEach(function (sg, i) {
+    aSolid(cp, sg.x, sg.z, sg.w, sg.d);
+    mtx.compose(new THREE.Vector3(sg.x, ADV_MAZE.wallH / 2, sg.z), quat,
+      new THREE.Vector3(sg.w, ADV_MAZE.wallH, sg.d));
+    wallMesh.setMatrixAt(i, mtx);
+    mtx.compose(new THREE.Vector3(sg.x, ADV_MAZE.wallH + .28, sg.z), quat,
+      new THREE.Vector3(sg.w + .3, .56, sg.d + .3));
+    trimMesh.setMatrixAt(i, mtx);
+    [[sg.x - sg.w / 2 + thick / 2, sg.z - sg.d / 2 + thick / 2],
+     [sg.x + sg.w / 2 - thick / 2, sg.z + sg.d / 2 - thick / 2]].forEach(function (pt) {
+      var k = Math.round(pt[0] * 2) + "," + Math.round(pt[1] * 2);
+      if (!postKeys[k]) { postKeys[k] = true; posts.push(pt); }
+    });
+  });
+  wallMesh.castShadow = wallMesh.receiveShadow = true;
+  trimMesh.castShadow = true;
+  cp.grp.add(wallMesh); cp.grp.add(trimMesh);
+  var postMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(.78, .92, ADV_MAZE.wallH + 1.2, 10),
+    new THREE.MeshStandardMaterial({ color:theme.trim, roughness:.92 }), posts.length);
+  posts.forEach(function (pt, i) {
+    mtx.compose(new THREE.Vector3(pt[0], (ADV_MAZE.wallH + 1.2) / 2, pt[1]), quat,
+      new THREE.Vector3(1, 1, 1));
+    postMesh.setMatrixAt(i, mtx);
+  });
+  postMesh.castShadow = true; cp.grp.add(postMesh);
+  st.segments = segments;
+  /* 入口、终点、返回门 */
+  var startP = advMazeCenter(st.start.c, st.start.r), finP = advMazeCenter(st.finish.c, st.finish.r);
+  st.finishX = finP.x; st.finishZ = finP.z;
+  aSign(cp.grp, startP.x, 13.2, 52.5, 0, 14, def.title.split(" · ")[1], def.bg,
+    def.key === "horror" ? "找钥匙 · 手电别灭" : "计时挑战 · 终点在东北角");
+  var finRing = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.5, 36),
+    new THREE.MeshBasicMaterial({ color:0xf0c030, transparent:true, opacity:.8, side:THREE.DoubleSide }));
+  finRing.rotation.x = -Math.PI / 2; finRing.position.set(finP.x, .12, finP.z); cp.grp.add(finRing);
+  aFinishPortal(cp, finP.x, finP.z, 0).g.scale.setScalar(.84);
+  aReturnPortal(cp, -40, 63, Math.PI);
+  /* 火把 / 水晶点缀在部分路口 */
+  var rng = advRng(def.seed + 99);
+  maze.cells.forEach(function (mc, i) {
+    if (i % 9 !== 4) return;
+    var p = advMazeCenter(mc.c, mc.r), x = p.x + 3.1, z = p.z + 3.1;
+    cyl(cp.grp, .08, .13, 3.8, 0x3a3040, x, 1.9, z, { seg:8, metal:.4 });
+    var flame = sph(cp.grp, .32, 0, x, 4.15, z, { cast:false, sy:1.55,
+      material:new THREE.MeshBasicMaterial({ color:def.key === "horror" ? 0xb07aff : 0xffb84d }) });
+    var glow = xGlow(cp.grp, x, 4.15, z, 6.8, def.key === "horror" ? 0x8a5cff : 0xff9a3d, .5);
+    st.torches.push({ flame:flame, glow:glow, ph:i * 1.37 });
+  });
+  for (var ti = 0; ti < 26; ti++) {                      /* 迷宫外一圈树 */
+    var tx = -78 + ti * 6.4 + rng() * 3, tz = ti % 2 ? 76 + rng() * 8 : -74 - rng() * 8;
+    if (def.key === "horror") aPine(cp, tx, tz, 1.25 + rng() * .7, 0x2c2848);
+    else aTree(cp, tx, tz, 1.05 + rng() * .7, ti % 5 ? 0x3f8a4c : 0xf0a8c0, 0x6ec47e);
+  }
+  var distStart = advMazeBfs(maze, st.start).dist;
+  var distFin = advMazeBfs(maze, st.finish).dist;
+  st.distStart = distStart;
+  if (def.key === "horror") {
+    /* 钥匙放进绕路最远的死胡同 */
+    var best = null, bestScore = -1;
+    maze.cells.forEach(function (mc) {
+      if ((mc.c === st.start.c && mc.r === st.start.r) ||
+          (mc.c === st.finish.c && mc.r === st.finish.r)) return;
+      var score = (distStart[mc.c + "," + mc.r] || 0) + (distFin[mc.c + "," + mc.r] || 0) +
+        (advMazeNeighbors(maze, mc).length === 1 ? 14 : 0);
+      if (score > bestScore) { bestScore = score; best = mc; }
+    });
+    st.keyCell = { c:best.c, r:best.r };
+    var kp = advMazeCenter(best.c, best.r); st.keyX = kp.x; st.keyZ = kp.z;
+    var key = new THREE.Group(); key.position.set(kp.x, 1.9, kp.z); cp.grp.add(key);
+    var bow = new THREE.Mesh(new THREE.TorusGeometry(.72, .16, 10, 24), mat(0xf0c030, .22, .72));
+    bow.position.x = -1.3; key.add(bow);
+    var shaft = cyl(key, .15, .15, 2.7, 0xf0c030, .25, 0, 0, { seg:10, metal:.72, rough:.22 });
+    shaft.rotation.z = Math.PI / 2;
+    box(key, .18, .9, .18, 0xf0c030, 1.25, -.45, 0, { metal:.72, rough:.22 });
+    box(key, .18, .65, .18, 0xf0c030, 1.68, -.32, 0, { metal:.72, rough:.22 });
+    xGlow(key, 0, 0, 0, 6.5, 0xffd94d, .78);
+    st.keyMesh = key;
+    st.ghost = { g:advGhostMesh(1.18), x:finP.x, z:finP.z, path:[], repath:0, kx:0, kz:0, cd:0 };
+    cp.grp.add(st.ghost.g);
+    st.apparition = advGhostMesh(1.45, .92); st.apparition.visible = false; cp.grp.add(st.apparition);
+    if (!ADV.flashlight) {
+      ADV.flashlight = new THREE.SpotLight(0xfff2cf, 0, 52, .62, .55, 1.15);
+      ADV.flashlight.visible = false;
+      scene.add(ADV.flashlight); scene.add(ADV.flashlight.target);
+    }
+  } else {
+    /* 小怪：离入口足够远、互相隔开的格子 */
+    var candidates = maze.cells.filter(function (mc) {
+      return (distStart[mc.c + "," + mc.r] || 0) >= 8 &&
+        !(mc.c === st.finish.c && mc.r === st.finish.r);
+    });
+    for (var si = candidates.length - 1; si > 0; si--) {
+      var sj = Math.floor(rng() * (si + 1)), tmp = candidates[si];
+      candidates[si] = candidates[sj]; candidates[sj] = tmp;
+    }
+    var chosen = [], want = def.key === "combat" ? 10 : 8;
+    candidates.forEach(function (mc) {
+      if (chosen.length >= want) return;
+      if (chosen.some(function (o) { return Math.abs(o.c - mc.c) + Math.abs(o.r - mc.r) < 4; })) return;
+      chosen.push(mc);
+    });
+    var kinds = ["slime", "mushroom", "slime", "spiky", "mushroom"];
+    chosen.forEach(function (mc, i) {
+      var kind = kinds[i % kinds.length], p = advMazeCenter(mc.c, mc.r);
+      var strong = def.key === "combat";
+      var d = { kind:kind, name:kind === "slime" ? "迷宫史莱姆" : kind === "mushroom" ? "蘑菇怪" : "刺刺蛋",
+        color:kind === "slime" ? [0x3ddc97, 0x5cc8ff, 0xffd23d][i % 3] : kind === "mushroom" ? 0xe04a5a : 0x8a5cff,
+        x:p.x, z:p.z, hp:(strong ? 78 : 60) + (kind === "spiky" ? 42 : kind === "mushroom" ? 24 : 0),
+        dmg:strong ? 13 : 10, speed:6.4 + (i % 3) * .55, coins:38 + (i % 4) * 9,
+        xp:20 + (i % 3) * 5, s:1.08 + (i % 3) * .07 };
+      var mesh = advMonsterMesh(d.kind, d.color, d.s);
+      mesh.g.position.set(p.x, 0, p.z); cp.grp.add(mesh.g);
+      var bar = advHpBar(mesh.g, 3.1, 2.5);
+      st.monsters.push({ d:d, base:d, g:mesh.g, body:mesh.body, bar:bar, x:p.x, z:p.z,
+        hp:d.hp, alive:true, activeStage:true, spawnCell:{ c:mc.c, r:mc.r }, path:[],
+        repath:i * .13, atkCd:0, flash:0, kx:0, kz:0, ph:i * 1.73, maze:true });
+    });
+    if (def.key === "survival") {                        /* 死胡同里的物资 */
+      var dead = maze.cells.filter(function (mc) {
+        return advMazeNeighbors(maze, mc).length === 1 &&
+          (distStart[mc.c + "," + mc.r] || 0) >= 6 &&
+          !(mc.c === st.finish.c && mc.r === st.finish.r);
+      }).slice(0, 8);
+      dead.forEach(function (mc, i) {
+        var p = advMazeCenter(mc.c, mc.r), g = new THREE.Group();
+        g.position.set(p.x, 0, p.z); cp.grp.add(g);
+        box(g, 2.0, 1.5, 2.0, 0x3f7d5a, 0, .75, 0, { rough:.8 });
+        box(g, 2.16, .32, 2.16, 0x2f6146, 0, 1.62, 0, { rough:.8 });
+        box(g, 1.0, .32, .12, 0xffffff, 0, .9, 1.04, { cast:false });
+        box(g, .32, 1.0, .12, 0xffffff, 0, .9, 1.04, { cast:false });
+        xGlow(g, 0, 1.8, 0, 5, 0x3ddc97, .55);
+        st.supplies.push({ g:g, x:p.x, z:p.z, active:true, ph:i * 1.4 });
+      });
+    }
+  }
+}
+function advMazeResult(st) {
+  var cfg = advStageCfg(st.def.key);
+  var reward = Math.round(clamp(
+    cfg.reward - Math.max(0, st.time - 90) * 1.2 + st.kills * 8 + st.got * 10,
+    cfg.minReward, cfg.reward));
+  return { reward:reward, xp:cfg.xp + st.kills * 3, time:st.time,
+    detail:"15×13 高墙迷宫" + (st.def.key === "horror" ? " · 找到钥匙逃出来"
+      : " · 打倒 " + st.kills + " 只小怪" +
+        (st.def.key === "survival" ? " · 捡到 " + st.got + " 个物资" : "")) };
+}
+function enterAdvMaze() {
+  var st = ADV.st.mazes[S.campus], def = st.def, cfg = advStageCfg(def.key);
+  st.cfg = cfg; st.time = 0; st.kills = 0; st.got = 0; st.hasKey = false; st.done = false;
+  st.scareT = 11 + Math.random() * 7; st.stepT = 4; st.voiceT = 16;
+  st.flicker = 0; st.apparitionT = 0; st.heartT = 0;
+  st.monsters.forEach(function (m) {
+    var p = advMazeCenter(m.spawnCell.c, m.spawnCell.r);
+    m.x = p.x; m.z = p.z; m.hp = m.d.hp; m.alive = true; m.path = [];
+    m.kx = m.kz = 0; m.atkCd = 0; m.g.visible = true; m.g.position.set(p.x, 0, p.z);
+  });
+  st.supplies.forEach(function (s2) { s2.active = true; s2.g.visible = true; });
+  advResetFinish(def.key);
+  if (def.key === "horror") {
+    st.keyMesh.visible = true;
+    st.ghost.x = st.finishX; st.ghost.z = st.finishZ; st.ghost.path = []; st.ghost.cd = 4;
+    st.ghost.g.visible = true; st.apparition.visible = false;
+    ADV.taskText = "手电照路 · 先找死胡同里的金钥匙";
+  } else {
+    advArmFinish(def.key, function () { return advMazeResult(st); });
+    ADV.taskText = def.key === "combat" ? "穿过迷宫到东北角终点门 · 小怪会追你"
+      : "穿过迷宫到东北角终点门 · 物资能回血";
+  }
+  ADV.taskDist = "0:00.0";
+  ADV.hudSub = "计时开始 · 终点在东北角";
+}
+function advCompass(dx, dz) {
+  var a = Math.atan2(dx, -dz);
+  var names = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"];
+  return names[Math.round(((a + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8];
+}
+function advMazeLos(cp, x1, z1, x2, z2) {
+  for (var i = 1; i < 6; i++) {
+    var t = i / 6;
+    if (collides(cp.cx + lerp(x1, x2, t), lerp(z1, z2, t), .12)) return false;
+  }
+  return true;
+}
+function advMazeMove(st, m, dt, speed) {
+  var cp = st.cp;
+  if (m.kx || m.kz) {
+    var kx = m.x + m.kx * dt, kz = m.z + m.kz * dt;
+    if (!collides(cp.cx + kx, m.z, .65)) m.x = kx;
+    if (!collides(cp.cx + m.x, kz, .65)) m.z = kz;
+    m.kx *= Math.exp(-dt * 7); m.kz *= Math.exp(-dt * 7);
+    if (Math.abs(m.kx) < .05) m.kx = 0;
+    if (Math.abs(m.kz) < .05) m.kz = 0;
+  }
+  if (!m.path || !m.path.length) return;
+  var target = advMazeCenter(m.path[0].c, m.path[0].r);
+  if (m.chasePlayer && m.path.length === 1) {
+    var p = advLocal(); target = { x:p.x, z:p.z };
+  }
+  var dx = target.x - m.x, dz = target.z - m.z, d = Math.hypot(dx, dz);
+  if (d < 1.15 && !(m.chasePlayer && m.path.length === 1)) { m.path.shift(); return; }
+  if (d < .05) return;
+  var step = Math.min(d, speed * dt);
+  var nx = m.x + dx / d * step, nz = m.z + dz / d * step;
+  if (!collides(cp.cx + nx, m.z, .65)) m.x = nx;
+  if (!collides(cp.cx + m.x, nz, .65)) m.z = nz;
+  m.g.rotation.y = Math.atan2(dx, dz);
+}
+function advMazeRepath(st, m, chaseRange) {
+  var p = advLocal(), myCell = advMazeCellAt(m.x, m.z), playerCell = advMazeCellAt(p.x, p.z);
+  var toPlayer = advMazePath(st.maze, myCell, playerCell);
+  m.chasePlayer = toPlayer.length && toPlayer.length - 1 <= chaseRange;
+  if (m.chasePlayer) { m.path = toPlayer.slice(1); if (!m.path.length) m.path = [playerCell]; return; }
+  if (m.path && m.path.length) return;
+  for (var i = 0; i < 14; i++) {
+    var c = clamp(myCell.c + Math.floor(Math.random() * 9) - 4, 0, ADV_MAZE.cols - 1);
+    var r = clamp(myCell.r + Math.floor(Math.random() * 9) - 4, 0, ADV_MAZE.rows - 1);
+    if (Math.abs(c - myCell.c) + Math.abs(r - myCell.r) < 3) continue;
+    m.path = advMazePath(st.maze, myCell, { c:c, r:r }).slice(1);
+    if (m.path.length) return;
+  }
+}
+function advHorrorScare(st) {
+  var p = advLocal(), cell = st.maze.at(advMazeCellAt(p.x, p.z).c, advMazeCellAt(p.x, p.z).r);
+  var options = advMazeNeighbors(st.maze, cell);
+  if (!options.length) options = [cell];
+  var fx = Math.sin(S.yaw), fz = Math.cos(S.yaw), best = options[0], bestScore = -9;
+  options.forEach(function (mc) {
+    var c = advMazeCenter(mc.c, mc.r);
+    var score = (c.x - p.x) * fx + (c.z - p.z) * fz;
+    if (score > bestScore) { bestScore = score; best = mc; }
+  });
+  var bp = advMazeCenter(best.c, best.r);
+  st.apparition.position.set(bp.x, .4, bp.z);
+  st.apparition.rotation.y = Math.atan2(p.x - bp.x, p.z - bp.z);
+  st.apparition.visible = true; st.apparitionT = .78; st.flicker = 1.15;
+  advNoise(.7, .1, 1800);
+  tone(1244, 0, .55, "sawtooth", .055); tone(1175, .03, .65, "sawtooth", .05);
+  tone(58, 0, 1.1, "sine", .16);
+  var el = $("advHurt"); el.style.opacity = .38;
+  setTimeout(function () { el.style.opacity = 0; }, 180);
+}
+function updateAdvMaze(dt, t) {
+  var st = ADV.st.mazes[S.campus]; if (!st) return;
+  var def = st.def, cp = st.cp, p = advLocal();
+  var finish = ADV.finishPortals[S.campus];
+  if (finish && finish.claimed) st.done = true;
+  if (!st.done) st.time += dt;
+  ADV.taskDist = advFmtTime(st.time);
+  st.torches.forEach(function (L) {
+    var f = .74 + Math.sin(t * 10 + L.ph) * .2 + (Math.sin(t * 2.1 + L.ph * 3) > .94 ? -.45 : 0);
+    L.glow.material.opacity = .52 * Math.max(.14, f);
+    L.flame.scale.y = 1.55 * Math.max(.4, f);
+  });
+  var target = def.key === "horror" && !st.hasKey
+    ? { x:st.keyX, z:st.keyZ, label:"钥匙" } : { x:st.finishX, z:st.finishZ, label:"终点门" };
+  ADV.hudSub = target.label + "在" + advCompass(target.x - p.x, target.z - p.z) +
+    "方约 " + Math.round(Math.hypot(target.x - p.x, target.z - p.z)) + " 米" +
+    (def.key === "horror" ? (st.hasKey ? " · 钥匙已到手" : " · 听见脚步别回头")
+      : " · 打倒 " + st.kills + " 只" + (def.key === "survival" ? " · 物资 " + st.got : ""));
+  st.supplies.forEach(function (s2) {
+    if (!s2.active) return;
+    s2.g.rotation.y = t * .8 + s2.ph;
+    if (advDist(s2.x, s2.z) < 2.8) {
+      s2.active = false; s2.g.visible = false; st.got++;
+      ADV.hp = Math.min(ADV.maxHp, ADV.hp + 20);
+      advBurst(cp.cx + s2.x, 1.9, s2.z, 0x3ddc97, 30);
+      tone(784, 0, .14, "triangle", .1); tone(1175, .06, .2, "triangle", .09);
+      toast("物资到手，血条回了一截", "已经捡到 " + st.got + " 个", 1500);
+      advRefreshHud();
+    }
+  });
+  st.monsters.forEach(function (m) {
+    if (!m.alive) return;
+    m.repath -= dt; m.atkCd -= dt; m.flash = Math.max(0, m.flash - dt);
+    if (m.repath <= 0) { m.repath = .75; advMazeRepath(st, m, 8); }
+    var d = Math.hypot(p.x - m.x, p.z - m.z);
+    if (!(m.chasePlayer && d < 2.7))
+      advMazeMove(st, m, dt, m.chasePlayer ? m.d.speed : 3.9);
+    if (d < 3.1 && m.atkCd <= 0 && advMazeLos(cp, m.x, m.z, p.x, p.z)) {
+      m.atkCd = 1.0; advHurt(m.d.dmg, m.d.name);
+    }
+    var hop = Math.abs(Math.sin(t * (m.chasePlayer ? 8 : 3.4) + m.ph));
+    m.g.position.set(m.x, hop * .55 * m.d.s, m.z);
+    m.body.scale.set(1 + (1 - hop) * .12, 1 - (1 - hop) * .14 + (m.flash > 0 ? .18 : 0),
+      1 + (1 - hop) * .12);
+    var ratio = clamp(m.hp / m.d.hp, 0, 1);
+    m.bar.fg.scale.x = Math.max(.01, m.bar.w * ratio);
+    m.bar.fg.material.color.set(ratio > .45 ? 0x4ade6a : ratio > .2 ? 0xffd23d : 0xff4d4d);
+    m.bar.bg.visible = m.bar.fg.visible = m.hp < m.d.hp;
+  });
+  if (def.key !== "horror") return;
+  /* 恐怖迷宫：手电、钥匙、追人的幽灵和随机惊吓 */
+  st.keyMesh.rotation.y = t * 2.4;
+  st.keyMesh.position.y = 1.9 + Math.sin(t * 2.6) * .28;
+  if (!st.hasKey && advDist(st.keyX, st.keyZ) < 3) {
+    st.hasKey = true; st.keyMesh.visible = false;
+    advBurst(S.x, 2.4, S.z, 0xffd94d, 52);
+    advArmFinish("horror", function () { return advMazeResult(st); });
+    ADV.taskText = "钥匙到手 · 去东北角开终点传送门";
+    sfx("great"); advNoise(.9, .05, 300);
+    toast("金钥匙到手", "身后的脚步声好像变快了，往东北角跑", 2800);
+  }
+  var gh = st.ghost;
+  gh.cd = Math.max(0, gh.cd - dt); gh.repath -= dt;
+  if (gh.repath <= 0) {
+    gh.repath = 1.1;
+    gh.path = advMazePath(st.maze, advMazeCellAt(gh.x, gh.z), advMazeCellAt(p.x, p.z)).slice(1);
+    gh.chasePlayer = true;
+    if (!gh.path.length) gh.path = [advMazeCellAt(p.x, p.z)];
+  }
+  if (!st.done) advMazeMove(st, gh, dt, st.hasKey ? 6.7 : 5.7);
+  gh.g.position.set(gh.x, .55 + Math.sin(t * 2.3) * .38, gh.z);
+  var ghostD = Math.hypot(p.x - gh.x, p.z - gh.z);
+  if (ghostD < 20 && !st.done) {
+    st.heartT -= dt;
+    if (st.heartT <= 0) {
+      st.heartT = ghostD < 10 ? .55 : .9;
+      tone(54, 0, .16, "sine", .15); tone(48, .16, .2, "sine", .11);
+    }
+  }
+  if (ghostD < 2.7 && gh.cd <= 0 && advMazeLos(cp, gh.x, gh.z, p.x, p.z)) {
+    gh.cd = 6; st.flicker = 1.2;
+    advNoise(.8, .11, 1500); tone(1318, 0, .6, "sawtooth", .06);
+    advHurt(13, "幽灵");
+    var far = advMazeCenter(0, 0);
+    if (Math.hypot(p.x - far.x, p.z - far.z) < 45) far = advMazeCenter(ADV_MAZE.cols - 1, ADV_MAZE.rows - 1);
+    gh.x = far.x; gh.z = far.z; gh.path = [];
+    toast("它抓到你了！", "幽灵散开了，但还会再找过来", 1800);
+  }
+  if (!st.done) {
+    st.scareT -= dt; st.stepT -= dt; st.voiceT -= dt;
+    if (st.scareT <= 0) { st.scareT = 15 + Math.random() * 12; advHorrorScare(st); }
+    if (st.stepT <= 0) {
+      st.stepT = 6 + Math.random() * 6;
+      for (var i = 0; i < 4; i++) tone(68 + i * 4, i * .38, .13, "sine", .075);
+    }
+    if (st.voiceT <= 0) {
+      st.voiceT = 19 + Math.random() * 13;
+      advNoise(1.5, .045, 260);
+      tone(58, 0, 1.5, "sawtooth", .032); tone(87, .18, 1.25, "sawtooth", .024);
+    }
+  }
+  if (st.apparitionT > 0) {
+    st.apparitionT -= dt;
+    st.apparition.position.y = .4 + Math.sin(t * 18) * .12;
+    if (st.apparitionT <= 0) st.apparition.visible = false;
+  }
+  st.flicker = Math.max(0, st.flicker - dt);
+  if (ADV.flashlight) {
+    ADV.flashlight.visible = true;
+    ADV.flashlight.position.set(S.x, 3.4 + S.y, S.z);
+    ADV.flashlight.target.position.set(
+      S.x + Math.sin(S.yaw) * 26, 1.8 + S.y, S.z + Math.cos(S.yaw) * 26);
+    ADV.flashlight.intensity = st.flicker > 0
+      ? (Math.random() < .42 ? 18 : 230) : 205 + Math.sin(t * 7.3) * 14;
+  }
+}
+/* ---- 解谜高难关：五核祭坛（拾取放置）+ 推箱子神殿 ---- */
+ADV.st.relics = null; ADV.st.crates = null;
+function advHedge(cp, x, z, w, d, color) {
+  var g = new THREE.Group(); g.position.set(x, 0, z); cp.grp.add(g);
+  box(g, w, 4.6, d, color || 0x2f7a5c, 0, 2.3, 0, { rough:.96 });
+  var n = Math.max(2, Math.round(Math.max(w, d) / 4));
+  for (var i = 0; i <= n; i++) {
+    var t = i / n - .5;
+    sph(g, 1.65, i % 2 ? 0x3f9a6c : 0x357f5e,
+      w >= d ? t * w : 0, 4.9, w >= d ? 0 : t * d, { sy:.78, rough:.96 });
+  }
+  aSolid(cp, x, z, w, d);
+  return g;
+}
+function advStoneWall(cp, x, z, w, d, hgt, color) {
+  box(cp.grp, w, hgt || 6, d, color || 0xb9a98e, x, (hgt || 6) / 2, z, { rough:.94 });
+  box(cp.grp, w + .35, .5, d + .35, 0x7a6a54, x, (hgt || 6) + .25, z, { rough:.9 });
+  aSolid(cp, x, z, w, d);
+}
+function advPerimeterTrees(cp, seed, rx, rz) {
+  var r = advRng(seed);
+  for (var i = 0; i < 42; i++) {
+    var a = i / 42 * Math.PI * 2 + r() * .08;
+    aTree(cp, Math.cos(a) * (rx + 8 + r() * 8), Math.sin(a) * (rz + 8 + r() * 8),
+      1.05 + r() * .75, i % 5 ? 0x3f8a4c : 0xf0a8c0, 0x6ec47e);
+  }
+}
+function advRelicMesh(kind, color) {
+  var g = new THREE.Group();
+  if (kind === "key") {
+    var bow = new THREE.Mesh(new THREE.TorusGeometry(.72, .16, 10, 24), mat(0xf0c030, .22, .72));
+    bow.position.x = -1.3; g.add(bow);
+    var shaft = cyl(g, .15, .15, 2.7, 0xf0c030, .25, 0, 0, { seg:10, metal:.72, rough:.22 });
+    shaft.rotation.z = Math.PI / 2;
+    box(g, .18, .9, .18, 0xf0c030, 1.25, -.45, 0, { metal:.72, rough:.22 });
+    box(g, .18, .65, .18, 0xf0c030, 1.68, -.32, 0, { metal:.72, rough:.22 });
+  } else if (kind === "core") {
+    var core = new THREE.Mesh(new THREE.OctahedronGeometry(1.05),
+      new THREE.MeshStandardMaterial({ color:color, roughness:.14, metalness:.25,
+        emissive:color, emissiveIntensity:.85, flatShading:true }));
+    core.scale.y = 1.25; g.add(core);
+    [0, Math.PI / 2].forEach(function (ry) {
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(1.45, .09, 8, 32),
+        new THREE.MeshStandardMaterial({ color:0xf0c030, roughness:.28, metalness:.65 }));
+      ring.rotation.y = ry; ring.rotation.x = .5; g.add(ring);
+    });
+  } else {
+    var gem = new THREE.Mesh(new THREE.OctahedronGeometry(1.15),
+      new THREE.MeshStandardMaterial({ color:color, roughness:.1, metalness:.2,
+        emissive:color, emissiveIntensity:.72, flatShading:true }));
+    gem.scale.set(.82, 1.65, .82); g.add(gem);
+  }
+  xGlow(g, 0, 0, 0, 6.4, color, .68);
+  return g;
+}
+function buildAdvPuzzleRelics(cp) {
+  var st = ADV.st.relics = { items:[], slots:[], carrying:null, placed:0, done:false };
+  aFlat(cp, 420, 420, aGroundTex("#79b978", ["rgba(90,170,100,.6)", "rgba(170,225,160,.5)"], 18), 0, -.08, 0);
+  aFlat(cp, 176, 168, aGroundTex("#8fd0a0", ["rgba(110,200,140,.6)", "rgba(210,240,200,.45)"], 20), 0, 0, 0);
+  aFlat(cp, 13, 150, aGroundTex("#e8dfca", ["rgba(200,185,150,.55)", "rgba(250,242,220,.7)"], 14), 0, .05, 2);
+  aFlat(cp, 150, 11, aGroundTex("#e8dfca", ["rgba(200,185,150,.55)", "rgba(250,242,220,.7)"], 14), 0, .06, 8);
+  /* 五个藏宝院子的树篱，入口都留着 */
+  advHedge(cp, -44, -62, 2.4, 36); advHedge(cp, -68, -38, 32, 2.4);
+  advHedge(cp, 44, -62, 2.4, 36); advHedge(cp, 68, -38, 32, 2.4);
+  advHedge(cp, -48, 8, 2.4, 34); advHedge(cp, -72, -14, 24, 2.4); advHedge(cp, -72, 30, 24, 2.4);
+  advHedge(cp, 48, 8, 2.4, 34); advHedge(cp, 72, -14, 24, 2.4); advHedge(cp, 72, 30, 24, 2.4);
+  advHedge(cp, -40, 62, 2.4, 36); advHedge(cp, -66, 40, 36, 2.4);
+  advHedge(cp, -22, -18, 18, 2.2); advHedge(cp, 22, -18, 18, 2.2);
+  advHedge(cp, -24, 34, 2.2, 20); advHedge(cp, 24, 34, 2.2, 20);
+  advHedge(cp, 58, 58, 28, 2.2); advHedge(cp, 58, 42, 2.2, 20);
+  /* 中央喷泉 */
+  cyl(cp.grp, 7.2, 7.8, 1.1, 0x9ab8c8, 0, .55, 8, { seg:30, rough:.7 });
+  cyl(cp.grp, 6.4, 6.4, .25, 0x3dc8e8, 0, 1.12, 8, { seg:30, rough:.15 });
+  cyl(cp.grp, 1.0, 1.6, 3.6, 0x9ab8c8, 0, 2.5, 8, { seg:14, rough:.7 });
+  var cry = new THREE.Mesh(new THREE.OctahedronGeometry(1.2),
+    new THREE.MeshStandardMaterial({ color:0x3ddc97, roughness:.14, emissive:0x1e8a5c,
+      emissiveIntensity:.8, flatShading:true }));
+  cry.position.set(0, 6.4, 8); cry.scale.y = 1.8; cp.grp.add(cry); st.crystal = cry;
+  aCircle(cp, 0, 8, 8);
+  advPerimeterTrees(cp, 4242, 84, 80);
+  [[-30, -48], [30, -48], [-32, 58], [36, 62], [-58, -22], [58, -22]].forEach(function (p, i) {
+    aTree(cp, p[0], p[1], 1.2, i % 2 ? 0xf0a8c0 : 0x8a5cff, 0xb07aff);
+  });
+  /* 北边祭坛：五色槽 + 终点门 */
+  aFlat(cp, 58, 30, aGroundTex("#4a3570", ["rgba(120,90,200,.6)", "rgba(240,192,48,.35)"], 8), 0, .09, -60);
+  [-1, 1].forEach(function (sgn) {
+    cyl(cp.grp, 1.15, 1.4, 13, 0xf0e8da, sgn * 25, 6.5, -62, { seg:14, rough:.8 });
+    sph(cp.grp, 1.2, 0xf0c030, sgn * 25, 13.8, -62, { metal:.55, rough:.3 });
+    aCircle(cp, sgn * 25, -62, 1.6);
+  });
+  box(cp.grp, 54, 1.8, 3, 0x6a4a9e, 0, 13.4, -62, { rough:.7 });
+  aSign(cp.grp, 0, 16.6, -62, 0, 14, "五核祭坛", "#3a2a6e", "宝物放进同色的槽");
+  var defs = [
+    { id:"red", name:"红能量核心", kind:"core", color:0xff4d6a, x:-66, z:-60, where:"西北院" },
+    { id:"blue", name:"蓝宝石", kind:"gem", color:0x3a9ad8, x:66, z:-60, where:"东北院" },
+    { id:"green", name:"绿能量核心", kind:"core", color:0x2fbf71, x:-70, z:8, where:"西院" },
+    { id:"gold", name:"金钥匙", kind:"key", color:0xf0b020, x:70, z:8, where:"东院" },
+    { id:"purple", name:"紫宝石", kind:"gem", color:0x8a5cff, x:-64, z:62, where:"西南院" }
+  ];
+  defs.forEach(function (d, i) {
+    cyl(cp.grp, 2.3, 2.8, 1.1, 0x8a94a8, d.x, .55, d.z, { seg:20, rough:.85 });
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(.7, 1.6, 34, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color:d.color, transparent:true, opacity:.15,
+        depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending }));
+    beam.position.set(d.x, 17, d.z); cp.grp.add(beam);
+    var mesh = advRelicMesh(d.kind, d.color);
+    mesh.position.set(d.x, 2.8, d.z); cp.grp.add(mesh);
+    var item = { d:d, g:mesh, beam:beam, x:d.x, z:d.z, placed:false };
+    st.items.push(item);
+    var sx = (i - 2) * 10, sz = -54 + Math.abs(i - 2) * 2.2;
+    cyl(cp.grp, 2.5, 3.0, 1.7, 0xd8cfbc, sx, .85, sz, { seg:20, rough:.8 });
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(1.85, .16, 8, 30),
+      new THREE.MeshStandardMaterial({ color:d.color, roughness:.3, emissive:d.color,
+        emissiveIntensity:.55 }));
+    ring.rotation.x = Math.PI / 2; ring.position.set(sx, 1.82, sz); cp.grp.add(ring);
+    var slotBeam = new THREE.Mesh(new THREE.CylinderGeometry(.55, 1.3, 20, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color:d.color, transparent:true, opacity:.1,
+        depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending }));
+    slotBeam.position.set(sx, 10, sz); cp.grp.add(slotBeam);
+    var sp = nameSprite(d.name + "槽"); sp.position.set(sx, 6.2, sz); sp.scale.set(3.6, 1.26, 1);
+    cp.grp.add(sp);
+    aCircle(cp, sx, sz, 2.2);
+    st.slots.push({ d:d, item:item, x:sx, z:sz, ring:ring, beam:slotBeam, filled:false });
+  });
+  aFinishPortal(cp, 0, -71, 0);
+  aSign(cp.grp, 0, 8.6, 74, Math.PI, 14, "五核祭坛", "#3a2a6e", "一次拿一件 · 看彩色光柱找宝");
+  aReturnPortal(cp, 16, 70, Math.PI);
+}
+function enterAdvPuzzleRelics() {
+  var st = ADV.st.relics;
+  st.carrying = null; st.placed = 0; st.done = false;
+  st.items.forEach(function (it) {
+    it.placed = false; it.x = it.d.x; it.z = it.d.z;
+    it.g.visible = true; it.beam.visible = true; it.g.position.set(it.x, 2.8, it.z);
+  });
+  st.slots.forEach(function (sl) {
+    sl.filled = false; sl.beam.material.opacity = .1; sl.ring.material.emissiveIntensity = .55;
+  });
+  advResetFinish("puzzle");
+  ADV.taskText = "跟着彩色光柱找宝物 · 走近按 E 捡起";
+  ADV.taskDist = "宝物 0/5";
+  ADV.hudSub = "一次只能拿一件 · 祭坛在最北边";
+}
+function updateAdvPuzzleRelics(dt, t) {
+  var st = ADV.st.relics, p = advLocal();
+  if (st.crystal) { st.crystal.rotation.y = t * .9; st.crystal.position.y = 6.4 + Math.sin(t * 1.7) * .4; }
+  st.items.forEach(function (it, i) {
+    it.g.rotation.y = t * 1.8 + i;
+    if (st.carrying === it) it.g.position.set(p.x, 4.6 + Math.sin(t * 3) * .18, p.z);
+    else if (!it.placed) it.g.position.y = 2.8 + Math.sin(t * 2.2 + i * 1.6) * .3;
+  });
+}
+function buildAdvPuzzleCrates(cp) {
+  var st = ADV.st.crates = { crates:[], pads:[], platforms:[], hasKey:false, done:false, scrapeT:0 };
+  aFlat(cp, 420, 420, aGroundTex("#79b978", ["rgba(90,170,100,.6)", "rgba(170,225,160,.5)"], 18), 0, -.08, 0);
+  aFlat(cp, 172, 164, aGroundTex("#d8c8a8", ["rgba(190,170,135,.6)", "rgba(245,232,205,.65)"], 20), 0, 0, 0);
+  aFlat(cp, 14, 150, aGroundTex("#b9a888", ["rgba(160,145,115,.6)", "rgba(220,205,175,.6)"], 12), 0, .05, 0);
+  advPerimeterTrees(cp, 5151, 82, 78);
+  /* 仓库神殿的石墙和柱子：留足推箱子的车道 */
+  advStoneWall(cp, -42, -8, 2.6, 42, 7); advStoneWall(cp, 42, -8, 2.6, 42, 7);
+  advStoneWall(cp, -62, 22, 34, 2.6, 7); advStoneWall(cp, 62, 22, 34, 2.6, 7);
+  advStoneWall(cp, -24, 42, 20, 2.4, 6); advStoneWall(cp, 24, 42, 20, 2.4, 6);
+  advStoneWall(cp, -66, -52, 28, 2.6, 7); advStoneWall(cp, 66, -52, 28, 2.6, 7);
+  [[-18, -18], [18, -18], [-18, 18], [18, 18], [-58, 48], [58, 48], [-58, -12], [58, -12]]
+    .forEach(function (p) {
+      cyl(cp.grp, 1.15, 1.4, 10.5, 0xd8cfbc, p[0], 5.25, p[1], { seg:14, rough:.85 });
+      box(cp.grp, 3.2, .7, 3.2, 0x7a6a54, p[0], 10.8, p[1], { rough:.85 });
+      aCircle(cp, p[0], p[1], 1.6);
+    });
+  /* 高台：不站箱子跳不上去 */
+  var plat = { x:0, z:-52, w:22, d:14, top:2.9 };
+  st.platforms.push(plat);
+  box(cp.grp, plat.w, plat.top, plat.d, 0x9a8ab0, plat.x, plat.top / 2, plat.z, { rough:.9 });
+  box(cp.grp, plat.w + .8, .42, plat.d + .8, 0x6a4a9e, plat.x, plat.top + .1, plat.z, { rough:.75 });
+  [-9, 9].forEach(function (x) {
+    var cry = new THREE.Mesh(new THREE.OctahedronGeometry(1.15),
+      new THREE.MeshStandardMaterial({ color:0xb07aff, roughness:.15, emissive:0x6a3ad8,
+        emissiveIntensity:.8, flatShading:true }));
+    cry.position.set(x, plat.top + 2.4, -57); cry.scale.y = 2; cp.grp.add(cry);
+  });
+  aSign(cp.grp, 0, 10.5, -58, 0, 13, "高处钥匙", "#3a2a6e", "箱子推到台下光圈再跳上来");
+  st.keyMesh = advRelicMesh("key", 0xf0b020);
+  st.keyMesh.position.set(0, plat.top + 1.9, -54); cp.grp.add(st.keyMesh);
+  var keyBeam = new THREE.Mesh(new THREE.CylinderGeometry(.6, 1.4, 30, 12, 1, true),
+    new THREE.MeshBasicMaterial({ color:0xffd94d, transparent:true, opacity:.16,
+      depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending }));
+  keyBeam.position.set(0, 15, -54); cp.grp.add(keyBeam); st.keyBeam = keyBeam;
+  /* 三个目标光圈 */
+  [[-58, -32, "西光圈", 0x3a9ad8], [58, -32, "东光圈", 0x2fbf71],
+   [0, -41.5, "台下光圈", 0xf0b020]].forEach(function (d) {
+    var ring = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.75, 36),
+      new THREE.MeshBasicMaterial({ color:d[3], transparent:true, opacity:.9, side:THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(d[0], .14, d[1]); cp.grp.add(ring);
+    var inner = new THREE.Mesh(new THREE.CircleGeometry(2.0, 36),
+      new THREE.MeshBasicMaterial({ color:d[3], transparent:true, opacity:.18, side:THREE.DoubleSide }));
+    inner.rotation.x = -Math.PI / 2; inner.position.set(d[0], .12, d[1]); cp.grp.add(inner);
+    var beam = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 2.0, 26, 14, 1, true),
+      new THREE.MeshBasicMaterial({ color:d[3], transparent:true, opacity:.13,
+        depthWrite:false, side:THREE.DoubleSide, blending:THREE.AdditiveBlending }));
+    beam.position.set(d[0], 13, d[1]); cp.grp.add(beam);
+    var sp = nameSprite(d[2]); sp.position.set(d[0], 6.4, d[1]); sp.scale.set(3.4, 1.2, 1); cp.grp.add(sp);
+    st.pads.push({ x:d[0], z:d[1], name:d[2], color:d[3], ring:ring, beam:beam, crate:null });
+  });
+  /* 三个可推可站的木箱 */
+  [[-34, 8], [34, 8], [0, 2]].forEach(function (p, i) {
+    var g = new THREE.Group(); g.position.set(p[0], 0, p[1]); cp.grp.add(g);
+    box(g, 2.8, 1.55, 2.8, 0xb07a44, 0, .775, 0, { rough:.88 });
+    [-1.42, 1.42].forEach(function (z) {
+      box(g, 2.95, .24, .12, 0x7a522c, 0, 1.42, z, { rough:.9 });
+      box(g, 2.95, .24, .12, 0x7a522c, 0, .16, z, { rough:.9 });
+      var diag = box(g, 3.2, .2, .1, 0x8a6236, 0, .78, z, { rough:.9 });
+      diag.rotation.z = .48;
+    });
+    [-1.42, 1.42].forEach(function (x) {
+      box(g, .12, .24, 2.95, 0x7a522c, x, 1.42, 0, { rough:.9 });
+      box(g, .12, .24, 2.95, 0x7a522c, x, .16, 0, { rough:.9 });
+    });
+    box(g, 3.0, .16, 3.0, 0xc98e52, 0, 1.6, 0, { rough:.88 });
+    var stripe = box(g, 3.04, .18, .7, [0x3a9ad8, 0x2fbf71, 0xf0b020][i], 0, 1.68, 0, { rough:.7 });
+    st.crates.push({ g:g, stripe:stripe, x:p[0], z:p[1], startX:p[0], startZ:p[1],
+      size:2.8, top:1.72, locked:false, pad:null });
+  });
+  /* 重置拉杆 */
+  var lever = new THREE.Group(); lever.position.set(-13, 0, 62); cp.grp.add(lever);
+  box(lever, 2.4, 1.2, 2.4, 0x5a6a7a, 0, .6, 0, { rough:.7, metal:.35 });
+  var arm = cyl(lever, .09, .09, 2.6, 0xb9c6d4, 0, 2.2, 0, { seg:8, metal:.65 });
+  arm.rotation.z = -.5;
+  sph(lever, .42, 0xff4d6a, -1.15, 3.35, 0, { rough:.35 });
+  var lsp = nameSprite("重置箱子", "推错了拉我"); lsp.position.y = 5.4; lsp.scale.set(3.4, 1.2, 1);
+  lever.add(lsp); aCircle(cp, -13, 62, 1.5);
+  aFinishPortal(cp, 0, -69, 0);
+  aSign(cp.grp, 0, 8.6, 72, Math.PI, 15, "推箱子神殿", "#3a2a6e", "走着顶箱子就能推 · 箱子顶能站");
+  aReturnPortal(cp, 17, 68, Math.PI);
+}
+function advResetCrates(announce) {
+  var st = ADV.st.crates; if (!st) return;
+  st.pads.forEach(function (pad) {
+    pad.crate = null; pad.beam.visible = true; pad.ring.material.opacity = .9;
+  });
+  st.crates.forEach(function (c) {
+    c.x = c.startX; c.z = c.startZ; c.locked = false; c.pad = null;
+    c.g.position.set(c.x, 0, c.z);
+  });
+  if (announce) {
+    sfx("good");
+    toast("箱子全部回原位了", st.hasKey ? "钥匙还留着，再把三个箱子推到光圈" : "重新推，这次看准光柱", 2200);
+    advCrateTask();
+  }
+}
+function advCrateTask() {
+  var st = ADV.st.crates, done = st.pads.filter(function (p) { return p.crate; }).length;
+  ADV.taskDist = "箱子 " + done + "/3";
+  ADV.taskText = st.hasKey && done >= 3 ? "走进高台后面的终点传送门"
+    : done >= 3 ? "站上台下箱子，跳上高台拿钥匙"
+    : st.hasKey ? "钥匙到手 · 把剩下的箱子推到光圈"
+    : "把 3 个箱子推到光圈 · 台下箱子能站上去拿钥匙";
+  ADV.hudSub = "走着顶住箱子就能推 · 右边按钮可重置";
+}
+function enterAdvPuzzleCrates() {
+  var st = ADV.st.crates;
+  st.hasKey = false; st.done = false; st.keyMesh.visible = true; st.keyBeam.visible = true;
+  advResetCrates(false);
+  advResetFinish("puzzle");
+  advCrateTask();
+}
+function advCrateCanMove(st, crate, x, z) {
+  var cp = CAMPUSES.advPuzzleCrates;
+  if (x < -78 || x > 78 || z < -74 || z > 74) return false;
+  if (collides(cp.cx + x, z, 1.28)) return false;
+  return !st.crates.some(function (o) {
+    return o !== crate && Math.abs(o.x - x) < 2.88 && Math.abs(o.z - z) < 2.88;
+  });
+}
+function advCrateCheckDone(st) {
+  var done = st.pads.filter(function (p) { return p.crate; }).length;
+  advCrateTask();
+  if (done >= 3 && st.hasKey && !st.done) {
+    st.done = true;
+    var cfg = advStageCfg("puzzle");
+    advCompleteStage("puzzle", { reward:cfg.reward, xp:cfg.xp,
+      headline:"神殿机关全部打开了！", toast:"高台后面的金色终点传送门亮了",
+      task:"走进高台后面的金色终点传送门", hud:"3 个箱子到位 · 钥匙已到手",
+      detail:"推好 3 个箱子，站上箱子拿到高处钥匙" });
+  }
+}
+function updateAdvPuzzleCrates(dt, t) {
+  var st = ADV.st.crates, cp = CAMPUSES.advPuzzleCrates;
+  st.keyMesh.rotation.y = t * 2.2;
+  st.keyMesh.position.y = st.platforms[0].top + 1.9 + Math.sin(t * 2.4) * .25;
+  st.scrapeT -= dt;
+  st.crates.forEach(function (c) {
+    var p = advLocal(), half = c.size / 2 + .62;
+    var dx = p.x - c.x, dz = p.z - c.z;
+    if (S.y < c.top - .25 && Math.abs(dx) < half && Math.abs(dz) < half) {
+      var penX = half - Math.abs(dx), penZ = half - Math.abs(dz);
+      var axis = penX < penZ ? "x" : "z";
+      var dir = axis === "x" ? (dx < 0 ? 1 : -1) : (dz < 0 ? 1 : -1);
+      var amount = Math.min(axis === "x" ? penX : penZ, dt * 7.2 + .015);
+      if (!c.locked) {
+        var nx = c.x + (axis === "x" ? dir * amount : 0);
+        var nz = c.z + (axis === "z" ? dir * amount : 0);
+        if (advCrateCanMove(st, c, nx, nz)) {
+          c.x = nx; c.z = nz;
+          if (st.scrapeT <= 0) { st.scrapeT = .32; advNoise(.16, .035, 240); }
+          var pad = st.pads.filter(function (pd) {
+            return !pd.crate && Math.hypot(pd.x - c.x, pd.z - c.z) < 1.3;
+          })[0];
+          if (pad) {
+            c.x = pad.x; c.z = pad.z; c.locked = true; c.pad = pad; pad.crate = c;
+            pad.beam.visible = false; pad.ring.material.opacity = .35;
+            advBurst(cp.cx + c.x, 2.4, c.z, pad.color, 46); sfx("great");
+            toast(pad.name + "的箱子到位！",
+              pad.name === "台下光圈" ? "跳上箱子，再跳上高台拿钥匙" : "还剩 " +
+                (3 - st.pads.filter(function (q) { return q.crate; }).length) + " 个光圈", 2200);
+            advCrateCheckDone(st);
+          }
+        }
+      }
+      if (axis === "x") { S.x = cp.cx + c.x + (dx < 0 ? -half : half); S.vx = 0; }
+      else { S.z = c.z + (dz < 0 ? -half : half); S.vz = 0; }
+    }
+    c.g.position.set(c.x, 0, c.z);
+  });
+  if (!st.hasKey && S.y > 2.45 && advDist(0, -54) < 3.6) {
+    st.hasKey = true; st.keyMesh.visible = false; st.keyBeam.visible = false;
+    advBurst(S.x, S.y + 2.4, S.z, 0xffd94d, 56); sfx("great");
+    toast("高处钥匙到手！", "三个箱子都到位，终点门就会亮", 2400);
+    advCrateCheckDone(st);
+  }
+}
+function advDynamicCollides(x, z, r) {
+  if (S.campus !== "advPuzzleCrates" || !ADV.st.crates) return false;
+  var cp = CAMPUSES.advPuzzleCrates;
+  return ADV.st.crates.platforms.some(function (pl) {
+    return S.y < pl.top - 1.0 &&
+      Math.abs(x - (cp.cx + pl.x)) < pl.w / 2 + r && Math.abs(z - pl.z) < pl.d / 2 + r;
+  });
+}
+function advDynamicInteracts() {
+  var list = [];
+  if (S.campus === "advPuzzleRelics" && ADV.st.relics) {
+    var st = ADV.st.relics, cp = CAMPUSES.advPuzzleRelics;
+    if (!st.carrying) st.items.forEach(function (it) {
+      if (!it.placed) list.push({ id:"adv:relic:" + it.d.id, dyn:"advPuzzle", action:"pickup",
+        item:it, name:it.d.where + " · " + it.d.name, verb:"捡起" + it.d.name,
+        x:cp.cx + it.x, z:it.z, badge:"宝" });
+    });
+    else st.slots.forEach(function (sl) {
+      if (!sl.filled) list.push({ id:"adv:slot:" + sl.d.id, dyn:"advPuzzle", action:"place",
+        slot:sl, name:sl.d.name + "槽", verb:"放进" + sl.d.name + "槽",
+        x:cp.cx + sl.x, z:sl.z, badge:"槽" });
+    });
+  }
+  if (S.campus === "advPuzzleCrates" && ADV.st.crates) {
+    var cp2 = CAMPUSES.advPuzzleCrates;
+    list.push({ id:"adv:crate-reset", dyn:"advPuzzle", action:"resetCrates",
+      name:"重置拉杆", verb:"重置全部箱子", x:cp2.cx - 13, z:58.5, badge:"杆" });
+  }
+  if (S.campus === "advRaceBike" && ADV.st.bikeRace && !S.bike && ADV.st.bikeRace.bike) {
+    var b = ADV.st.bikeRace.bike;
+    list.push({ id:"adv:race-bike", dyn:"advPuzzle", action:"bike",
+      name:"比赛共享单车", verb:"骑上共享单车", x:b.x, z:b.z, badge:"车" });
+  }
+  return list;
+}
+function advPuzzleInteract(it) {
+  if (it.action === "resetCrates") return advResetCrates(true);
+  if (it.action === "bike") return mountBike(ADV.st.bikeRace.bike);
+  var st = ADV.st.relics; if (!st) return;
+  if (it.action === "pickup" && !st.carrying && !it.item.placed) {
+    st.carrying = it.item; it.item.beam.visible = false;
+    sfx("good"); advBurst(S.x, 2.6, S.z, it.item.d.color, 34);
+    ADV.taskText = "拿着" + it.item.d.name + " · 去北边祭坛的同色槽";
+    ADV.hudSub = "宝物在头顶跟着你 · 祭坛槽有名字";
+    toast("捡起" + it.item.d.name, "去最北边祭坛，放进" + it.item.d.name + "槽", 2200);
+    S.nearId = null; updatePrompt();
+    return;
+  }
+  if (it.action === "place" && st.carrying) {
+    if (it.slot.item !== st.carrying) {
+      sfx("bad");
+      toast("颜色不对", "你拿的是" + st.carrying.d.name + "，找同色的槽", 1900);
+      return;
+    }
+    var item = st.carrying; st.carrying = null; item.placed = true;
+    it.slot.filled = true; it.slot.beam.material.opacity = .3;
+    it.slot.ring.material.emissiveIntensity = 1.2;
+    item.g.position.set(it.slot.x, 3.4, it.slot.z);
+    st.placed++;
+    advBurst(CAMPUSES.advPuzzleRelics.cx + it.slot.x, 3.6, it.slot.z, item.d.color, 58);
+    sfx("great");
+    ADV.taskDist = "宝物 " + st.placed + "/5";
+    if (st.placed >= 5 && !st.done) {
+      st.done = true;
+      var cfg = advStageCfg("puzzle");
+      advCompleteStage("puzzle", { reward:cfg.reward, xp:cfg.xp,
+        headline:"五核祭坛点亮了！", toast:"祭坛后面的金色终点传送门开了",
+        task:"走进祭坛后面的金色终点传送门", hud:"5 件宝物全部归位",
+        detail:"找齐 5 件宝物并放进对应颜色的祭坛槽" });
+    } else {
+      ADV.taskText = "还差 " + (5 - st.placed) + " 件宝物 · 看彩色光柱";
+      ADV.hudSub = "一次只能拿一件 · 祭坛在最北边";
+      toast(item.d.name + "归位！", "已经 " + st.placed + "/5 件", 2000);
+    }
+    S.nearId = null; updatePrompt(); advRefreshHud();
+  }
+}
+$("advResetBtn").addEventListener("click", function () { advResetCrates(true); });
+/* ---- 竞速高难关：共享单车长赛道 ----
+   样条赛道带真实高程：路面上坡变慢、下坡变快，草地减速，窄桥掉下去
+   回检查点并罚时。骑行直接复用校园共享单车（摇杆/WASD/Shift/E）。 */
+ADV.st.bikeRace = null;
+function advBikeElevation(u) {
+  var keys = [[0,0],[.14,2.2],[.24,5.4],[.36,1.4],[.46,3.4],[.56,3.4],
+              [.68,7.0],[.8,3.0],[.9,1.0],[1,0]];
+  for (var i = 0; i < keys.length - 1; i++) {
+    if (u <= keys[i + 1][0]) {
+      var t = (u - keys[i][0]) / (keys[i + 1][0] - keys[i][0]);
+      t = t * t * (3 - 2 * t);
+      return lerp(keys[i][1], keys[i + 1][1], t);
+    }
+  }
+  return 0;
+}
+function advRibbon(cp, samples, rowsFn, material, skipFn) {
+  var pos = [], uv = [], idx = [], cols = 0;
+  samples.forEach(function (sm, i) {
+    var rows = rowsFn(sm); cols = rows.length;
+    rows.forEach(function (row) {
+      pos.push(sm.x + sm.nx * row.off, row.y, sm.z + sm.nz * row.off);
+      uv.push(row.u == null ? .5 : row.u, sm.u * 110);
+    });
+    if (i && !(skipFn && skipFn(samples[i - 1], sm))) {
+      for (var c = 0; c < cols - 1; c++) {
+        var a = (i - 1) * cols + c, b = a + cols;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+  });
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  var mesh = new THREE.Mesh(geo, material);
+  mesh.receiveShadow = true; cp.grp.add(mesh);
+  return mesh;
+}
+function buildAdvRaceBike(cp) {
+  var st = ADV.st.bikeRace = { samples:[], gates:[], obstacles:[], time:0, next:0,
+    penalties:0, started:false, done:false, rideSlow:0, prevSpeed:0, fallCd:0 };
+  aFlat(cp, 520, 520, aGroundTex("#6fae6a", ["rgba(85,165,95,.6)", "rgba(165,220,155,.5)"], 24), 0, -.08, 0);
+  var points = [[-108,88],[-72,90],[-40,72],[-56,40],[-90,20],[-84,-20],[-47,-38],
+    [-18,-17],[8,-34],[0,-70],[38,-90],[76,-74],[63,-36],[93,-10],[106,27],[77,53],[88,87],[112,92]]
+    .map(function (p) { return new THREE.Vector3(p[0], 0, p[1]); });
+  var curve = new THREE.CatmullRomCurve3(points, false, "centripetal", .5);
+  var pts = curve.getSpacedPoints(380);
+  pts.forEach(function (pt, i) {
+    var u = i / (pts.length - 1), tan = curve.getTangentAt(u);
+    var len = Math.hypot(tan.x, tan.z) || 1, tx = tan.x / len, tz = tan.z / len;
+    var bridge = u > .465 && u < .555;
+    var narrow = clamp(Math.min((u - .435) / .03, (.585 - u) / .03), 0, 1);
+    st.samples.push({ x:pt.x, z:pt.z, y:advBikeElevation(u), tx:tx, tz:tz,
+      nx:tz, nz:-tx, u:u, bridge:bridge, half:lerp(5.3, 2.7, narrow) });
+  });
+  st.length = curve.getLength();
+  var bridgeMid = st.samples[Math.floor(st.samples.length * .51)];
+  var lake = new THREE.Mesh(new THREE.CircleGeometry(36, 44),
+    new THREE.MeshStandardMaterial({ color:0x2f9ec8, roughness:.14, metalness:.08 }));
+  lake.rotation.x = -Math.PI / 2; lake.position.set(bridgeMid.x, .04, bridgeMid.z);
+  lake.scale.set(1.25, .82, 1); cp.grp.add(lake);
+  advRibbon(cp, st.samples, function (sm) {
+    return [{ off:-sm.half - 6.5, y:-.02, u:0 }, { off:-sm.half, y:sm.y - .08, u:.25 },
+            { off:sm.half, y:sm.y - .08, u:.75 }, { off:sm.half + 6.5, y:-.02, u:1 }];
+  }, new THREE.MeshStandardMaterial({ color:0x8a9a68, roughness:.97, side:THREE.DoubleSide }),
+  function (a, b) { return a.bridge || b.bridge; });
+  var roadTex = canvasTex(256, 256, function (g, W, H) {
+    g.fillStyle = "#3d4652"; g.fillRect(0, 0, W, H);
+    var r = advRng(60606);
+    for (var i = 0; i < 1800; i++) {
+      g.fillStyle = i % 2 ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.16)";
+      g.fillRect(r() * W, r() * H, 2.5, 2.5);
+    }
+    g.fillStyle = "#f2f4f8"; g.fillRect(7, 0, 7, H); g.fillRect(W - 14, 0, 7, H);
+    g.fillStyle = "#e04a5a";
+    for (i = 0; i < 4; i++) { g.fillRect(0, i * 64, 7, 32); g.fillRect(W - 7, i * 64 + 32, 7, 32); }
+    g.fillStyle = "#ffd23d"; g.fillRect(W / 2 - 4, 18, 8, 92);
+  });
+  roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
+  advRibbon(cp, st.samples, function (sm) {
+    return [{ off:-sm.half, y:sm.y + .06, u:0 }, { off:sm.half, y:sm.y + .06, u:1 }];
+  }, new THREE.MeshStandardMaterial({ map:roadTex, roughness:.9, side:THREE.DoubleSide }));
+  /* 窄桥：木栏杆 + 桥墩 */
+  st.samples.forEach(function (sm, i) {
+    if (!sm.bridge || i % 5) return;
+    [-1, 1].forEach(function (sgn) {
+      var x = sm.x + sm.nx * sgn * 3.05, z = sm.z + sm.nz * sgn * 3.05;
+      cyl(cp.grp, .11, .13, 1.7, 0x7a522c, x, sm.y + .85, z, { seg:8, rough:.9 });
+      var next = st.samples[Math.min(st.samples.length - 1, i + 5)];
+      if (next.bridge) tubeBetween(cp.grp, [x, sm.y + 1.65, z],
+        [next.x + next.nx * sgn * 3.05, next.y + 1.65, next.z + next.nz * sgn * 3.05],
+        .09, mat(0x8a6236, .9));
+    });
+    if (i % 15 === 0) cyl(cp.grp, 1.1, 1.5, sm.y + 1, 0x6a7076, sm.x, sm.y / 2, sm.z,
+      { seg:12, rough:.9 });
+  });
+  function sampleAt(u) { return st.samples[Math.round(u * (st.samples.length - 1))]; }
+  st.sampleAt = sampleAt;
+  /* 八个检查点 */
+  [.12, .24, .36, .48, .60, .72, .84, .94].forEach(function (u, i) {
+    var sm = sampleAt(u), g = new THREE.Group();
+    g.position.set(sm.x, sm.y, sm.z); g.rotation.y = Math.atan2(sm.tx, sm.tz); cp.grp.add(g);
+    [-1, 1].forEach(function (sgn) {
+      cyl(g, .22, .28, 8.5, 0x3a6ad8, sgn * (sm.half + .7), 4.25, 0, { seg:10, rough:.6 });
+      sph(g, .55, 0xffd23d, sgn * (sm.half + .7), 8.9, 0, { rough:.4 });
+    });
+    var ringMat = new THREE.MeshStandardMaterial({ color:0x8fa8c0, roughness:.35, metalness:.4,
+      emissive:0x223244, emissiveIntensity:.3, transparent:true, opacity:.9 });
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(Math.max(3.4, sm.half + .4), .24, 10, 38), ringMat);
+    ring.position.y = 4.6; g.add(ring);
+    var beamMat = new THREE.MeshBasicMaterial({ color:0xffd23d, transparent:true, opacity:0,
+      blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide });
+    var col = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 3.0, 48, 14, 1, true), beamMat);
+    col.position.y = 24; g.add(col);
+    var sp = nameSprite("检查点 " + (i + 1)); sp.position.y = 10.6; sp.scale.set(3.8, 1.33, 1); g.add(sp);
+    st.gates.push({ u:u, sm:sm, ring:ring, ringMat:ringMat, beamMat:beamMat });
+  });
+  /* 路障 / 锥桶 / 箱子 / 横杆 / 草垛 */
+  [[.07,"cones",-2.5],[.16,"crates",2.7],[.215,"barrier",-1],[.30,"hay",0],
+   [.39,"cones",3.0],[.44,"crates",-3.0],[.60,"barrier",1],[.665,"cones",0],
+   [.74,"crates",-2.7],[.81,"hay",3.0],[.88,"cones",-3.0],[.965,"crates",2.5]]
+  .forEach(function (d) {
+    var sm = sampleAt(d[0]), g = new THREE.Group();
+    g.position.set(sm.x, sm.y + .06, sm.z); g.rotation.y = Math.atan2(sm.tx, sm.tz); cp.grp.add(g);
+    function addObstacle(off, r, label) {
+      var x = sm.x + sm.nx * off, z = sm.z + sm.nz * off;
+      cp.circles.push({ x:cp.cx + x, z:z, r:r });
+      st.obstacles.push({ x:x, z:z, r:r, label:label, cd:0 });
+    }
+    if (d[1] === "cones") {
+      [-1.6, 0, 1.6].forEach(function (off) {
+        var cone = new THREE.Mesh(new THREE.ConeGeometry(.62, 1.75, 14),
+          new THREE.MeshStandardMaterial({ color:0xff6a2e, roughness:.7 }));
+        cone.position.set(d[2] + off, .88, 0); cone.castShadow = true; g.add(cone);
+        cyl(g, .42, .5, .3, 0xffffff, d[2] + off, .85, 0, { seg:14, rough:.7 });
+        box(g, 1.15, .12, 1.15, 0xd84f1e, d[2] + off, .06, 0, { rough:.8 });
+      });
+      addObstacle(d[2], 1.75, "锥桶");
+    } else if (d[1] === "crates") {
+      [[0,0,0],[2.2,0,.4],[1.0,1.85,-.2]].forEach(function (c) {
+        var crate = box(g, 2.1, 1.8, 2.1, 0xb07a44, d[2] + c[0] - 1, .9 + c[1], c[2], { rough:.88 });
+        crate.rotation.y = c[2];
+        box(g, 2.25, .2, 2.25, 0x7a522c, d[2] + c[0] - 1, 1.82 + c[1], c[2], { rough:.9 });
+      });
+      addObstacle(d[2] + .2, 2.0, "箱子");
+    } else if (d[1] === "hay") {
+      var bale = cyl(g, 1.35, 1.35, 2.7, 0xe0bc6a, d[2], 1.35, 0, { seg:18, rough:.95 });
+      bale.rotation.z = Math.PI / 2;
+      addObstacle(d[2], 1.55, "草垛路障");
+    } else {
+      var sgn = d[2];
+      cyl(g, .18, .24, 3.2, 0x39465e, sgn * 5.4, 1.6, 0, { seg:10, metal:.5 });
+      box(g, 1.2, 1.5, 1.2, 0xe04a5a, sgn * 5.4, .75, 0, { rough:.7 });
+      var arm = box(g, 6.2, .34, .34, 0xffffff, sgn * 2.5, 2.65, 0, { rough:.6 });
+      [-2.2, 0, 2.2].forEach(function (off) {
+        box(g, 1.15, .38, .38, 0xe04a5a, sgn * 2.5 + off, 2.65, 0, { rough:.6 });
+      });
+      sph(g, .34, 0xff2a4a, sgn * 5.4, 3.55, 0, { rough:.3 });
+      [0, 2.2, 4.4].forEach(function (off) { addObstacle(sgn * off, 1.05, "横杆"); });
+    }
+  });
+  var r = advRng(98765);
+  for (var i = 0; i < 150; i++) {
+    var x = (r() - .5) * 300, z = (r() - .5) * 270;
+    var near = st.samples.some(function (sm, j) {
+      return j % 4 === 0 && Math.hypot(sm.x - x, sm.z - z) < 14;
+    });
+    if (near || Math.hypot(x - bridgeMid.x, z - bridgeMid.z) < 38) continue;
+    if (i % 6 === 5) aRock(cp, x, z, .9 + r() * 1.1);
+    else if (i % 3 === 2) aPine(cp, x, z, 1.05 + r() * .8);
+    else aTree(cp, x, z, .95 + r() * .8, i % 7 ? 0x3f8a4c : 0xf0a8c0, 0x6ec47e);
+  }
+  [[-128,-72,34],[126,-82,40],[0,126,46],[-132,42,30],[132,62,34]].forEach(function (h2) {
+    sph(cp.grp, h2[2], 0x5d9a68, h2[0], -h2[2] * .72, h2[1], { sy:.55, rough:1, cast:false });
+  });
+  var start = st.samples[0], fin = st.samples[st.samples.length - 1];
+  aSign(cp.grp, start.x + 4, 9.5, start.z - 8, Math.PI / 2, 15, "单车长赛道", "#1e3a6e",
+    "8 个检查点 · 窄桥小心");
+  st.finishX = fin.x + fin.tx * 7; st.finishZ = fin.z + fin.tz * 7;
+  aFinishPortal(cp, st.finishX, st.finishZ, Math.atan2(-fin.tx, -fin.tz));
+  aReturnPortal(cp, start.x + 2, start.z + 13, Math.PI);
+  st.bike = buildBike({ color:0x1fb6a6 });
+  st.bike.advRace = true; st.bike.grp.visible = false;
+  var tag = nameSprite("比赛共享单车", "按 E 骑走");
+  tag.position.y = 3.1; tag.scale.set(2.8, .98, 1); st.bike.grp.add(tag);
+}
+function advBikeNearest(x, z) {
+  var st = ADV.st.bikeRace; if (!st) return null;
+  var best = null, bestD = 1e9;
+  st.samples.forEach(function (sm) {
+    var d = Math.hypot(sm.x - x, sm.z - z);
+    if (d < bestD) { bestD = d; best = sm; }
+  });
+  best._dist = bestD;
+  best._lat = (x - best.x) * best.nx + (z - best.z) * best.nz;
+  return best;
+}
+function advBikeGroundHeight() {
+  var st = ADV.st.bikeRace; if (!st) return 0;
+  var p = advLocal(), sm = advBikeNearest(p.x, p.z);
+  if (!sm || sm._dist > 20) return 0;
+  var lat = Math.abs(sm._lat);
+  if (sm.bridge) return lat <= sm.half + .45 ? sm.y : 0;
+  if (lat <= sm.half) return sm.y;
+  if (lat >= sm.half + 6.5) return 0;
+  return sm.y * (1 - (lat - sm.half) / 6.5);
+}
+function advSpeedFactor() {
+  if (S.campus !== "advRaceBike" || !ADV.st.bikeRace) return 1;
+  var st = ADV.st.bikeRace, p = advLocal(), sm = advBikeNearest(p.x, p.z);
+  if (!sm) return 1;
+  var f = st.rideSlow > 0 ? .45 : 1;
+  if (Math.abs(sm._lat) > sm.half + .6 && !sm.bridge) f *= .56;   /* 草地 */
+  var i = st.samples.indexOf(sm);
+  var a = st.samples[Math.max(0, i - 4)], b = st.samples[Math.min(st.samples.length - 1, i + 4)];
+  var grade = (b.y - a.y) / Math.max(1, Math.hypot(b.x - a.x, b.z - a.z));
+  var along = S.vx * sm.tx + S.vz * sm.tz;
+  if (Math.abs(along) > 2) f *= along * grade > 0 ? .76 : 1.2;    /* 上坡慢 / 下坡快 */
+  return f;
+}
+function advBikeGates() {
+  var st = ADV.st.bikeRace;
+  st.gates.forEach(function (g, i) {
+    var on = i === st.next && !st.done;
+    g.ringMat.color.set(on ? 0xffd23d : i < st.next ? 0x3ddc97 : 0x8fa8c0);
+    g.ringMat.emissive.set(on ? 0xc98a1e : 0x223244);
+    g.ringMat.emissiveIntensity = on ? .95 : .3;
+    g.beamMat.opacity = on ? .26 : 0;
+  });
+}
+function enterAdvRaceBike() {
+  var st = ADV.st.bikeRace, cp = CAMPUSES.advRaceBike;
+  st.time = 0; st.next = 0; st.penalties = 0; st.started = false; st.done = false;
+  st.rideSlow = 0; st.prevSpeed = 0; st.fallCd = 0;
+  st.obstacles.forEach(function (o) { o.cd = 0; });
+  advResetFinish("race");
+  st.bike.grp.visible = true;
+  S.bike = st.bike; S.bikeDist = 0;
+  st.bike.x = S.x; st.bike.z = S.z; st.bike.ry = S.facing;
+  st.bike.grp.position.set(S.x, 0, S.z); st.bike.grp.rotation.y = S.facing;
+  ADV.taskText = "骑向金色光柱 · 检查点 1/8";
+  ADV.taskDist = "0:00.0";
+  ADV.hudSub = "摇杆/WASD 骑行 · Shift/奔跑加速 · 撞路障罚 3 秒";
+  advBikeGates();
+}
+function advBikeRespawn(st, why) {
+  var cp = CAMPUSES.advRaceBike;
+  var sm = st.next > 0 ? st.gates[st.next - 1].sm : st.samples[0];
+  st.time += 5; st.penalties++;
+  S.x = cp.cx + sm.x; S.z = sm.z; S.y = sm.y; S.vx = S.vz = S.vy = 0; S.grounded = true;
+  S.yaw = Math.atan2(sm.tx, sm.tz); S.facing = S.yaw; camSnap = true;
+  if (S.bike) S.bike.grp.position.set(S.x, S.y, S.z);
+  toast(why + "，罚 5 秒", "回到上一个检查点，窄桥慢慢骑", 2200);
+  sfx("bad");
+}
+function updateAdvRaceBike(dt, t) {
+  var st = ADV.st.bikeRace, cp = CAMPUSES.advRaceBike, p = advLocal();
+  var sm = advBikeNearest(p.x, p.z), speed = Math.hypot(S.vx, S.vz);
+  st.rideSlow = Math.max(0, st.rideSlow - dt); st.fallCd -= dt;
+  if (!st.started && speed > 2.5) { st.started = true; tone(880, 0, .18, "square", .07); }
+  if (st.started && !st.done) st.time += dt;
+  ADV.taskDist = advFmtTime(st.time);
+  st.gates.forEach(function (g, i) { if (i === st.next) g.ring.rotation.z = t * 1.4; });
+  if (st.done) return;
+  if (sm && sm.bridge && Math.abs(sm._lat) > sm.half + 1.0 && S.y < 1.2 && st.fallCd <= 0) {
+    st.fallCd = 2; advBikeRespawn(st, "掉下窄桥了"); return;
+  }
+  st.obstacles.forEach(function (o) {
+    o.cd -= dt;
+    if (o.cd <= 0 && Math.hypot(p.x - o.x, p.z - o.z) < o.r + 1.28 &&
+        (speed > 7 || st.prevSpeed > 9)) {
+      o.cd = 2.5; st.time += 3; st.penalties++; st.rideSlow = 1.25;
+      S.vx *= .18; S.vz *= .18;
+      advBurst(S.x, S.y + 1.6, S.z, 0xff8a3d, 34);
+      advNoise(.25, .09, 500); tone(110, 0, .25, "sawtooth", .08);
+      toast("撞到" + o.label + "！罚 3 秒", "车速降下来了，绕过去继续", 1700);
+    }
+  });
+  var gate = st.gates[st.next];
+  if (gate) {
+    ADV.taskText = "骑向金色光柱 · 检查点 " + (st.next + 1) + "/8";
+    ADV.hudSub = (sm && sm.bridge ? "窄桥上 · 别冲太快" :
+      sm && Math.abs(sm._lat) > sm.half + .6 ? "草地上很慢 · 回到赛道" :
+      "已骑 " + Math.round((sm ? sm.u : 0) * 100) + "%") +
+      (st.penalties ? " · 罚时 " + st.penalties + " 次" : " · 还没罚时");
+    if (Math.hypot(p.x - gate.sm.x, p.z - gate.sm.z) < 8.5 &&
+        sm && Math.abs(sm.u - gate.u) < .045) {
+      advBurst(cp.cx + gate.sm.x, gate.sm.y + 4.5, gate.sm.z, 0xffd23d, 44);
+      sfx("good"); st.next++;
+      if (st.next >= st.gates.length) {
+        advArmFinish("race", function () {
+          var cfg = advStageCfg("race");
+          return { reward:Math.round(clamp(cfg.reward - Math.max(0, st.time - 62) * 3.2,
+                     cfg.minReward, cfg.reward)),
+            xp:cfg.xp, time:st.time,
+            detail:"共享单车长赛道 " + Math.round(st.length) + " 米 · 8 个检查点" +
+              (st.penalties ? " · 罚时 " + st.penalties + " 次" : " · 全程没罚时") };
+        });
+        ADV.taskText = "检查点全过 · 冲进终点传送门";
+        toast("最后一个检查点！", "金色终点传送门就在前面", 2200);
+      } else toast("检查点 " + st.next + "/8", "已用 " + advFmtTime(st.time), 1400);
+      advBikeGates();
+    }
+  } else {
+    ADV.taskText = "冲进金色终点传送门";
+    ADV.hudSub = "最后一段 · " + (st.penalties ? "罚时 " + st.penalties + " 次" : "全程没罚时");
+  }
+  if (ADV.finishPortals[S.campus] && ADV.finishPortals[S.campus].claimed) st.done = true;
+  st.prevSpeed = speed;
 }
 /* ---- 角色与穿搭：5 个角色 + 衣服/帽子/眼镜/裤子/鞋子/背饰 ----
    角色都挂在 player.grp 下面轮流显隐，所以冒险各图和校园同步同一身打扮；
@@ -13183,6 +15116,13 @@ function ensureAdventureBuilt() {
   ADV_MODES.forEach(function (def) { def.build(CAMPUSES[def.id]); });
   advApplyAppearance(ADV.charId, ADV.outfit);
 }
+function advEnsureMapBuilt(id) {
+  var cp = CAMPUSES[id];
+  if (cp && cp.adv && (cp.advDef.extra || cp.advDef.maze) && !ADV.st.extraBuilt[id]) {
+    ADV.st.extraBuilt[id] = true;
+    cp.advDef.build(cp);
+  }
+}
 (function buildCampusPortals() {
   aPortal(world, -72, 104, 0, 0x8a5cff, "冒险模式", "大厅 · 六个入口 · 换装", "#35245e");
   advPortalInteract(INTERACTS, "adv:campus:main", "冒险模式传送门",
@@ -13200,13 +15140,14 @@ function advShowOnly(id) {
     CAMPUSES[k].grp.visible = k === id;
     CAMPUSES[k].npcs.forEach(function (n) { n.c.grp.visible = k === id; });
   });
-  [ADV_HALL].concat(ADV_MODES).forEach(function (def) {
-    CAMPUSES[def.id].grp.visible = def.id === id;
-  });
+  [ADV_HALL].concat(ADV_MODES, ADV_MAZES, typeof ADV_EXTRA !== "undefined" ? ADV_EXTRA : [])
+    .forEach(function (def) { CAMPUSES[def.id].grp.visible = def.id === id; });
 }
 function advPlacePlayer(id) {
   var cp = CAMPUSES[id];
   S.campus = id;
+  if (S.bike) { if (S.bike.advRace) S.bike.grp.visible = false; S.bike = null; }
+  advEnsureMapBuilt(id);
   advShowOnly(id);
   S.x = cp.cx + cp.spawn.x; S.z = cp.cz + cp.spawn.z;
   S.y = 0; S.vy = 0; S.vx = 0; S.vz = 0; S.grounded = true; S.moveAmt = 0;
@@ -13217,9 +15158,14 @@ function advPlacePlayer(id) {
   ADV.coins.forEach(function (c) { c.active = false; c.grp.visible = false; });
   var adv = !!cp.adv;
   document.body.classList.toggle("advOn", adv);
-  document.body.classList.toggle("advCombat", adv && cp.advDef.key === "combat");
-  if (ADV.sword) ADV.sword.visible = adv && cp.advDef.key === "combat";
+  var canFight = adv && advCanAttack();
+  document.body.classList.toggle("advCombat", canFight);
+  document.body.classList.toggle("advHorrorMaze", !!(adv && cp.advDef.maze && cp.advDef.key === "horror"));
+  document.body.classList.toggle("advCrate", id === "advPuzzleCrates");
+  if (ADV.flashlight) ADV.flashlight.visible = false;
+  if (ADV.sword) ADV.sword.visible = canFight;
   if (adv) {
+    ADV.hp = ADV.maxHp;
     wxPoints.visible = false; wxBreath.material.opacity = 0;
     cp.advDef.enter();
     advRefreshHud();
@@ -13231,13 +15177,17 @@ function advPlacePlayer(id) {
   updateSky(); updateHUD(); updatePrompt();
 }
 function advLeave() {
-  document.body.classList.remove("advOn", "advCombat");
+  document.body.classList.remove("advOn", "advCombat", "advHorrorMaze", "advCrate");
   if (ADV.sword) ADV.sword.visible = false;
-  [ADV_HALL].concat(ADV_MODES).forEach(function (def) { CAMPUSES[def.id].grp.visible = false; });
+  if (ADV.flashlight) ADV.flashlight.visible = false;
+  [ADV_HALL].concat(ADV_MODES, ADV_MAZES, typeof ADV_EXTRA !== "undefined" ? ADV_EXTRA : [])
+    .forEach(function (def) { CAMPUSES[def.id].grp.visible = false; });
 }
 function usePortal(it) {
-  if (ADV.teleport || ADV.wardrobe) return;
+  if (ADV.teleport || ADV.wardrobe || ADV.levelMenu) return;
   var to = it.portalTo;
+  var mode = ADV_MODES.filter(function (d) { return d.id === to; })[0];
+  if (mode) return openAdvLevelSelect(mode, "hall");
   if (!advIsAdv() && to === "advHall") ADV.returnCampus = S.campus;
   if (to === "campus") to = ADV.returnCampus || "main";
   advTeleport(to);
@@ -13277,7 +15227,7 @@ function advTeleportSwap() {
   ensureAdventureBuilt();          /* 第一次进门在白光里建地图，不卡点击 */
   advPlacePlayer(tp.to);
   var cp = CAMPUSES[tp.to];
-  $("portalDest").textContent = cp.adv ? cp.advDef.title : cp.name;
+  $("portalDest").textContent = cp.adv ? advModeTitle(cp.advDef) : cp.name;
 }
 function advTeleportEnd() {
   var tp = ADV.teleport; if (!tp) return;
@@ -13289,8 +15239,9 @@ function advTeleportEnd() {
   updateHUD(); updatePrompt(); updateLockHint();
   var cp = CAMPUSES[to];
   sfx("great");
-  if (cp.adv) toast("到" + cp.advDef.title + "了",
-    cp.advDef.key === "hall" ? "六个入口随便挑 · 两边还能换角色和穿搭" : cp.advDef.sub, 3000);
+  if (cp.adv) toast("到" + advModeTitle(cp.advDef) + "了",
+    cp.advDef.key === "hall" ? "六个入口随便挑 · 进门先选关卡 · 两边还能换角色和穿搭"
+      : advStageCfg(cp.advDef.key).desc, 3000);
   else toast("回" + cp.name + "了",
     "冒险一共赚了 ¥" + ADV.earned + " · 余额 ¥" + Math.round(S.money), 3200);
 }
@@ -13357,7 +15308,12 @@ $("wardCancel").addEventListener("click", function () { closeWardrobe(false); sf
 function advSkyOverride() {
   if (!advIsAdv()) return;
   var key = CAMPUSES[S.campus].advDef.key;
-  if (key === "horror") {
+  if (key === "horror" && CAMPUSES[S.campus].advDef.maze) {
+    scene.background.set(0x0b0918); scene.fog.color.set(0x161126);
+    scene.fog.near = 7; scene.fog.far = 62;
+    sun.color.set(0x8a76c8); sun.intensity = .22; hemi.intensity = .3; fill.intensity = .06;
+    skyDark = .95;
+  } else if (key === "horror") {
     scene.background.set(0x171226); scene.fog.color.set(0x241a3e);
     scene.fog.near = 16; scene.fog.far = 125;
     sun.color.set(0x9a86d8); sun.intensity = .5; hemi.intensity = .52; fill.intensity = .18;
@@ -13382,37 +15338,87 @@ function drawAdventureMap(g, W, H, labels) {
   g.fillStyle = { hall:"#7ec8e8", horror:"#241f3a", survival:"#3d9ec8", parkour:"#bfe4f7",
                   combat:"#6ec47e", race:"#7fd0a8", puzzle:"#8fd0b8" }[key] || "#7ec8e8";
   g.fillRect(0, 0, W, H);
-  if (key === "hall") {
+  if (cp.advDef.maze) {
+    g.fillStyle = key === "horror" ? "#171226" : key === "survival" ? "#a8845c" : "#5d9a68";
+    g.fillRect(mx(-64), mz(-60), mx(64) - mx(-64), mz(52) - mz(-60));
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2;
+    g.strokeRect(mx(-64), mz(-60), mx(64) - mx(-64), mz(52) - mz(-60));
+    var mzSt = ADV.st.mazes[S.campus];
+    if (mzSt && key === "horror" && !mzSt.hasKey) {
+      g.fillStyle = "#ffd94d"; g.beginPath(); g.arc(mx(mzSt.keyX), mz(mzSt.keyZ), 5, 0, 7); g.fill();
+    }
+    if (labels) {
+      g.font = "800 " + clamp(W * .02, 11, 16) + "px 'PingFang SC','Microsoft YaHei',sans-serif";
+      g.textAlign = "center"; g.fillStyle = "rgba(255,255,255,.82)";
+      g.fillText("迷宫墙不显示 · 金点是目标", W / 2, H - 16);
+    }
+  } else if (S.campus === "advRaceBike" && ADV.st.bikeRace) {
+    g.strokeStyle = "#3d4652"; g.lineWidth = Math.max(5, W * .018); g.lineJoin = "round";
+    g.beginPath();
+    ADV.st.bikeRace.samples.forEach(function (sm, i) {
+      if (i % 3) return;
+      if (!i) g.moveTo(mx(sm.x), mz(sm.z)); else g.lineTo(mx(sm.x), mz(sm.z));
+    });
+    g.stroke();
+    ADV.st.bikeRace.gates.forEach(function (gt, i) {
+      g.fillStyle = i < ADV.st.bikeRace.next ? "#3ddc97" : i === ADV.st.bikeRace.next ? "#ffd23d" : "#ffffff";
+      g.beginPath(); g.arc(mx(gt.sm.x), mz(gt.sm.z), 4.5, 0, 7); g.fill();
+    });
+  } else if (cp.advDef.extra) {
+    g.fillStyle = "rgba(70,90,80,.55)";
+    cp.solids.forEach(function (sd) {
+      if (sd.x1 == null) return;
+      g.fillRect(mx(sd.x1 - cp.cx), mz(sd.z1), Math.max(2, mx(sd.x2 - cp.cx) - mx(sd.x1 - cp.cx)),
+        Math.max(2, mz(sd.z2) - mz(sd.z1)));
+    });
+    if (S.campus === "advPuzzleRelics" && ADV.st.relics)
+      ADV.st.relics.items.forEach(function (it) {
+        if (it.placed) return;
+        g.fillStyle = "#" + ("000000" + it.d.color.toString(16)).slice(-6);
+        g.beginPath(); g.arc(mx(it.x), mz(it.z), 5, 0, 7); g.fill();
+      });
+    if (S.campus === "advPuzzleCrates" && ADV.st.crates) {
+      ADV.st.crates.pads.forEach(function (pd) {
+        g.strokeStyle = "#" + ("000000" + pd.color.toString(16)).slice(-6); g.lineWidth = 3;
+        g.beginPath(); g.arc(mx(pd.x), mz(pd.z), 7, 0, 7); g.stroke();
+      });
+      g.fillStyle = "#b07a44";
+      ADV.st.crates.crates.forEach(function (c) { g.fillRect(mx(c.x) - 4, mz(c.z) - 4, 8, 8); });
+    }
+  } else if (key === "hall") {
     g.fillStyle = "#f2d8b0";
     g.beginPath(); g.ellipse(mx(0), mz(0), W * .44, H * .46, 0, 0, 7); g.fill();
     g.fillStyle = "#3dc8e8";
     g.beginPath(); g.ellipse(mx(0), mz(8), W * .055, H * .06, 0, 0, 7); g.fill();
   } else if (key === "race") {
     g.strokeStyle = "#ff8a5c"; g.lineWidth = Math.max(7, W * .055);
-    g.beginPath(); g.ellipse(mx(0), mz(0), Math.abs(mx(52) - mx(0)), Math.abs(mz(38) - mz(0)), 0, 0, 7); g.stroke();
+    g.beginPath(); g.ellipse(mx(0), mz(0), Math.abs(mx(68) - mx(0)), Math.abs(mz(50) - mz(0)), 0, 0, 7); g.stroke();
   } else if (key === "parkour" && ADV.st.parkour) {
     g.fillStyle = "#6ec47e";
     ADV.st.parkour.platforms.forEach(function (pl) {
+      if (!pl.g.visible) return;
       g.fillRect(mx(pl.x - pl.w / 2), mz(pl.z - pl.w / 2),
                  Math.max(4, mx(pl.x + pl.w / 2) - mx(pl.x - pl.w / 2)),
                  Math.max(4, mz(pl.z + pl.w / 2) - mz(pl.z - pl.w / 2)));
     });
   } else if (key === "horror") {
     g.fillStyle = "#45425e";
-    [[-46,24,60], [30,24,16], [-46,2,16], [-14,2,60], [-46,-20,56], [26,-20,20],
-     [-46,-40,40], [6,-40,40]].forEach(function (w) {
-      g.fillRect(mx(w[0]), mz(w[1] - 1), mx(w[0] + w[2]) - mx(w[0]), Math.max(3, H * .018));
+    cp.solids.forEach(function (sd) {
+      if (sd.x1 == null) return;
+      g.fillRect(mx(sd.x1 - cp.cx), mz(sd.z1), Math.max(2, mx(sd.x2 - cp.cx) - mx(sd.x1 - cp.cx)),
+        Math.max(2, mz(sd.z2) - mz(sd.z1)));
     });
   } else if (key === "puzzle" && ADV.st.puzzle) {
     g.fillStyle = "#e8dfca";
     g.beginPath(); g.ellipse(mx(0), mz(2), W * .4, H * .36, 0, 0, 7); g.fill();
     ADV.st.puzzle.plates.forEach(function (p) {
+      if (!p.active) return;
       g.fillStyle = "#" + ("000000" + p.d.color.toString(16)).slice(-6);
       g.beginPath(); g.arc(mx(p.d.x), mz(p.d.z), Math.max(5, W * .025), 0, 7); g.fill();
     });
   } else if (key === "combat" && ADV.st.combat) {
     g.fillStyle = "#c9b8a0";
-    g.beginPath(); g.ellipse(mx(0), mz(-66), W * .13, H * .11, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(mx(0), mz(-86), W * .13, H * .11, 0, 0, 7); g.fill();
     ADV.st.combat.monsters.forEach(function (m) {
       if (!m.alive) return;
       g.fillStyle = m.d.boss ? "#ff2a4a" : "#ffffff";
@@ -13425,22 +15431,23 @@ function drawAdventureMap(g, W, H, labels) {
     g.beginPath(); g.ellipse(mx(0), mz(0), W * .38, H * .38, 0, 0, 7); g.fill();
   }
   cp.advPortals.forEach(function (p) {
+    var px = p.finish ? p.finish.x : p.x, pz = p.finish ? p.finish.z : p.z;
     g.fillStyle = "#" + ("000000" + p.color.toString(16)).slice(-6);
     g.strokeStyle = "#ffffff"; g.lineWidth = 2.4;
-    g.beginPath(); g.arc(mx(p.x), mz(p.z), labels ? 9 : 5.5, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.arc(mx(px), mz(pz), labels ? 9 : 5.5, 0, 7); g.fill(); g.stroke();
     if (labels) {
       g.font = "900 " + clamp(W * .024, 12, 19) + "px 'PingFang SC','Microsoft YaHei',sans-serif";
       g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
       g.strokeStyle = "rgba(8,18,30,.88)"; g.lineWidth = 4;
-      g.strokeText(p.name, mx(p.x), mz(p.z) - 17);
-      g.fillStyle = "#ffffff"; g.fillText(p.name, mx(p.x), mz(p.z) - 17);
+      g.strokeText(p.name, mx(px), mz(pz) - 17);
+      g.fillStyle = "#ffffff"; g.fillText(p.name, mx(px), mz(pz) - 17);
     }
   });
   if (labels) {
     g.font = "900 " + clamp(W * .03, 15, 24) + "px 'PingFang SC','Microsoft YaHei',sans-serif";
     g.textAlign = "center"; g.strokeStyle = "rgba(8,18,30,.88)"; g.lineWidth = 5;
-    g.strokeText(cp.advDef.title, W / 2, 24);
-    g.fillStyle = "#f6c453"; g.fillText(cp.advDef.title, W / 2, 24);
+    g.strokeText(advModeTitle(cp.advDef), W / 2, 24);
+    g.fillStyle = "#f6c453"; g.fillText(advModeTitle(cp.advDef), W / 2, 24);
   }
   g.save();
   g.translate(mx(S.x - cp.cx), mz(S.z - cp.cz));
@@ -13500,7 +15507,10 @@ function updateAdventure(dt, t) {
     B.geo.attributes.position.needsUpdate = true;
     B.geo.attributes.color.needsUpdate = true;
   }
-  if (!ADV.wardrobe) CAMPUSES[S.campus].advDef.update(dt, t);
+  if (!ADV.wardrobe && !ADV.levelMenu) {
+    CAMPUSES[S.campus].advDef.update(dt, t);
+    advCheckFinish(dt);
+  }
   ADV.hudClock += dt;
   if (ADV.hudClock > .14) { ADV.hudClock = 0; advRefreshHud(); }
 }
@@ -13671,7 +15681,14 @@ window.NGZY = { S:S, ROOMS:ROOMS, CAMPUSES:CAMPUSES, goCampus:goCampus, startTra
                 advPlacePlayer:advPlacePlayer, advAttack:advAttack,
                 openWardrobe:openWardrobe, closeWardrobe:closeWardrobe,
                 advApplyAppearance:advApplyAppearance, CHAR_DEFS:CHAR_DEFS,
-                OUTFIT_CATS:OUTFIT_CATS, updateAdventure:updateAdventure };
+                OUTFIT_CATS:OUTFIT_CATS, updateAdventure:updateAdventure,
+                ADV_STAGES:ADV_STAGES, ADV_MAZES:ADV_MAZES, ADV_EXTRA:ADV_EXTRA,
+                openAdvLevelSelect:openAdvLevelSelect, advStartStage:advStartStage,
+                advCompleteStage:advCompleteStage, advCheckFinish:advCheckFinish,
+                advShowSettlement:advShowSettlement, advStageCfg:advStageCfg,
+                advMazePath:advMazePath, advMazeBfs:advMazeBfs, advCanAttack:advCanAttack,
+                advResetCrates:advResetCrates, advPuzzleInteract:advPuzzleInteract,
+                advGroundHeight:advGroundHeight, advDynamicInteracts:advDynamicInteracts };
 }, 0); });
 </script>
 <script>(function(){function upd(){fetch('https://api.open-meteo.com/v1/forecast?latitude=38.49&longitude=106.13&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m').then(r=>r.json()).then(d=>{var c=d.current;var codes={0:'晴',1:'晴间多云',2:'多云',3:'阴',45:'雾',48:'雾',51:'小雨',53:'小雨',55:'小雨',61:'小雨',63:'中雨',65:'大雨',71:'小雪',73:'中雪',75:'大雪',77:'雪',80:'阵雨',81:'阵雨',82:'暴雨',85:'阵雪',86:'阵雪',95:'雷阵雨'};var l=document.getElementById('wxLabel'),t=document.getElementById('wxTemp'),u=document.getElementById('wxSub'),src=document.getElementById('wxSrc');if(l)l.textContent=codes[c.weather_code]||'多云';if(t)t.textContent=Math.round(c.temperature_2m)+'℃';if(u)u.textContent='体感'+Math.round(c.apparent_temperature)+'℃ · 湿度'+c.relative_humidity_2m+'% · 风速'+Math.round(c.wind_speed_10m)+'km/h';if(src)src.textContent='银川西夏区实时天气';}).catch(function(){});}upd();setInterval(upd,1800000);})();</script></body>
