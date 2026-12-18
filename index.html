@@ -1034,7 +1034,7 @@
       <button type="button" id="ctrlCancelBtn">取消</button>
       <button type="button" id="ctrlSaveBtn">保存</button>
     </div>
-    <div id="ctrlEditNote">横屏、竖屏各存一套 · 本次打开期间有效</div>
+    <div id="ctrlEditNote">横屏、竖屏各存一套 · 保存在这台设备的浏览器里，刷新重开还在</div>
   </div>
   <div id="deskHint"><b>WASD</b> 移动 · 点击画面锁定鼠标转视角 · <b>E</b> 交互 · <b>左键</b> 攻击 · <b>M</b> 大地图 · <b>V</b> 视角 · <b>Shift</b> 奔跑 · <b>空格</b> 跳 · <b>Esc</b> 释放</div>
 </div>
@@ -1107,7 +1107,7 @@
     <div class="setRow setCheck"><b>视角上下反转</b><input id="setInvert" type="checkbox" aria-label="视角上下反转"></div>
     <div class="setRow"><div class="lab"><b>自定义键位</b><span>横竖屏各一套</span></div>
       <button id="ctrlOpenBtn">拖动调节按钮位置</button>
-      <div class="ctrlSetNote">摇杆、跳跃、互动、开火、开镜、换弹、地图、手电筒等都能拖，还能调按钮大小；布局在本次打开期间有效，保存后立即生效。</div></div>
+      <div class="ctrlSetNote">摇杆、跳跃、互动、开火、开镜、换弹、地图、手电筒等都能拖，还能调按钮大小；布局会保存在这台设备的浏览器里，刷新重开还在，保存后立即生效。</div></div>
     <div class="setRow"><div class="lab"><b>电脑键盘</b><span>点按键后按新键</span></div>
       <div id="keyBindList"></div><div id="keyBindMsg"></div>
       <button id="keyBindReset">键盘恢复默认</button></div>
@@ -1225,7 +1225,7 @@ function sph(parent, r, color, x, y, z, o) {
 
 /* ============================== 声音 ============================== */
 var SETTINGS = { volume:.8, sens:1, quality:"balanced", invertY:false };
-/* 电脑键盘绑定（设置里可改，本次打开期间有效）；方向键和 2 号键保留为备用 */
+/* 电脑键盘绑定（设置里可改，保存在本机浏览器）；方向键和 2 号键保留为备用 */
 var KEY_DEFAULTS = { forward:"w", back:"s", left:"a", right:"d", jump:" ", run:"shift",
   interact:"e", gun:"g", reload:"r", map:"m", torch:"f", view:"v", attack:"j", hide:"h" };
 var KEYBINDS = {};
@@ -18801,7 +18801,8 @@ function updateGun(dt, t) {
    位置按舞台宽高的比例记按钮中心，所以改窗口大小也跟得住；
    没拖过的按钮完全留给原来的 CSS 排版，默认手感和布局一点不变。
    编辑期间 S.modalOpen 暂停游戏，按钮的游戏动作在捕获阶段全部拦下。
-   布局和键盘改绑只在本次打开期间有效（界面上也这么写了）。 */
+   布局和键盘改绑保存在本机浏览器（localStorage，NGZY 公开链接可用）；
+   存不了的环境（如受限的预览框）自动退回本次打开期间有效，不报错。 */
 var CTRL = { ready:false, edit:null, drag:null, listening:null, defs:[],
   layouts:{ port:{ pos:{}, scale:1 }, land:{ pos:{}, scale:1 } } };
 var CTRL_DEFS = [
@@ -18834,6 +18835,47 @@ var KEY_ACTIONS = [
 ];
 function ctrlOrientKey() { return VIEW.w > VIEW.h ? "land" : "port"; }
 function ctrlClone(o) { return JSON.parse(JSON.stringify(o)); }
+var CTRL_STORE_KEY = "ngzy-ctrl-layout-v1";
+function ctrlPersist() {
+  try {
+    localStorage.setItem(CTRL_STORE_KEY, JSON.stringify(
+      { layouts:CTRL.layouts, keybinds:KEYBINDS }));
+    return true;
+  } catch (e) { return false; }
+}
+function ctrlRestore() {
+  var raw;
+  try { raw = localStorage.getItem(CTRL_STORE_KEY); } catch (e) { return; }
+  if (!raw) return;
+  var data;
+  try { data = JSON.parse(raw); } catch (e) { return; }
+  if (!data || typeof data !== "object") return;
+  var known = {};
+  CTRL_DEFS.forEach(function (d) { known[d[0]] = true; });
+  ["port", "land"].forEach(function (k) {
+    var src = data.layouts && data.layouts[k];
+    if (!src || typeof src !== "object") return;
+    var pos = {};
+    if (src.pos && typeof src.pos === "object") {
+      Object.keys(src.pos).forEach(function (id) {
+        var v = src.pos[id];
+        if (known[id] && v && isFinite(v.x) && isFinite(v.y))
+          pos[id] = { x:clamp(v.x, 0, 1), y:clamp(v.y, 0, 1) };
+      });
+    }
+    CTRL.layouts[k] = { pos:pos,
+      scale:isFinite(src.scale) ? clamp(src.scale, .7, 1.35) : 1 };
+  });
+  if (data.keybinds && typeof data.keybinds === "object") {
+    var used = {};
+    KEY_ACTIONS.forEach(function (a) {
+      var v = data.keybinds[a[0]];
+      if (typeof v === "string" && v.length >= 1 && v.length <= 12 && !used[v]) {
+        KEYBINDS[a[0]] = v; used[v] = true;
+      }
+    });
+  }
+}
 function ctrlState() {
   return CTRL.edit ? CTRL.edit.draft : CTRL.layouts[ctrlOrientKey()];
 }
@@ -18887,6 +18929,7 @@ function ctrlApply() {
   if (CTRL.edit && CTRL.edit.key !== ctrlOrientKey()) {
     /* 编辑中途转了屏：刚摆的那套先留着，接着摆新方向的那套 */
     CTRL.layouts[CTRL.edit.key] = ctrlClone(CTRL.edit.draft);
+    ctrlPersist();
     var k = ctrlOrientKey(), g = CTRL.edit.group;
     CTRL.edit = { key:k, before:ctrlClone(CTRL.layouts[k]),
                   draft:ctrlClone(CTRL.layouts[k]), group:g };
@@ -18932,7 +18975,7 @@ function ctrlEnterEdit() {
 }
 function ctrlExitEdit(save) {
   var ed = CTRL.edit; if (!ed) return;
-  if (save) CTRL.layouts[ed.key] = ctrlClone(ed.draft);
+  if (save) { CTRL.layouts[ed.key] = ctrlClone(ed.draft); ctrlPersist(); }
   CTRL.edit = null; CTRL.drag = null;
   document.body.classList.remove("ctrlEdit");
   CTRL.defs.forEach(function (def) {
@@ -19029,6 +19072,7 @@ function setUiHidden(on) {
     CTRL.defs.push({ id:d[0], name:d[1], display:d[2], groups:d[3],
                      el:el, parent:el.parentNode, marker:marker });
   });
+  ctrlRestore();
   CTRL.ready = true;
   $("ctrlOpenBtn").addEventListener("click", ctrlEnterEdit);
   $("ctrlSaveBtn").addEventListener("click", function () { ctrlExitEdit(true); });
@@ -19113,7 +19157,7 @@ function setUiHidden(on) {
       $("keyBindMsg").textContent = keyLabel(k) + " 已被「" + clash[1] + "」占用，先把那个改走";
       sfx("bad");
     } else {
-      KEYBINDS[action] = k; keys = {};
+      KEYBINDS[action] = k; keys = {}; ctrlPersist();
       $("keyBindMsg").textContent = "「" + name + "」改到 " + keyLabel(k) + " 了，立即生效";
       ctrlUpdateHints(); sfx("good");
     }
@@ -19121,7 +19165,7 @@ function setUiHidden(on) {
   }, true);
   $("keyBindReset").addEventListener("click", function () {
     Object.keys(KEY_DEFAULTS).forEach(function (a) { KEYBINDS[a] = KEY_DEFAULTS[a]; });
-    CTRL.listening = null; keys = {};
+    CTRL.listening = null; keys = {}; ctrlPersist();
     $("keyBindMsg").textContent = "键盘已恢复默认";
     ctrlRenderKeyBinds(); ctrlUpdateHints(); sfx("good");
   });
